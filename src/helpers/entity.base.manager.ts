@@ -1,4 +1,4 @@
-import { BadRequestException, Inject } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import {
   EntityManager,
   ObjectLiteral,
@@ -6,10 +6,14 @@ import {
   SelectQueryBuilder,
 } from 'typeorm';
 
+@Injectable()
 export abstract class EntityManagerBaseService<T extends ObjectLiteral> {
-  @Inject(EntityManager)
   protected readonly globalEntityManager: EntityManager;
-  getEntityManager(entityManager: EntityManager): EntityManager {
+  constructor(globalEntityManager: EntityManager) {
+    this.globalEntityManager = globalEntityManager;
+  }
+
+  getEntityManager(entityManager?: EntityManager): EntityManager {
     return entityManager ?? this.globalEntityManager;
   }
 

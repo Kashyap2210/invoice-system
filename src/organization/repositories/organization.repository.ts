@@ -2,12 +2,22 @@ import { Injectable } from '@nestjs/common';
 import { EntityManagerBaseService } from '@src/helpers/entity.base.manager';
 import { EntityManager } from 'typeorm';
 import { OrganizationEntity } from '../entities/organization.entity';
+import { IOrganizationCreateDto } from '../interfaces/organization.dtos.interface';
 import { IOrganizationEntity } from '../interfaces/organization.entity.interface';
 
 @Injectable()
 export class OrganizationEntityRepository extends EntityManagerBaseService<OrganizationEntity> {
   getEntityClass(): new () => OrganizationEntity {
     return OrganizationEntity;
+  }
+
+  getInstance(
+    dto: IOrganizationCreateDto,
+    entityManager?: EntityManager,
+  ): IOrganizationEntity {
+    const instance = this.getRepository(entityManager).create(dto);
+    console.log('instance', instance);
+    return instance;
   }
 
   async create(

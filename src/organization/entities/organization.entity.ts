@@ -25,14 +25,14 @@ export class OrganizationEntity
     type: 'varchar',
     length: 512,
   })
-  responsible_person_name: string;
+  responsiblePersonName: string;
 
   @Column({
     name: 'contact_no',
     type: 'varchar',
     length: 64,
   })
-  contact_no: string;
+  contactNo: string;
 
   @Column({
     name: 'email',

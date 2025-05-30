@@ -20,9 +20,9 @@ export abstract class EntityManagerBaseService<T extends ObjectLiteral> {
   abstract getEntityClass(): new () => T;
 
   getRepository(entityManager?: EntityManager): Repository<T> {
-    if (!entityManager) {
-      throw new Error('Entity Manager Is Required');
-    }
+    // if (!entityManager) {
+    //   throw new Error('Entity Manager Is Required');
+    // }
     const effectiveEntityManager: EntityManager =
       this.getEntityManager(entityManager);
     return effectiveEntityManager.getRepository(this.getEntityClass());
@@ -104,18 +104,11 @@ export abstract class EntityManagerBaseService<T extends ObjectLiteral> {
     for (const [property, value] of Object.entries(filter)) {
       const normalizedValue = Array.isArray(value) ? value : [value];
 
-      if (property === 'title') {
-        query = query.andWhere(`${tableName}.${property} LIKE :${property}`, {
-          [property]: `%${normalizedValue[0]}%`,
-        });
-      } else {
-        query = query.andWhere(
-          `${tableName}.${property} IN (:...${property})`,
-          {
-            [property]: normalizedValue,
-          },
-        );
-      }
+      if (normalizedValue.length === 0) continue;
+
+      query = query.andWhere(`${tableName}.${property} IN (:...${property})`, {
+        [property]: normalizedValue,
+      });
     }
 
     // Execute the query and fetch the results

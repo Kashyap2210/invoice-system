@@ -1,4 +1,10 @@
 import { Injectable } from '@nestjs/common';
+import { EntityManager } from 'typeorm';
+import {
+  IOrganizationCreateDto,
+  IOrganizationEntityFilterDto,
+} from './interfaces/organization.dtos.interface';
+import { IOrganizationEntity } from './interfaces/organization.entity.interface';
 import { OrganizationEntityRepository } from './repositories/organization.repository';
 
 @Injectable()
@@ -6,23 +12,29 @@ export class OrganizationService {
   constructor(
     private readonly organizationRepository: OrganizationEntityRepository,
   ) {}
-  create() {
-    return 'This action adds a new organization';
+  create(dto: IOrganizationCreateDto, entityManager?: EntityManager) {
+    dto.address = JSON.stringify(dto.address);
+    const organizationEntityInstance = this.organizationRepository.getInstance(
+      dto,
+      entityManager,
+    );
+
+    console.log('organizationEntityInstance', organizationEntityInstance);
+    // organizationEntityInstance.createdBy = organizationEntityInstance.updatedBy = currentUser.id
+    organizationEntityInstance.createdBy =
+      organizationEntityInstance.updatedBy = 1;
+
+    // return this.organizationRepository.create(organizationEntityInstance,currentUser,entityManager);
+    return this.organizationRepository.create(
+      organizationEntityInstance,
+      entityManager,
+    );
   }
 
-  findAll() {
-    return `This action returns all organization`;
-  }
-
-  findOne(id: number) {
-    return `This action returns a #${id} organization`;
-  }
-
-  update(id: number) {
-    return `This action updates a #${id} organization`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} organization`;
+  async search(
+    filterDto: IOrganizationEntityFilterDto,
+    entityManager?: EntityManager,
+  ): Promise<IOrganizationEntity[]> {
+    return this.organizationRepository.getByFilter(filterDto, entityManager);
   }
 }

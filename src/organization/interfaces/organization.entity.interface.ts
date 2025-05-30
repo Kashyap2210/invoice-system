@@ -4,7 +4,8 @@ export interface IOrganizationEntity extends IAuditColumnEntity {
   id: number;
   name: string;
   responsiblePersonName: string;
-  contactNo: string;
+  primaryContactNo: string;
+  secondaryContactNo: string;
   email: string;
   address: string;
   city: string;

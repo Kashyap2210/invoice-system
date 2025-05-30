@@ -31,7 +31,16 @@ export class UpdateOrganizationDto implements IOrganizationUpdateDto {
   @IsOptional()
   @IsString()
   @MaxLength(64)
-  contactNo?: string;
+  primaryContactNo?: string;
+
+  @IsString()
+  @MaxLength(64)
+  @ApiProperty({
+    example: '+1234567890',
+    description: 'Contact phone number',
+    required: false,
+  })
+  secondaryContactNo: string;
 
   @ApiProperty({
     example: 'contact@techcorp.com',

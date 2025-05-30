@@ -28,11 +28,18 @@ export class OrganizationEntity
   responsiblePersonName: string;
 
   @Column({
-    name: 'contact_no',
+    name: 'primary_contact_no',
     type: 'varchar',
     length: 64,
   })
-  contactNo: string;
+  primaryContactNo: string;
+
+  @Column({
+    name: 'secondary_contact_No',
+    type: 'varchar',
+    length: 64,
+  })
+  secondaryContactNo: string;
 
   @Column({
     name: 'email',

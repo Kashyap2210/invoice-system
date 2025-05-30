@@ -28,7 +28,16 @@ export class CreateOrganizationDto implements IOrganizationCreateDto {
     description: 'Contact phone number',
     required: true,
   })
-  contactNo: string;
+  primaryContactNo: string;
+
+  @IsString()
+  @MaxLength(64)
+  @ApiProperty({
+    example: '+1234567890',
+    description: 'Contact phone number',
+    required: true,
+  })
+  secondaryContactNo: string;
 
   @IsString()
   @MaxLength(128)

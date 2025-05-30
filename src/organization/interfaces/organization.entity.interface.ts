@@ -3,8 +3,8 @@ import { IAuditColumnEntity } from '@src/helpers/interfaces/audit-column.entity.
 export interface IOrganizationEntity extends IAuditColumnEntity {
   id: number;
   name: string;
-  responsible_person_name: string;
-  contact_no: string;
+  responsiblePersonName: string;
+  contactNo: string;
   email: string;
   address: string;
   city: string;

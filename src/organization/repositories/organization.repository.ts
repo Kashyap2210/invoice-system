@@ -31,9 +31,14 @@ export class OrganizationEntityRepository extends EntityManagerBaseService<Organ
     id: number,
     updateEntity: IOrganizationEntity,
     entityManager?: EntityManager,
-  ): Promise<IOrganizationEntity[]> {
+  ): Promise<IOrganizationEntity> {
     await this.getRepository(entityManager).update(id, updateEntity);
-    return this.getByFilter({ id: [id] }, entityManager);
+    const updatedEntity = await this.getByFilter(
+      { id: [id] },
+      entityManager,
+    )[0];
+
+    return updatedEntity;
   }
 
   async deleteById<P>(

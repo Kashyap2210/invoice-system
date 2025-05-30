@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManager } from 'typeorm';
+import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import {
   IOrganizationCreateDto,
   IOrganizationEntityFilterDto,
@@ -29,6 +30,36 @@ export class OrganizationService {
       organizationEntityInstance,
       entityManager,
     );
+  }
+
+  async updateById(
+    id: number,
+    dto: UpdateOrganizationDto,
+    entityManager?: EntityManager,
+  ): Promise<IOrganizationEntity> {
+    console.log(typeof id);
+
+    const [existingOrganizationEntity] =
+      await this.organizationRepository.validatePresence(
+        'id',
+        [id],
+        'id',
+        entityManager,
+      );
+
+    const updateEntity: IOrganizationEntity = {
+      ...existingOrganizationEntity,
+      ...dto,
+      updatedOn: new Date(),
+    };
+
+    const updatedEntity = await this.organizationRepository.updateById(
+      id,
+      updateEntity,
+      entityManager,
+    );
+
+    return updatedEntity;
   }
 
   async search(

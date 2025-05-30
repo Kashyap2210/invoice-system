@@ -1,7 +1,8 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Param, Patch, Post } from '@nestjs/common';
 import { ApiBody, ApiOkResponse } from '@nestjs/swagger';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
 import { OrganizationSearchDto as SearchOrganizationDto } from './dto/search-organization.dto';
+import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import { IOrganizationEntity } from './interfaces/organization.entity.interface';
 import { OrganizationService } from './organization.service';
 
@@ -23,6 +24,24 @@ export class OrganizationController {
     @Body() createOrganizationDto: CreateOrganizationDto,
   ): Promise<IOrganizationEntity> {
     return this.organizationService.create(createOrganizationDto);
+  }
+
+  @Patch(':id')
+  @ApiBody({
+    type: CreateOrganizationDto,
+    description:
+      'Update organization entity with request body of type IUpdateOrganizationDto',
+  })
+  @ApiOkResponse({
+    description:
+      'Get updated organization entity with type IOrganizationEntity',
+  })
+  async update(
+    @Param('id') id: string,
+    @Body() updateOrganizationDto: UpdateOrganizationDto,
+  ): Promise<IOrganizationEntity> {
+    
+    return this.organizationService.updateById(+id, updateOrganizationDto);
   }
 
   @Post('search')

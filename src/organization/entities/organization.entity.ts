@@ -1,0 +1,85 @@
+import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { IOrganizationEntity } from '../interfaces/organization.entity.interface';
+import { AuditColumnEntity } from '@src/helpers/audit-column.entity';
+
+@Entity('organization')
+export class OrganizationEntity
+  extends AuditColumnEntity
+  implements IOrganizationEntity
+{
+  @PrimaryGeneratedColumn({
+    name: 'id',
+    type: 'int',
+  })
+  id: number;
+
+  @Column({
+    name: 'name',
+    type: 'varchar',
+    length: 512,
+  })
+  name: string;
+
+  @Column({
+    name: 'responsible_person_name',
+    type: 'varchar',
+    length: 512,
+  })
+  responsiblePersonName: string;
+
+  @Column({
+    name: 'primary_contact_no',
+    type: 'varchar',
+    length: 64,
+  })
+  primaryContactNo: string;
+
+  @Column({
+    name: 'secondary_contact_No',
+    type: 'varchar',
+    length: 64,
+  })
+  secondaryContactNo: string;
+
+  @Column({
+    name: 'email',
+    type: 'varchar',
+    length: 128,
+  })
+  email: string;
+
+  @Column({
+    name: 'address',
+    type: 'varchar',
+    length: 512,
+  })
+  address: string;
+
+  @Column({
+    name: 'city',
+    type: 'varchar',
+    length: 128,
+  })
+  city: string;
+
+  @Column({
+    name: 'zipcode',
+    type: 'varchar',
+    length: 64,
+  })
+  zipcode: string;
+
+  @Column({
+    name: 'state',
+    type: 'varchar',
+    length: 128,
+  })
+  state: string;
+
+  @Column({
+    name: 'country',
+    type: 'varchar',
+    length: 128,
+  })
+  country: string;
+}

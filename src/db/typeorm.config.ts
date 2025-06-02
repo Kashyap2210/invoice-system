@@ -3,6 +3,7 @@ import {
   TypeOrmModuleAsyncOptions,
 } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
+import { OrganizationEntity } from '@src/organization/entities/organization.entity';
 
 export default class TypeOrmConfig {
   static getOrmConfig(configService: ConfigService): TypeOrmModuleOptions {
@@ -13,8 +14,9 @@ export default class TypeOrmConfig {
       username: 'root',
       password: 'sweetlordV12!',
       database: 'invoice-system',
-      entities: [],
-      synchronize: true,
+      entities: [OrganizationEntity],
+      migrations: ['src/migration/**/*.ts'],
+      // synchronize: true,
       logging: true,
     };
   }

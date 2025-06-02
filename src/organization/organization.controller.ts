@@ -1,34 +1,60 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { OrganizationService } from './organization.service';
+import { Body, Controller, Param, Patch, Post } from '@nestjs/common';
+import { ApiBody, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
+import { OrganizationSearchDto as SearchOrganizationDto } from './dto/search-organization.dto';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
+import { IOrganizationEntity } from './interfaces/organization.entity.interface';
+import { OrganizationService } from './organization.service';
 
+@ApiTags('organization')
 @Controller('organization')
 export class OrganizationController {
   constructor(private readonly organizationService: OrganizationService) {}
 
   @Post()
-  create(@Body() createOrganizationDto: CreateOrganizationDto) {
+  @ApiBody({
+    type: CreateOrganizationDto,
+    description:
+      'Create organization entity with request body of type ICreateOrganizationDto',
+  })
+  @ApiOkResponse({
+    description:
+      'Get created organization entity with type IOrganizationEntity',
+  })
+  async create(
+    @Body() createOrganizationDto: CreateOrganizationDto,
+  ): Promise<IOrganizationEntity> {
     return this.organizationService.create(createOrganizationDto);
   }
 
-  @Get()
-  findAll() {
-    return this.organizationService.findAll();
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.organizationService.findOne(+id);
-  }
-
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateOrganizationDto: UpdateOrganizationDto) {
-    return this.organizationService.update(+id, updateOrganizationDto);
+  @ApiBody({
+    type: UpdateOrganizationDto,
+    description:
+      'Update organization entity with request body of type IUpdateOrganizationDto',
+  })
+  @ApiOkResponse({
+    description:
+      'Get updated organization entity with type IOrganizationEntity',
+  })
+  async update(
+    @Param('id') id: string,
+    @Body() updateOrganizationDto: UpdateOrganizationDto,
+  ): Promise<IOrganizationEntity> {
+    return this.organizationService.updateById(+id, updateOrganizationDto);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.organizationService.remove(+id);
+  @Post('search')
+  @ApiBody({
+    type: CreateOrganizationDto,
+    description:
+      'Search organization entity with request body of type IOrganizationEntityFilterDto',
+  })
+  @ApiOkResponse({
+    description:
+      'Get searched organization entity with type IOrganizationEntity[]',
+  })
+  async search(@Body() searchOrganizationDto: SearchOrganizationDto) {
+    return this.organizationService.search(searchOrganizationDto);
   }
 }

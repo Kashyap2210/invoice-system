@@ -1,4 +1,4 @@
-import { BadRequestException, Inject } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import {
   EntityManager,
   ObjectLiteral,
@@ -6,19 +6,23 @@ import {
   SelectQueryBuilder,
 } from 'typeorm';
 
+@Injectable()
 export abstract class EntityManagerBaseService<T extends ObjectLiteral> {
-  @Inject(EntityManager)
   protected readonly globalEntityManager: EntityManager;
-  getEntityManager(entityManager: EntityManager): EntityManager {
+  constructor(globalEntityManager: EntityManager) {
+    this.globalEntityManager = globalEntityManager;
+  }
+
+  getEntityManager(entityManager?: EntityManager): EntityManager {
     return entityManager ?? this.globalEntityManager;
   }
 
   abstract getEntityClass(): new () => T;
 
   getRepository(entityManager?: EntityManager): Repository<T> {
-    if (!entityManager) {
-      throw new Error('Entity Manager Is Required');
-    }
+    // if (!entityManager) {
+    //   throw new Error('Entity Manager Is Required');
+    // }
     const effectiveEntityManager: EntityManager =
       this.getEntityManager(entityManager);
     return effectiveEntityManager.getRepository(this.getEntityClass());
@@ -100,18 +104,11 @@ export abstract class EntityManagerBaseService<T extends ObjectLiteral> {
     for (const [property, value] of Object.entries(filter)) {
       const normalizedValue = Array.isArray(value) ? value : [value];
 
-      if (property === 'title') {
-        query = query.andWhere(`${tableName}.${property} LIKE :${property}`, {
-          [property]: `%${normalizedValue[0]}%`,
-        });
-      } else {
-        query = query.andWhere(
-          `${tableName}.${property} IN (:...${property})`,
-          {
-            [property]: normalizedValue,
-          },
-        );
-      }
+      if (normalizedValue.length === 0) continue;
+
+      query = query.andWhere(`${tableName}.${property} IN (:...${property})`, {
+        [property]: normalizedValue,
+      });
     }
 
     // Execute the query and fetch the results

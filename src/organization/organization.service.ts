@@ -1,26 +1,71 @@
 import { Injectable } from '@nestjs/common';
-import { CreateOrganizationDto } from './dto/create-organization.dto';
+import { EntityManager } from 'typeorm';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
+import {
+  IOrganizationCreateDto,
+  IOrganizationEntityFilterDto,
+} from './interfaces/organization.dtos.interface';
+import { IOrganizationEntity } from './interfaces/organization.entity.interface';
+import { OrganizationEntityRepository } from './repositories/organization.repository';
 
 @Injectable()
 export class OrganizationService {
-  create(createOrganizationDto: CreateOrganizationDto) {
-    return 'This action adds a new organization';
+  constructor(
+    private readonly organizationRepository: OrganizationEntityRepository,
+  ) {}
+  create(dto: IOrganizationCreateDto, entityManager?: EntityManager) {
+    dto.address = JSON.stringify(dto.address);
+    const organizationEntityInstance = this.organizationRepository.getInstance(
+      dto,
+      entityManager,
+    );
+
+    console.log('organizationEntityInstance', organizationEntityInstance);
+    // organizationEntityInstance.createdBy = organizationEntityInstance.updatedBy = currentUser.id
+    organizationEntityInstance.createdBy =
+      organizationEntityInstance.updatedBy = 1;
+
+    // return this.organizationRepository.create(organizationEntityInstance,currentUser,entityManager);
+    return this.organizationRepository.create(
+      organizationEntityInstance,
+      entityManager,
+    );
   }
 
-  findAll() {
-    return `This action returns all organization`;
+  async updateById(
+    id: number,
+    dto: UpdateOrganizationDto,
+    entityManager?: EntityManager,
+  ): Promise<IOrganizationEntity> {
+    console.log(typeof id);
+
+    const [existingOrganizationEntity] =
+      await this.organizationRepository.validatePresence(
+        'id',
+        [id],
+        'id',
+        entityManager,
+      );
+
+    const updateEntity: IOrganizationEntity = {
+      ...existingOrganizationEntity,
+      ...dto,
+      updatedOn: new Date(),
+    };
+
+    const updatedEntity = await this.organizationRepository.updateById(
+      id,
+      updateEntity,
+      entityManager,
+    );
+
+    return updatedEntity;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} organization`;
-  }
-
-  update(id: number, updateOrganizationDto: UpdateOrganizationDto) {
-    return `This action updates a #${id} organization`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} organization`;
+  async search(
+    filterDto: IOrganizationEntityFilterDto,
+    entityManager?: EntityManager,
+  ): Promise<IOrganizationEntity[]> {
+    return this.organizationRepository.getByFilter(filterDto, entityManager);
   }
 }

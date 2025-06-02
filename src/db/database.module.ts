@@ -1,6 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ClientEntity } from '@src/client/entities/client.entity';
 import { OrganizationEntity } from '@src/organization/entities/organization.entity';
 
 @Global()
@@ -19,7 +20,7 @@ import { OrganizationEntity } from '@src/organization/entities/organization.enti
         username: 'root',
         password: 'sweetlordV12!',
         database: 'invoice-system',
-        entities: [OrganizationEntity],
+        entities: [OrganizationEntity, ClientEntity],
         synchronize: true,
         // logging: true,
       }),

@@ -9,5 +9,5 @@ export interface IClientCreateDto extends IEntityCreateDto<IClientEntity> {}
 
 export interface IClientUpdateDto extends IEntityUpdateDto<IClientEntity> {}
 
-export interface IClientEntityDilterDto
+export interface IClientEntityFilterDto
   extends IEntityFilterData<IClientEntity> {}

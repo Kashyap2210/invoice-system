@@ -2,6 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import {
   IsEmail,
   IsNumber,
+  IsOptional,
   IsPositive,
   IsString,
   MaxLength,
@@ -23,8 +24,8 @@ export class CreateClientDto implements IClientCreateDto {
     type: Number,
     example: 'Ref-123',
     description: 'Reference client',
-    required: true,
   })
+  @IsOptional()
   @IsPositive()
   referenceClientId: number;
 

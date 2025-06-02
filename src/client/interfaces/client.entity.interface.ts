@@ -3,7 +3,7 @@ import { IAuditColumnEntity } from '@src/helpers/interfaces/audit-column.entity.
 export interface IClientEntity extends IAuditColumnEntity {
   id: number;
   name: string;
-  referenceClientId: number;
+  referenceClientId?: number;
   primaryContactName: string;
   primaryContactNumber: number;
   primaryContactEmail: string;

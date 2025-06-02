@@ -1,5 +1,5 @@
 import { Controller } from '@nestjs/common';
-import { ClientService } from './client.service';
+import { ClientService } from '../services/client.service';
 
 @Controller('client')
 export class ClientController {

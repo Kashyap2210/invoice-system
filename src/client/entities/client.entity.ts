@@ -25,6 +25,12 @@ export class ClientEntity extends AuditColumnEntity implements IClientEntity {
   referenceClientId: number;
 
   @Column({
+    name: 'organization_id',
+    type: 'int',
+  })
+  organizationId: number;
+
+  @Column({
     name: 'primary_contact_name',
     type: 'varchar',
     length: 256,

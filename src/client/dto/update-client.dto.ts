@@ -107,4 +107,6 @@ export class ClientUpdateDto implements IClientUpdateDto {
   @IsString()
   @MaxLength(128)
   country?: string;
+
+  organizationId?: number | undefined;
 }

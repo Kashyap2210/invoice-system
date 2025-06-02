@@ -107,4 +107,6 @@ export class CreateClientDto implements IClientCreateDto {
   @IsString()
   @MaxLength(128)
   country: string;
+
+  organizationId: number;
 }

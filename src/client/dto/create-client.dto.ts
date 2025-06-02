@@ -22,7 +22,7 @@ export class CreateClientDto implements IClientCreateDto {
 
   @ApiProperty({
     type: Number,
-    example: 'Ref-123',
+    example: 123,
     description: 'Reference client',
   })
   @IsOptional()

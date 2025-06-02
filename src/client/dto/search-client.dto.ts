@@ -1,5 +1,4 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IClientEntityDilterDto } from '../interfaces/client.dto.interface';
 import {
   IsArray,
   IsOptional,
@@ -7,8 +6,9 @@ import {
   IsString,
   MaxLength,
 } from 'class-validator';
+import { IClientEntityFilterDto } from '../interfaces/client.dto.interface';
 
-export class SearchClientDto implements IClientEntityDilterDto {
+export class SearchClientDto implements IClientEntityFilterDto {
   @ApiProperty({
     name: 'id',
     type: [Number],

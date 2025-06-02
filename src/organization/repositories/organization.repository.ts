@@ -21,10 +21,10 @@ export class OrganizationEntityRepository extends EntityManagerBaseService<Organ
   }
 
   async create(
-    user: IOrganizationEntity,
+    dto: IOrganizationEntity,
     entityManager?: EntityManager,
   ): Promise<IOrganizationEntity> {
-    return this.getRepository(entityManager).save(user);
+    return this.getRepository(entityManager).save(dto);
   }
 
   async updateById(

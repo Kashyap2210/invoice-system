@@ -13,10 +13,10 @@ async function bootstrap() {
 
   // Set up Swagger options
   const config = new DocumentBuilder()
-    .setTitle('Blog API')
+    .setTitle('Invoice-System API')
     .setDescription('API documentation for the Blogging platform')
     .setVersion('1.0')
-    .addTag('blogs')
+    .addTag('invoice-system')
     .addBearerAuth(
       {
         type: 'http',

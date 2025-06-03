@@ -208,7 +208,10 @@ export class UserService {
     return this.userRepository.updateById(id, updatedUserEntity, entityManager);
   }
 
-  async searchUser(dto: IUserEntityFilterDto, entityManager?: EntityManager) {
+  async getUsersByFilter(
+    dto: IUserEntityFilterDto,
+    entityManager?: EntityManager,
+  ) {
     return this.userRepository.getByFilter(dto, entityManager);
   }
 

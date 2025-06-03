@@ -44,7 +44,7 @@ export class UserController {
     description: 'Get searched user entity with type IUserEntity',
   })
   async searchUsers(@Body() dto: SearchUserDto) {
-    return this.userService.searchUser(dto);
+    return this.userService.getUsersByFilter(dto);
   }
 
   @Delete(':id')

@@ -3,6 +3,7 @@ import { EntityManagerBaseService } from '@src/helpers/entity.base.manager';
 import { EntityManager } from 'typeorm';
 import { IUserCreateDto } from '../interfaces/user.dto.interface';
 import { IUserEntity } from '../interfaces/user.entity.interface';
+import { UserEntity } from '../entities/user.entity';
 
 @Injectable()
 export class UserRepository extends EntityManagerBaseService<UserEntity> {
@@ -11,10 +12,11 @@ export class UserRepository extends EntityManagerBaseService<UserEntity> {
   }
 
   getInstance(
-    dto: IUserCreateDto,
+    dto: IUserCreateDto & {createdBy: number},
     entityManager?: EntityManager,
   ): IUserEntity {
     const instance = this.getRepository(entityManager).create(dto);
+    instance.createdBy = instance.updatedBy = dto.createdBy
     console.log('instance', instance);
     return instance;
   }

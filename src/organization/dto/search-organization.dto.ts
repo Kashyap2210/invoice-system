@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsArray, IsPositive } from 'class-validator';
+import { IsArray, IsOptional, IsPositive } from 'class-validator';
 import { IOrganizationEntityFilterDto } from '../interfaces/organization.dtos.interface';
 
 export class OrganizationSearchDto implements IOrganizationEntityFilterDto {
@@ -9,6 +9,7 @@ export class OrganizationSearchDto implements IOrganizationEntityFilterDto {
     required: false,
     example: [1],
   })
+  @IsOptional()
   @IsArray()
   @IsPositive({ each: true })
   id?: number[];

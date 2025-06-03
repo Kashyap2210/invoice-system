@@ -7,12 +7,17 @@ import {
 } from './interfaces/organization.dtos.interface';
 import { IOrganizationEntity } from './interfaces/organization.entity.interface';
 import { OrganizationEntityRepository } from './repositories/organization.repository';
+import { UserService } from '@src/user/service/user.service';
+import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
+import { IOrganizationSearchResponse } from './interfaces/organization.response.interface';
 
 @Injectable()
 export class OrganizationService {
   constructor(
     private readonly organizationRepository: OrganizationEntityRepository,
+    private readonly userService: UserService,
   ) {}
+
   create(dto: IOrganizationCreateDto, entityManager?: EntityManager) {
     dto.address = JSON.stringify(dto.address);
     const organizationEntityInstance = this.organizationRepository.getInstance(
@@ -65,7 +70,35 @@ export class OrganizationService {
   async search(
     filterDto: IOrganizationEntityFilterDto,
     entityManager?: EntityManager,
-  ): Promise<IOrganizationEntity[]> {
-    return this.organizationRepository.getByFilter(filterDto, entityManager);
+  ): Promise<IOrganizationSearchResponse[]> {
+    const orgEntity: IOrganizationEntity[] =
+      await this.organizationRepository.getByFilter(filterDto, entityManager);
+
+    const allUsersOfOrgEntities = await this.userService.getUsersByFilter(
+      {
+        organizationId: orgEntity.map((o) => o.id),
+      },
+      entityManager,
+    );
+    const orgIdUserIdMap: Map<number, IUserEntity[]> = new Map();
+
+    for (const user of allUsersOfOrgEntities) {
+      if (orgIdUserIdMap.get(user.organizationId)) {
+        orgIdUserIdMap.get(user.organizationId)!.push(user);
+      } else {
+        orgIdUserIdMap.set(user.organizationId, [user]);
+      }
+    }
+
+    const response: IOrganizationSearchResponse[] = [];
+    for (const organization of orgEntity) {
+      const usersOfOrganization = orgIdUserIdMap.get(organization.id);
+      response.push({
+        ...organization,
+        users: usersOfOrganization ? usersOfOrganization : [],
+      });
+    }
+
+    return response;
   }
 }

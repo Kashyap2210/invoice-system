@@ -4,6 +4,7 @@ import { CreateOrganizationDto } from './dto/create-organization.dto';
 import { OrganizationSearchDto as SearchOrganizationDto } from './dto/search-organization.dto';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import { IOrganizationEntity } from './interfaces/organization.entity.interface';
+import { IOrganizationSearchResponse } from './interfaces/organization.response.interface';
 import { OrganizationService } from './organization.service';
 
 @ApiTags('organization')
@@ -46,7 +47,7 @@ export class OrganizationController {
 
   @Post('search')
   @ApiBody({
-    type: CreateOrganizationDto,
+    type: SearchOrganizationDto,
     description:
       'Search organization entity with request body of type IOrganizationEntityFilterDto',
   })
@@ -54,7 +55,9 @@ export class OrganizationController {
     description:
       'Get searched organization entity with type IOrganizationEntity[]',
   })
-  async search(@Body() searchOrganizationDto: SearchOrganizationDto) {
+  async search(
+    @Body() searchOrganizationDto: SearchOrganizationDto,
+  ): Promise<IOrganizationSearchResponse[]> {
     return this.organizationService.search(searchOrganizationDto);
   }
 }

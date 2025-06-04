@@ -25,6 +25,13 @@ export class UserEntity extends AuditColumnEntity implements IUserEntity {
   username: string;
 
   @Column({
+    name: 'password',
+    type: 'varchar',
+    length: 256,
+  })
+  password: string;
+
+  @Column({
     name: 'contact_no',
     type: 'varchar',
     length: 64,

@@ -29,6 +29,8 @@ export class CreateUserDto implements IUserCreateDto {
   @MaxLength(256)
   username: string;
 
+  password: string;
+
   @ApiProperty({
     type: String,
     example: '+1234567890',

@@ -5,9 +5,10 @@ import { ClientModule } from './client/client.module';
 import { OrganizationModule } from './organization/organization.module';
 import { DatabaseModule } from './db/database.module';
 import { UserModule } from './user/user.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
-  imports: [ClientModule, OrganizationModule, DatabaseModule, UserModule],
+  imports: [ClientModule, OrganizationModule, DatabaseModule, UserModule, AuthModule],
   controllers: [AppController],
   providers: [AppService],
 })

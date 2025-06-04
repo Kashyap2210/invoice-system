@@ -1,11 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
-    IsBoolean,
-    IsEmail,
-    IsNumber,
-    IsOptional,
-    IsString,
-    MaxLength,
+  IsBoolean,
+  IsEmail,
+  IsNumber,
+  IsOptional,
+  IsString,
+  MaxLength,
 } from 'class-validator';
 import { IUserUpdateDto } from '../interfaces/user.dto.interface';
 
@@ -15,6 +15,18 @@ export class UpdateUserDto implements IUserUpdateDto {
   @IsString()
   @MaxLength(256)
   name?: string;
+
+  @ApiProperty({
+    type: String,
+    name: 'username',
+    example: 'jhonDoe',
+    description: 'username of user',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(256)
+  username: string;
 
   @ApiProperty({ type: String, example: '+1234567890', required: false })
   @IsOptional()

@@ -1,48 +1,101 @@
-import { ApiProperty } from "@nestjs/swagger";
-import { IsBoolean, IsEmail, IsOptional, IsPositive, IsString, MaxLength } from "class-validator";
-import { IUserCreateDto } from "../interfaces/user.dto.interface";
+import { ApiProperty } from '@nestjs/swagger';
+import {
+  IsBoolean,
+  IsEmail,
+  IsOptional,
+  IsPositive,
+  IsString,
+  MaxLength,
+} from 'class-validator';
+import { IUserCreateDto } from '../interfaces/user.dto.interface';
 
 export class CreateUserDto implements IUserCreateDto {
-  @ApiProperty({ type: String, example: 'John Doe', description: 'Full name of the user' })
+  @ApiProperty({
+    type: String,
+    example: 'John Doe',
+    description: 'Full name of the user',
+  })
   @IsString()
   @MaxLength(256)
   name: string;
 
-  @ApiProperty({ type: String, example: '+1234567890', description: 'Primary contact number' })
+  @ApiProperty({
+    type: String,
+    name: 'username',
+    example: 'jhonDoe',
+    description: 'username of user',
+  })
+  @IsString()
+  @MaxLength(256)
+  username: string;
+
+  @ApiProperty({
+    type: String,
+    example: '+1234567890',
+    description: 'Primary contact number',
+  })
   @IsString()
   @MaxLength(64)
   contactNo: string;
 
-  @ApiProperty({ type: String, example: 'john.doe@example.com', description: 'Email ID' })
+  @ApiProperty({
+    type: String,
+    example: 'john.doe@example.com',
+    description: 'Email ID',
+  })
   @IsEmail()
   @MaxLength(128)
   emailId: string;
 
-  @ApiProperty({ type: Number, example: 1, description: 'Organization ID the user belongs to' })
+  @ApiProperty({
+    type: Number,
+    example: 1,
+    description: 'Organization ID the user belongs to',
+  })
   @IsPositive()
   organizationId: number;
 
-  @ApiProperty({ type: String, example: 'Jane Doe', description: 'Emergency contact name' })
+  @ApiProperty({
+    type: String,
+    example: 'Jane Doe',
+    description: 'Emergency contact name',
+  })
   @IsString()
   @MaxLength(256)
   emergencyContactName: string;
 
-  @ApiProperty({ type: String, example: '+0987654321', description: 'Emergency contact number' })
+  @ApiProperty({
+    type: String,
+    example: '+0987654321',
+    description: 'Emergency contact number',
+  })
   @IsString()
   @MaxLength(64)
   emergencyContactNo: string;
 
-  @ApiProperty({ type: String, example: 'jane.doe@example.com', description: 'Emergency contact email' })
+  @ApiProperty({
+    type: String,
+    example: 'jane.doe@example.com',
+    description: 'Emergency contact email',
+  })
   @IsEmail()
   @MaxLength(128)
   emergencyContactEmail: string;
 
-  @ApiProperty({ type: String, example: 'Sister', description: 'Relation with emergency contact' })
+  @ApiProperty({
+    type: String,
+    example: 'Sister',
+    description: 'Relation with emergency contact',
+  })
   @IsString()
   @MaxLength(128)
   emergencyContactRelation: string;
 
-  @ApiProperty({ type: String, example: '123 Main Street', description: 'User address' })
+  @ApiProperty({
+    type: String,
+    example: '123 Main Street',
+    description: 'User address',
+  })
   @IsString()
   @MaxLength(512)
   address: string;
@@ -67,29 +120,51 @@ export class CreateUserDto implements IUserCreateDto {
   @MaxLength(64)
   zipCode: string;
 
-  @ApiProperty({ type: String, example: '1234-5678-9012', description: 'Aadhar number' })
+  @ApiProperty({
+    type: String,
+    example: '1234-5678-9012',
+    description: 'Aadhar number',
+  })
   @IsString()
   @MaxLength(32)
   aadharNo: string;
 
-  @ApiProperty({ type: String, example: 'https://example.com/aadhar.jpg', description: 'URL to Aadhar document', required: false })
+  @ApiProperty({
+    type: String,
+    example: 'https://example.com/aadhar.jpg',
+    description: 'URL to Aadhar document',
+    required: false,
+  })
   @IsOptional()
   @IsString()
   @MaxLength(512)
   aadharUrl?: string;
 
-  @ApiProperty({ type: String, example: 'ABCDE1234F', description: 'PAN number' })
+  @ApiProperty({
+    type: String,
+    example: 'ABCDE1234F',
+    description: 'PAN number',
+  })
   @IsString()
   @MaxLength(16)
   panNo: string;
 
-  @ApiProperty({ type: String, example: 'https://example.com/pan.jpg', description: 'URL to PAN document', required: false })
+  @ApiProperty({
+    type: String,
+    example: 'https://example.com/pan.jpg',
+    description: 'URL to PAN document',
+    required: false,
+  })
   @IsOptional()
   @IsString()
   @MaxLength(512)
   panUrl?: string;
 
-  @ApiProperty({ type: Boolean, example: true, description: 'Is this user a responsible person in the organization' })
+  @ApiProperty({
+    type: Boolean,
+    example: true,
+    description: 'Is this user a responsible person in the organization',
+  })
   @IsBoolean()
   isResponsiblePerson: boolean;
 }

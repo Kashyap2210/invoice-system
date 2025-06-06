@@ -29,7 +29,7 @@ export class AuthService {
         Message: 'Invalid password.',
       });
     }
-    const payload = { sub: user.id, username: user.username };
+    const payload = { userId: user.id, username: user.username };
 
     const { password, ...result } = user;
     // TODO: Generate a JWT and return it here

@@ -24,10 +24,7 @@ export class AuthService {
       entityManager,
     );
 
-    console.log('user.password', user.password);
-
     const hashedPassword = await bcrypt.compare(dto.password, user.password);
-    console.log('hashedPassword', hashedPassword);
 
     if (!hashedPassword) {
       throw new BadRequestException({
@@ -41,6 +38,7 @@ export class AuthService {
     const { password, ...result } = user;
     return {
       accessToken: await this.jwtService.signAsync(payload),
+      currentUser: result,
     };
   }
 }

@@ -29,6 +29,14 @@ export class CreateUserDto implements IUserCreateDto {
   @MaxLength(256)
   username: string;
 
+  @IsString()
+  @ApiProperty({
+    description: 'Password for the user account',
+    type: String,
+    name: 'password',
+    example: 'P@ssw0rd123',
+    required: true,
+  })
   password: string;
 
   @ApiProperty({

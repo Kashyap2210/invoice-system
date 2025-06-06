@@ -1,3 +1,4 @@
+import * as bcrypt from 'bcrypt';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { EntityManager } from 'typeorm';
 import {
@@ -72,6 +73,8 @@ export class UserService {
         message: `User with pan number ${dto.panNo} already exists in currentUsers organization.`,
       });
     }
+
+    dto.password = await bcrypt.hash(dto.password, 10);
 
     const userInstance = this.userRepository.getInstance(
       { ...dto, createdBy: 1 }, //<-- this will later be currentUser.id
@@ -199,6 +202,11 @@ export class UserService {
       'id',
       entityManager,
     );
+
+    if (dto.password) {
+      dto.password = await bcrypt.hash(dto.password, 10);
+    }
+
     const updatedUserEntity: IUserEntity = {
       ...existingUserEntity,
       ...dto,

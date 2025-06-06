@@ -4,6 +4,7 @@ export interface IUserEntity extends IAuditColumnEntity {
   id: number;
   name: string;
   username: string;
+  password: string;
   contactNo: string;
   emailId: string;
   organizationId: number;

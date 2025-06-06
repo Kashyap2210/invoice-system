@@ -28,6 +28,15 @@ export class UpdateUserDto implements IUserUpdateDto {
   @MaxLength(256)
   username: string;
 
+  @IsOptional()
+  @IsString()
+  @ApiProperty({
+    description: 'Password for the user account',
+    example: 'P@ssw0rd123',
+    required: false,
+  })
+  password?: string;
+
   @ApiProperty({ type: String, example: '+1234567890', required: false })
   @IsOptional()
   @IsString()

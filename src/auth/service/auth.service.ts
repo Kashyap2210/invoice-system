@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UserService } from '@src/user/service/user.service';
+import * as bcrypt from 'bcrypt';
 import { EntityManager } from 'typeorm';
 import { ILoginDto } from '../interfaces/login.dto.interface';
 import { ILoginResponse } from '../interfaces/login.response.interface';
@@ -23,17 +24,21 @@ export class AuthService {
       entityManager,
     );
 
-    if (user && user.password !== dto.password) {
+    console.log('user.password', user.password);
+
+    const hashedPassword = await bcrypt.compare(dto.password, user.password);
+    console.log('hashedPassword', hashedPassword);
+
+    if (!hashedPassword) {
       throw new BadRequestException({
         key: 'password',
-        Message: 'Invalid password.',
+        message: 'Invalid password.',
       });
     }
+
     const payload = { userId: user.id, username: user.username };
 
     const { password, ...result } = user;
-    // TODO: Generate a JWT and return it here
-    // instead of the user object
     return {
       accessToken: await this.jwtService.signAsync(payload),
     };

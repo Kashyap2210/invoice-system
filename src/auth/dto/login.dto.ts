@@ -4,7 +4,7 @@ export class LoginDto {
   @ApiProperty({
     type: String,
     name: 'username',
-    example: 'jhonDoe',
+    example: 'tonyStark',
     description: 'username of user',
   })
   username: string;
@@ -12,7 +12,7 @@ export class LoginDto {
   @ApiProperty({
     type: String,
     name: 'password',
-    example: 'jhonDoe',
+    example: 'tonyStark',
     description: 'password of user',
   })
   password: string;

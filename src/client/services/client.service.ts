@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
 import { EntityManager } from 'typeorm';
 import {
   IClientCreateDto,
@@ -7,7 +8,6 @@ import {
 } from '../interfaces/client.dto.interface';
 import { IClientEntity } from '../interfaces/client.entity.interface';
 import { ClientRepository } from '../repositories/client.repository';
-import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
 
 @Injectable()
 export class ClientService {

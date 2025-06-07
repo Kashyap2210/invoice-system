@@ -1,10 +1,24 @@
-import { Body, Controller, Delete, Param, Patch, Post } from '@nestjs/common';
-import { ApiBody, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Delete,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { CreateUserDto } from '../dto/create-user.dto';
 import { SearchUserDto } from '../dto/search-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
 import { UserService } from '../service/user.service';
 import { SanitizeResponse } from '@src/helpers/interceptors/password.omit.interceptor';
+import { AuthGuard } from '@src/guards/auth.guard';
 
 @ApiTags('users')
 @Controller('user')
@@ -25,6 +39,8 @@ export class UserController {
   }
 
   @Patch(':id')
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard)
   @ApiBody({
     type: UpdateUserDto,
     description: 'Update user entity with request body of type IUserUpdateDto',
@@ -38,6 +54,8 @@ export class UserController {
   }
 
   @Post('search')
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard)
   @ApiBody({
     type: SearchUserDto,
     description:
@@ -52,6 +70,8 @@ export class UserController {
   }
 
   @Delete(':id')
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard)
   @ApiOkResponse({
     description:
       'Get delete result as a boolean.True if client is deleted, False if not.',

@@ -1,5 +1,19 @@
-import { Body, Controller, Delete, Param, Patch, Post } from '@nestjs/common';
-import { ApiBody, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Delete,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { AuthGuard } from '@src/guards/auth.guard';
 import { CreateClientDto } from '../dto/create-client.dto';
 import { SearchClientDto } from '../dto/search-client.dto';
 import { ClientUpdateDto } from '../dto/update-client.dto';
@@ -11,6 +25,8 @@ export class ClientController {
   constructor(private readonly clientService: ClientService) {}
 
   @Post()
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard)
   @ApiBody({
     type: CreateClientDto,
     description:
@@ -24,6 +40,8 @@ export class ClientController {
   }
 
   @Patch(':id')
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard)
   @ApiBody({
     type: ClientUpdateDto,
     description:
@@ -40,6 +58,8 @@ export class ClientController {
   }
 
   @Post('search')
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard)
   @ApiBody({
     type: SearchClientDto,
     description:
@@ -53,6 +73,8 @@ export class ClientController {
   }
 
   @Delete(':id')
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard)
   @ApiOkResponse({
     description:
       'Get delete result as a boolean.True if client is deleted, False if not.',

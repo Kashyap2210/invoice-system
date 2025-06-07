@@ -4,6 +4,7 @@ import { CreateUserDto } from '../dto/create-user.dto';
 import { SearchUserDto } from '../dto/search-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
 import { UserService } from '../service/user.service';
+import { SanitizeResponse } from '@src/helpers/interceptors/password.omit.interceptor';
 
 @ApiTags('users')
 @Controller('user')
@@ -18,6 +19,7 @@ export class UserController {
   @ApiOkResponse({
     description: 'Get created user entity with type IUserEntity',
   })
+  @SanitizeResponse(['password'])
   async createUser(@Body() dto: CreateUserDto) {
     return this.userService.create(dto);
   }
@@ -30,6 +32,7 @@ export class UserController {
   @ApiOkResponse({
     description: 'Get updated user entity with type IUserEntity',
   })
+  @SanitizeResponse(['password'])
   async updateUser(@Param('id') id: string, @Body() dto: UpdateUserDto) {
     return this.userService.updateUserById(+id, dto);
   }
@@ -43,6 +46,7 @@ export class UserController {
   @ApiOkResponse({
     description: 'Get searched user entity with type IUserEntity',
   })
+  @SanitizeResponse(['password'])
   async searchUsers(@Body() dto: SearchUserDto) {
     return this.userService.getUsersByFilter(dto);
   }

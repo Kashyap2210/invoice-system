@@ -1,5 +1,5 @@
-import * as bcrypt from 'bcrypt';
 import { BadRequestException, Injectable } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
 import { EntityManager } from 'typeorm';
 import {
   IUserCreateDto,
@@ -84,10 +84,17 @@ export class UserService {
   }
 
   async updateUserById(
+    currentUser: IUserEntity,
     id: number,
     dto: IUserUpdateDto,
     entityManager?: EntityManager,
-  ) {
+  ): Promise<IUserEntity> {
+    if (!currentUser) {
+      throw new BadRequestException({
+        key: 'userId',
+        message: 'User must be logged in to edit details.',
+      });
+    }
     if (dto.emailId) {
       const existingUserByEmail: IUserEntity[] =
         await this.userRepository.getByFilter(
@@ -217,13 +224,30 @@ export class UserService {
   }
 
   async getUsersByFilter(
+    currentUser: IUserEntity,
     dto: IUserEntityFilterDto,
     entityManager?: EntityManager,
-  ) {
+  ): Promise<IUserEntity[]> {
+    if (!currentUser) {
+      throw new BadRequestException({
+        key: 'userId',
+        message: 'User must be logged in to edit details.',
+      });
+    }
     return this.userRepository.getByFilter(dto, entityManager);
   }
 
-  async deleteUser(id: number, entityManager?: EntityManager) {
+  async deleteUser(
+    currentUser: IUserEntity,
+    id: number,
+    entityManager?: EntityManager,
+  ): Promise<boolean> {
+    if (!currentUser) {
+      throw new BadRequestException({
+        key: 'userId',
+        message: 'User must be logged in to edit details.',
+      });
+    }
     return this.userRepository.deleteById(id, entityManager);
   }
 }

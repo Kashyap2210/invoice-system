@@ -13,12 +13,14 @@ import {
   ApiOkResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { CurrentUser } from '@src/decorators/currentUser.decorator';
+import { AuthGuard } from '@src/guards/auth.guard';
+import { SanitizeResponse } from '@src/helpers/interceptors/password.omit.interceptor';
 import { CreateUserDto } from '../dto/create-user.dto';
 import { SearchUserDto } from '../dto/search-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
+import { IUserEntity } from '../interfaces/user.entity.interface';
 import { UserService } from '../service/user.service';
-import { SanitizeResponse } from '@src/helpers/interceptors/password.omit.interceptor';
-import { AuthGuard } from '@src/guards/auth.guard';
 
 @ApiTags('users')
 @Controller('user')
@@ -49,8 +51,12 @@ export class UserController {
     description: 'Get updated user entity with type IUserEntity',
   })
   @SanitizeResponse(['password'])
-  async updateUser(@Param('id') id: string, @Body() dto: UpdateUserDto) {
-    return this.userService.updateUserById(+id, dto);
+  async updateUser(
+    @Param('id') id: string,
+    @Body() dto: UpdateUserDto,
+    @CurrentUser() currentUser: IUserEntity,
+  ) {
+    return this.userService.updateUserById(currentUser, +id, dto);
   }
 
   @Post('search')
@@ -65,8 +71,11 @@ export class UserController {
     description: 'Get searched user entity with type IUserEntity',
   })
   @SanitizeResponse(['password'])
-  async searchUsers(@Body() dto: SearchUserDto) {
-    return this.userService.getUsersByFilter(dto);
+  async searchUsers(
+    @Body() dto: SearchUserDto,
+    @CurrentUser() currentUser: IUserEntity,
+  ) {
+    return this.userService.getUsersByFilter(currentUser, dto);
   }
 
   @Delete(':id')
@@ -76,7 +85,10 @@ export class UserController {
     description:
       'Get delete result as a boolean.True if client is deleted, False if not.',
   })
-  async deleteUser(@Param('id') id: string) {
-    return this.userService.deleteUser(+id);
+  async deleteUser(
+    @Param('id') id: string,
+    @CurrentUser() currentUser: IUserEntity,
+  ) {
+    return this.userService.deleteUser(currentUser, +id);
   }
 }

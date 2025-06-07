@@ -18,6 +18,8 @@ import { CreateClientDto } from '../dto/create-client.dto';
 import { SearchClientDto } from '../dto/search-client.dto';
 import { ClientUpdateDto } from '../dto/update-client.dto';
 import { ClientService } from '../services/client.service';
+import { CurrentUser } from '@src/decorators/currentUser.decorator';
+import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
 
 @ApiTags('client')
 @Controller('client')
@@ -35,8 +37,11 @@ export class ClientController {
   @ApiOkResponse({
     description: 'Get created client entity with type IClientEntity',
   })
-  createClient(@Body() createClientDto: CreateClientDto) {
-    return this.clientService.createClientEntity(createClientDto);
+  createClient(
+    @Body() createClientDto: CreateClientDto,
+    @CurrentUser() currentUser: IUserEntity,
+  ) {
+    return this.clientService.createClientEntity(currentUser, createClientDto);
   }
 
   @Patch(':id')
@@ -53,8 +58,13 @@ export class ClientController {
   updateClient(
     @Param('id') id: string,
     @Body() updateClientDto: ClientUpdateDto,
+    @CurrentUser() currentUser: IUserEntity,
   ) {
-    return this.clientService.updateClientById(+id, updateClientDto);
+    return this.clientService.updateClientById(
+      currentUser,
+      +id,
+      updateClientDto,
+    );
   }
 
   @Post('search')
@@ -68,8 +78,11 @@ export class ClientController {
   @ApiOkResponse({
     description: 'Get search client entities with type IClientEntity',
   })
-  async searchClient(@Body() searchDto: SearchClientDto) {
-    return this.clientService.searchByFilter(searchDto);
+  async searchClient(
+    @Body() searchDto: SearchClientDto,
+    @CurrentUser() currentUser: IUserEntity,
+  ) {
+    return this.clientService.searchByFilter(currentUser, searchDto);
   }
 
   @Delete(':id')
@@ -79,7 +92,7 @@ export class ClientController {
     description:
       'Get delete result as a boolean.True if client is deleted, False if not.',
   })
-  remove(@Param('id') id: string) {
-    return this.clientService.deleteClientById(+id);
+  remove(@Param('id') id: string, @CurrentUser() currentUser: IUserEntity) {
+    return this.clientService.deleteClientById(currentUser, +id);
   }
 }

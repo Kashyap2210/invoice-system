@@ -21,6 +21,7 @@ export class AuthService {
       {
         username: [dto.username],
       },
+      undefined,
       entityManager,
     );
 

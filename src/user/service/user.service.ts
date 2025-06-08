@@ -224,16 +224,16 @@ export class UserService {
   }
 
   async getUsersByFilter(
-    currentUser: IUserEntity,
     dto: IUserEntityFilterDto,
+    currentUser?: IUserEntity,
     entityManager?: EntityManager,
   ): Promise<IUserEntity[]> {
-    if (!currentUser) {
-      throw new BadRequestException({
-        key: 'userId',
-        message: 'User must be logged in to edit details.',
-      });
-    }
+    // if (!currentUser) {
+    //   throw new BadRequestException({
+    //     key: 'userId',
+    //     message: 'User must be logged in to edit details.',
+    //   });
+    // }
     return this.userRepository.getByFilter(dto, entityManager);
   }
 

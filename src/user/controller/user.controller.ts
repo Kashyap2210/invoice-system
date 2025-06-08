@@ -75,7 +75,7 @@ export class UserController {
     @Body() dto: SearchUserDto,
     @CurrentUser() currentUser: IUserEntity,
   ) {
-    return this.userService.getUsersByFilter(currentUser, dto);
+    return this.userService.getUsersByFilter(dto, currentUser);
   }
 
   @Delete(':id')

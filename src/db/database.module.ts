@@ -2,6 +2,8 @@ import { Global, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ClientEntity } from '@src/client/entities/client.entity';
+import { CategoryEntity } from '@src/inventory/entities/category.entity';
+import { InventoryEntity } from '@src/inventory/entities/inventory.entity';
 import { OrganizationEntity } from '@src/organization/entities/organization.entity';
 import { UserEntity } from '@src/user/entities/user.entity';
 
@@ -21,7 +23,13 @@ import { UserEntity } from '@src/user/entities/user.entity';
         username: 'root',
         password: 'sweetlordV12!',
         database: 'invoice-system',
-        entities: [OrganizationEntity, ClientEntity, UserEntity],
+        entities: [
+          OrganizationEntity,
+          ClientEntity,
+          UserEntity,
+          InventoryEntity,
+          CategoryEntity,
+        ],
         synchronize: true,
         // logging: true,
       }),

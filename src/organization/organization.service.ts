@@ -78,6 +78,7 @@ export class OrganizationService {
       {
         organizationId: orgEntity.map((o) => o.id),
       },
+      undefined,
       entityManager,
     );
     const orgIdUserIdMap: Map<number, IUserEntity[]> = new Map();

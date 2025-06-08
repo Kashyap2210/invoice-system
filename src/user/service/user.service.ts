@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
 import { EntityManager } from 'typeorm';
 import {
   IUserCreateDto,
@@ -73,6 +74,8 @@ export class UserService {
       });
     }
 
+    dto.password = await bcrypt.hash(dto.password, 10);
+
     const userInstance = this.userRepository.getInstance(
       { ...dto, createdBy: 1 }, //<-- this will later be currentUser.id
       entityManager,
@@ -81,16 +84,23 @@ export class UserService {
   }
 
   async updateUserById(
+    currentUser: IUserEntity,
     id: number,
     dto: IUserUpdateDto,
     entityManager?: EntityManager,
-  ) {
+  ): Promise<IUserEntity> {
+    if (!currentUser) {
+      throw new BadRequestException({
+        key: 'userId',
+        message: 'User must be logged in to edit details.',
+      });
+    }
     if (dto.emailId) {
       const existingUserByEmail: IUserEntity[] =
         await this.userRepository.getByFilter(
           {
             emailId: [dto.emailId],
-            organizationId: [dto.organizationId ?? 1], //<-- this will later come from currentUser.organizationId
+            organizationId: [currentUser.organizationId ?? 1], //<-- this will later come from currentUser.organizationId
           },
           entityManager,
         );
@@ -110,7 +120,7 @@ export class UserService {
         await this.userRepository.getByFilter(
           {
             emailId: [dto.emailId],
-            organizationId: [dto.organizationId ?? 1],
+            organizationId: [currentUser.organizationId ?? 1],
           },
           entityManager,
         );
@@ -132,7 +142,7 @@ export class UserService {
         await this.userRepository.getByFilter(
           {
             contactNo: [dto.contactNo],
-            organizationId: [dto.organizationId ?? 1],
+            organizationId: [currentUser.organizationId ?? 1],
           },
           entityManager,
         );
@@ -154,7 +164,7 @@ export class UserService {
         await this.userRepository.getByFilter(
           {
             aadharNo: [dto.aadharNo],
-            organizationId: [dto.organizationId ?? 1],
+            organizationId: [currentUser.organizationId ?? 1],
           },
           entityManager,
         );
@@ -176,7 +186,7 @@ export class UserService {
         await this.userRepository.getByFilter(
           {
             panNo: [dto.panNo],
-            organizationId: [dto.organizationId ?? 1],
+            organizationId: [currentUser.organizationId ?? 1],
           },
           entityManager,
         );
@@ -199,6 +209,11 @@ export class UserService {
       'id',
       entityManager,
     );
+
+    if (dto.password) {
+      dto.password = await bcrypt.hash(dto.password, 10);
+    }
+
     const updatedUserEntity: IUserEntity = {
       ...existingUserEntity,
       ...dto,
@@ -210,12 +225,30 @@ export class UserService {
 
   async getUsersByFilter(
     dto: IUserEntityFilterDto,
+    currentUser?: IUserEntity,
     entityManager?: EntityManager,
-  ) {
+  ): Promise<IUserEntity[]> {
+    // if (!currentUser) {
+    //   throw new BadRequestException({
+    //     key: 'userId',
+    //     message: 'User must be logged in to edit details.',
+    //   });
+    // }
     return this.userRepository.getByFilter(dto, entityManager);
   }
 
-  async deleteUser(id: number, entityManager?: EntityManager) {
+  async deleteUser(
+    currentUser: IUserEntity,
+    id: number,
+    entityManager?: EntityManager,
+  ): Promise<boolean> {
+    if (!currentUser) {
+      throw new BadRequestException({
+        key: 'userId',
+        message: 'User must be logged in to edit details.',
+      });
+    }
+    await this.userRepository.validatePresence('id', [id], 'id', entityManager);
     return this.userRepository.deleteById(id, entityManager);
   }
 }

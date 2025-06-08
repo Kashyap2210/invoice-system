@@ -1,8 +1,25 @@
-import { Body, Controller, Delete, Param, Patch, Post } from '@nestjs/common';
-import { ApiBody, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Delete,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { CurrentUser } from '@src/decorators/currentUser.decorator';
+import { AuthGuard } from '@src/guards/auth.guard';
+import { SanitizeResponse } from '@src/helpers/interceptors/password.omit.interceptor';
 import { CreateUserDto } from '../dto/create-user.dto';
 import { SearchUserDto } from '../dto/search-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
+import { IUserEntity } from '../interfaces/user.entity.interface';
 import { UserService } from '../service/user.service';
 
 @ApiTags('users')
@@ -18,11 +35,14 @@ export class UserController {
   @ApiOkResponse({
     description: 'Get created user entity with type IUserEntity',
   })
+  @SanitizeResponse(['password'])
   async createUser(@Body() dto: CreateUserDto) {
     return this.userService.create(dto);
   }
 
   @Patch(':id')
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard)
   @ApiBody({
     type: UpdateUserDto,
     description: 'Update user entity with request body of type IUserUpdateDto',
@@ -30,11 +50,18 @@ export class UserController {
   @ApiOkResponse({
     description: 'Get updated user entity with type IUserEntity',
   })
-  async updateUser(@Param('id') id: string, @Body() dto: UpdateUserDto) {
-    return this.userService.updateUserById(+id, dto);
+  @SanitizeResponse(['password'])
+  async updateUser(
+    @Param('id') id: string,
+    @Body() dto: UpdateUserDto,
+    @CurrentUser() currentUser: IUserEntity,
+  ) {
+    return this.userService.updateUserById(currentUser, +id, dto);
   }
 
   @Post('search')
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard)
   @ApiBody({
     type: SearchUserDto,
     description:
@@ -43,16 +70,25 @@ export class UserController {
   @ApiOkResponse({
     description: 'Get searched user entity with type IUserEntity',
   })
-  async searchUsers(@Body() dto: SearchUserDto) {
-    return this.userService.getUsersByFilter(dto);
+  @SanitizeResponse(['password'])
+  async searchUsers(
+    @Body() dto: SearchUserDto,
+    @CurrentUser() currentUser: IUserEntity,
+  ) {
+    return this.userService.getUsersByFilter(dto, currentUser);
   }
 
   @Delete(':id')
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard)
   @ApiOkResponse({
     description:
       'Get delete result as a boolean.True if client is deleted, False if not.',
   })
-  async deleteUser(@Param('id') id: string) {
-    return this.userService.deleteUser(+id);
+  async deleteUser(
+    @Param('id') id: string,
+    @CurrentUser() currentUser: IUserEntity,
+  ) {
+    return this.userService.deleteUser(currentUser, +id);
   }
 }

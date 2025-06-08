@@ -151,4 +151,25 @@ export class CategoryService {
     }
     return existingCategory;
   }
+
+  async validatePresence(
+    currentUser: IUserEntity,
+    propertName: string,
+    propertyValue: any,
+    entityManager?: EntityManager,
+  ): Promise<ICategoryEntity[]> {
+    if (!currentUser) {
+      throw new BadRequestException({
+        key: 'userId',
+        message: 'User must be logged in to edit details.',
+      });
+    }
+
+    return this.categoryRepository.validatePresence(
+      propertName,
+      [propertyValue],
+      propertName,
+      entityManager,
+    );
+  }
 }

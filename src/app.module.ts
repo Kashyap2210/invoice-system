@@ -8,7 +8,13 @@ import { UserModule } from './user/user.module';
 import { AuthModule } from './auth/auth.module';
 
 @Module({
-  imports: [ClientModule, OrganizationModule, DatabaseModule, UserModule, AuthModule],
+  imports: [
+    ClientModule,
+    OrganizationModule,
+    DatabaseModule,
+    UserModule,
+    AuthModule,
+],
   controllers: [AppController],
   providers: [AppService],
 })

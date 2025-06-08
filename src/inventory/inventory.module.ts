@@ -5,6 +5,8 @@ import { CategoryRepository } from './repositories/category.repository';
 import { InventoryRepository } from './repositories/inventory.repository';
 import { CategoryService } from './services/category.service';
 import { InventoryService } from './services/inventory.service';
+import { UserService } from '@src/user/service/user.service';
+import { UserRepository } from '@src/user/repository/user.repository';
 
 @Module({
   controllers: [InventoryController, CategoryController],
@@ -13,6 +15,8 @@ import { InventoryService } from './services/inventory.service';
     InventoryRepository,
     CategoryService,
     CategoryRepository,
+    UserService,
+    UserRepository,
   ],
 })
 export class InventoryModule {}

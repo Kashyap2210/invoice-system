@@ -5,6 +5,7 @@ import { UserModule } from '@src/user/user.module';
 import { jwtConstants } from './contants/constants';
 import { AuthController } from './controller/auth.controller';
 import { AuthService } from './service/auth.service';
+import { UserRepository } from '@src/user/repository/user.repository';
 
 @Module({
   imports: [
@@ -16,6 +17,6 @@ import { AuthService } from './service/auth.service';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, UserService],
+  providers: [AuthService, UserService, UserRepository],
 })
 export class AuthModule {}

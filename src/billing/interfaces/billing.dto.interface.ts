@@ -5,11 +5,7 @@ import {
 } from '@src/helpers/generics';
 import { IBillingEntity } from './billing.entity.interface';
 
-export type IBillingCreateDtoExclude =
-  | 'status'
-  | 'invoiceUrl'
-  | 'invoiceNo'
-  | 'netBillingAmount';
+export type IBillingCreateDtoExclude = 'status' | 'netBillingAmount';
 
 export interface IBillingCreateDto
   extends Omit<IEntityCreateDto<IBillingEntity>, IBillingCreateDtoExclude> {}

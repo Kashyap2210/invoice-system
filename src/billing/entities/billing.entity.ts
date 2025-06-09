@@ -1,6 +1,7 @@
-import { AuditColumnEntity } from "@src/helpers/audit-column.entity";
-import { Column, Entity, PrimaryGeneratedColumn } from "typeorm";
-import { IBillingEntity } from "../interfaces/billing.entity.interface";
+import { AuditColumnEntity } from '@src/helpers/audit-column.entity';
+import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { IBillingEntity } from '../interfaces/billing.entity.interface';
+import { BillingStatusEnum } from '../enums/billing.status.enum';
 
 @Entity('billing')
 export class BillingEntity extends AuditColumnEntity implements IBillingEntity {
@@ -62,4 +63,20 @@ export class BillingEntity extends AuditColumnEntity implements IBillingEntity {
     scale: 2,
   })
   totalAmount: number;
+
+  @Column({
+    name: 'discount',
+    type: 'int',
+  })
+  discount: number;
+
+  @Column({ name: 'total_amount', type: 'decimal', precision: 10, scale: 2 })
+  netBillingAmount: number;
+
+  @Column({
+    type: 'enum',
+    name: 'status',
+    enum: BillingStatusEnum,
+  })
+  status: BillingStatusEnum;
 }

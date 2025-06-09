@@ -21,18 +21,10 @@ export class CreateBillingDto implements IBillingCreateDto {
   @IsPositive()
   clientId: number;
 
-  @ApiProperty({ example: 1, description: 'Organization ID' })
-  @IsPositive()
   organizationId: number;
 
-  //   @ApiProperty({ example: 'INV-20250601', description: 'Invoice number' })
-  //   @IsString()
-  //   @MaxLength(128)
   invoiceNo: string;
 
-  //   @ApiProperty({ example: 'https://cdn.example.com/invoice.pdf', description: 'Invoice URL' })
-  //   @IsString()
-  //   @MaxLength(512)
   invoiceUrl: string;
 
   @ApiProperty({ example: 'REF-456', description: 'Reference client ID' })
@@ -44,4 +36,8 @@ export class CreateBillingDto implements IBillingCreateDto {
   @IsString()
   @MaxLength(64)
   totalAmount: number;
+
+  @ApiProperty({ example: 1, description: 'Discount amount' })
+  @IsPositive()
+  discount: number;
 }

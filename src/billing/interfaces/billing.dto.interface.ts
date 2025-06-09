@@ -1,11 +1,18 @@
 import {
-    IEntityCreateDto,
-    IEntityFilterData,
-    IEntityUpdateDto,
+  IEntityCreateDto,
+  IEntityFilterData,
+  IEntityUpdateDto,
 } from '@src/helpers/generics';
 import { IBillingEntity } from './billing.entity.interface';
 
-export interface IBillingCreateDto extends IEntityCreateDto<IBillingEntity> {}
+export type IBillingCreateDtoExclude =
+  | 'status'
+  | 'invoiceUrl'
+  | 'invoiceNo'
+  | 'netBillingAmount';
+
+export interface IBillingCreateDto
+  extends Omit<IEntityCreateDto<IBillingEntity>, IBillingCreateDtoExclude> {}
 
 export interface IBillingUpdateDto extends IEntityUpdateDto<IBillingEntity> {}
 

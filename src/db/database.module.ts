@@ -5,6 +5,7 @@ import { ClientEntity } from '@src/client/entities/client.entity';
 import { CategoryEntity } from '@src/inventory/entities/category.entity';
 import { InventoryEntity } from '@src/inventory/entities/inventory.entity';
 import { OrganizationEntity } from '@src/organization/entities/organization.entity';
+import { RateEntity } from '@src/rate/entities/rate.entity';
 import { UserEntity } from '@src/user/entities/user.entity';
 
 @Global()
@@ -29,6 +30,7 @@ import { UserEntity } from '@src/user/entities/user.entity';
           UserEntity,
           InventoryEntity,
           CategoryEntity,
+          RateEntity,
         ],
         synchronize: true,
         // logging: true,

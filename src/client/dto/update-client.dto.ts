@@ -40,13 +40,14 @@ export class ClientUpdateDto implements IClientUpdateDto {
   primaryContactName?: string;
 
   @ApiPropertyOptional({
-    type: Number,
+    type: String,
     example: 1234567890,
     description: 'Primary contact number',
+    maxLength: 64,
   })
   @IsOptional()
-  @IsNumber()
-  primaryContactNumber?: number;
+  @IsString()
+  primaryContactNumber?: string;
 
   @ApiPropertyOptional({
     type: String,

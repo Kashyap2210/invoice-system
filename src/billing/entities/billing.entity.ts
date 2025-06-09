@@ -56,7 +56,8 @@ export class BillingEntity extends AuditColumnEntity implements IBillingEntity {
   referenceClientId: string;
 
   @Column({
-    name: 'decimal',
+    name: 'total_amount',
+    type: 'decimal',
     precision: 10,
     scale: 2,
   })

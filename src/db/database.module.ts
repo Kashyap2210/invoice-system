@@ -1,6 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { BillingEntity } from '@src/billing/entities/billing.entity';
 import { ClientEntity } from '@src/client/entities/client.entity';
 import { CategoryEntity } from '@src/inventory/entities/category.entity';
 import { InventoryEntity } from '@src/inventory/entities/inventory.entity';
@@ -31,6 +32,7 @@ import { UserEntity } from '@src/user/entities/user.entity';
           InventoryEntity,
           CategoryEntity,
           RateEntity,
+          BillingEntity,
         ],
         synchronize: true,
         // logging: true,

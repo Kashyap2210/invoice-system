@@ -94,4 +94,24 @@ export class ClientService {
     );
     return this.clientRepository.deleteById(id, entityManager);
   }
+
+  async validatePresence(
+    currentUser: IUserEntity,
+    propertyName: string,
+    propertyValue: any[],
+    entityManager?: EntityManager,
+  ): Promise<IClientEntity[]> {
+    if (!currentUser) {
+      throw new BadRequestException({
+        key: 'userId',
+        message: 'User must be logged in to edit details.',
+      });
+    }
+    return this.clientRepository.validatePresence(
+      propertyName,
+      propertyValue,
+      propertyName,
+      entityManager,
+    );
+  }
 }

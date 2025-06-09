@@ -6,7 +6,7 @@ export interface IClientEntity extends IAuditColumnEntity {
   organizationId: number;
   referenceClientId?: number;
   primaryContactName: string;
-  primaryContactNumber: number;
+  primaryContactNumber: string;
   primaryContactEmail: string;
   address: string;
   zipCode: string;

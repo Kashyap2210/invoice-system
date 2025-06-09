@@ -40,13 +40,14 @@ export class CreateClientDto implements IClientCreateDto {
   primaryContactName: string;
 
   @ApiProperty({
-    type: Number,
+    type: String,
     example: 1234567890,
     description: 'Primary contact number',
     required: true,
+    maxLength: 64,
   })
-  @IsNumber()
-  primaryContactNumber: number;
+  @IsString()
+  primaryContactNumber: string;
 
   @ApiProperty({
     type: String,

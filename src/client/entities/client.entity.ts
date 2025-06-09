@@ -39,9 +39,10 @@ export class ClientEntity extends AuditColumnEntity implements IClientEntity {
 
   @Column({
     name: 'primary_contact_number',
-    type: 'bigint',
+    type: 'varchar',
+    length: 64,
   })
-  primaryContactNumber: number;
+  primaryContactNumber: string;
 
   @Column({
     name: 'primary_contact_email',

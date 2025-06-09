@@ -1,7 +1,7 @@
 import {
-  IEntityCreateDto,
-  IEntityFilterData,
-  IEntityUpdateDto,
+    IEntityCreateDto,
+    IEntityFilterData,
+    IEntityUpdateDto,
 } from '@src/helpers/generics';
 import { IBillingEntity } from './billing.entity.interface';
 

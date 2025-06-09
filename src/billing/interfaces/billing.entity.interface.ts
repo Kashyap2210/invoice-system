@@ -9,5 +9,5 @@ export interface IBillingEntity extends IAuditColumnEntity {
   invoiceNo: string;
   invoiceUrl: string;
   referenceClientId: string;
-  totalAmount: string;
+  totalAmount: number;
 }

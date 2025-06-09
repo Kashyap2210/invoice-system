@@ -7,6 +7,7 @@ import { DatabaseModule } from './db/database.module';
 import { UserModule } from './user/user.module';
 import { AuthModule } from './auth/auth.module';
 import { InventoryModule } from './inventory/inventory.module';
+import { RateModule } from './rate/rate.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { InventoryModule } from './inventory/inventory.module';
     UserModule,
     AuthModule,
     InventoryModule,
+    RateModule,
 ],
   controllers: [AppController],
   providers: [AppService],

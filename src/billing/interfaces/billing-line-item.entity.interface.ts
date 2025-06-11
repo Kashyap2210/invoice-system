@@ -4,7 +4,7 @@ export interface IBillingLineItemEntity extends IAuditColumnEntity {
   id: number;
   billId: number;
   clientId: number;
-  furnitureId: number;
+  inventoryId: number;
   rateId?: number | null;
   rateAmount?: number | null;
   quantity: number;

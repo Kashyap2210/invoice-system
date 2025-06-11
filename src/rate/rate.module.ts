@@ -4,11 +4,11 @@ import { CategoryRepository } from '@src/inventory/repositories/category.reposit
 import { InventoryRepository } from '@src/inventory/repositories/inventory.repository';
 import { CategoryService } from '@src/inventory/services/category.service';
 import { InventoryService } from '@src/inventory/services/inventory.service';
+import { UserRepository } from '@src/user/repository/user.repository';
+import { UserService } from '@src/user/service/user.service';
 import { RateController } from './controllers/rate.controller';
 import { RateRepository } from './repositories/rate.repository';
 import { RateService } from './services/rate.service';
-import { UserService } from '@src/user/service/user.service';
-import { UserRepository } from '@src/user/repository/user.repository';
 
 @Module({
   imports: [InventoryModule],

@@ -27,9 +27,9 @@ export class BillingLineItemEntity
 
   @Column({
     type: 'int',
-    name: 'furniture_id',
+    name: 'inventory_id',
   })
-  furnitureId: number;
+  inventoryId: number;
 
   @Column({
     type: 'int',

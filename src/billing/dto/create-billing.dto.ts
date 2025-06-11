@@ -1,17 +1,24 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsPositive, IsString, MaxLength } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsPositive,
+  IsString,
+  MaxLength,
+  ValidateNested,
+} from 'class-validator';
 import { IBillingCreateDto } from '../interfaces/billing.dto.interface';
+import { CreateBillingLineItemDto } from './create-billing-line-item.dto';
 
 export class CreateBillingDto implements IBillingCreateDto {
   @ApiProperty({
-    example: '2025-06-01',
+    example: '20250601',
     description: 'Start date of the billing period',
   })
   @IsString()
   startDate: string;
 
   @ApiProperty({
-    example: '2025-06-30',
+    example: '20250630',
     description: 'End date of the billing period',
   })
   @IsString()
@@ -40,4 +47,12 @@ export class CreateBillingDto implements IBillingCreateDto {
   @ApiProperty({ example: 1, description: 'Discount amount' })
   @IsPositive()
   discount: number;
+
+  @ApiProperty({
+    type: [CreateBillingLineItemDto],
+    description: 'Array of billing line items',
+  })
+  @ValidateNested({ each: true })
+  @Type(() => CreateBillingLineItemDto)
+  lineItems: CreateBillingLineItemDto[];
 }

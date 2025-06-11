@@ -17,7 +17,6 @@ export class BillingService {
     private readonly billingRepository: BillingRepository,
     private readonly clientService: ClientService,
   ) {}
-
   async createBillingEntity(
     currentUser: IUserEntity,
     dto: CreateBillingDto,
@@ -47,6 +46,9 @@ export class BillingService {
       billingInstance,
       entityManager,
     );
+
+
+    
     return billingEntity;
   }
 
@@ -151,5 +153,25 @@ export class BillingService {
         amount: 'Discount cannot be greater than 100%',
       });
     }
+  }
+
+  async validatePresence(
+    currentUser: IUserEntity,
+    propertyName: string,
+    propertyValue: any[],
+    entityManager?: EntityManager,
+  ): Promise<IBillingEntity[]> {
+    if (!currentUser) {
+      throw new BadRequestException({
+        key: 'userId',
+        message: 'User must be logged in to edit details.',
+      });
+    }
+    return this.billingRepository.validatePresence(
+      propertyName,
+      propertyValue,
+      propertyName,
+      entityManager,
+    );
   }
 }

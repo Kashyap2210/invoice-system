@@ -3,4 +3,5 @@ export enum BillingStatusEnum {
   APPROVED = 'approved',
   CANCELLED = 'cancelled',
   SETTLED = 'settled',
+  REJECTED = 'rejected',
 }

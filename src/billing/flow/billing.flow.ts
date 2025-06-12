@@ -3,6 +3,9 @@ import { BillingStatusEnum } from '../enums/billing.status.enum';
 import { IBillingFlow } from '../interfaces/bliiling-flow.type';
 
 const billingFlow: IBillingFlow = {
+  [BillingActionEnum.EDIT]: {
+    return: () => BillingStatusEnum.PENDING_APPROVAL,
+  },
   [BillingActionEnum.APPROVE]: {
     return: () => BillingStatusEnum.APPROVED,
   },
@@ -12,11 +15,8 @@ const billingFlow: IBillingFlow = {
   [BillingActionEnum.SETTLE]: {
     return: () => BillingStatusEnum.SETTLED,
   },
-  [BillingActionEnum.REVISION]: {
-    return: () => BillingStatusEnum.PENDING_APPROVAL,
-  },
   [BillingActionEnum.REJECT]: {
-    return: () => BillingStatusEnum.CANCELLED,
+    return: () => BillingStatusEnum.REJECTED,
   },
 };
 

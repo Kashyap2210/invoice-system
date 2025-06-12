@@ -22,7 +22,7 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
     name: 'billId',
   })
   @IsPositive()
-  billId?: number;
+  billId: number;
 
   // @ApiProperty({
   //   example: 1,
@@ -32,7 +32,7 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
   //   name: 'clientId',
   // })
   // @IsPositive()
-  clientId?: number;
+  clientId: number;
 
   @ApiProperty({
     example: 5,
@@ -42,7 +42,7 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
     name: 'inventoryId',
   })
   @IsPositive()
-  inventoryId?: number;
+  inventoryId: number;
 
   @ApiProperty({
     example: 2,
@@ -52,7 +52,7 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
     name: 'rateId',
   })
   @IsPositive()
-  rateId?: number;
+  rateId: number;
 
   @ApiProperty({
     example: 100.5,
@@ -62,7 +62,7 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
     name: 'rateAmount',
   })
   @IsPositive()
-  rateAmount?: number;
+  rateAmount: number;
 
   @ApiProperty({
     example: 3,
@@ -72,7 +72,7 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
     name: 'quantity',
   })
   @IsPositive()
-  quantity?: number;
+  quantity: number;
 
   @ApiProperty({
     example: 300.5,
@@ -82,7 +82,7 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
     name: 'totalAmount',
   })
   @IsPositive()
-  totalAmount?: number;
+  totalAmount: number;
 
   @ApiProperty({
     example: '20250601',
@@ -92,7 +92,7 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
     name: 'startDate',
   })
   @IsString()
-  startDate?: string;
+  startDate: string;
 
   @ApiProperty({
     example: '20250630',
@@ -102,7 +102,7 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
     name: 'endDate',
   })
   @IsString()
-  endDate?: string;
+  endDate: string;
 
   @IsEnum(BillingLineItemsActionEnum)
   @ApiProperty({

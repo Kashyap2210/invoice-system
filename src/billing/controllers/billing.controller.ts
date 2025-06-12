@@ -1,12 +1,24 @@
-import { Body, Controller, Delete, Param, Patch, Post, UseGuards } from "@nestjs/common";
-import { ApiBearerAuth, ApiBody, ApiOkResponse, ApiTags } from "@nestjs/swagger";
-import { CurrentUser } from "@src/decorators/currentUser.decorator";
-import { AuthGuard } from "@src/guards/auth.guard";
-import { IUserEntity } from "@src/user/interfaces/user.entity.interface";
-import { CreateBillingDto } from "../dto/create-billing.dto";
-import { SearchBillingDto } from "../dto/search-billing.dto";
-import { UpdateBillingDto } from "../dto/update-billing.dto";
-import { BillingService } from "../services/billing.service";
+import {
+  Body,
+  Controller,
+  Param,
+  Patch,
+  Post,
+  UseGuards
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { CurrentUser } from '@src/decorators/currentUser.decorator';
+import { AuthGuard } from '@src/guards/auth.guard';
+import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
+import { CreateBillingDto } from '../dto/create-billing.dto';
+import { SearchBillingDto } from '../dto/search-billing.dto';
+import { UpdateBillingDto } from '../dto/update-billing.dto';
+import { BillingService } from '../services/billing.service';
 
 @ApiTags('billing')
 @Controller('billing')
@@ -18,7 +30,8 @@ export class BillingController {
   @UseGuards(AuthGuard)
   @ApiBody({
     type: CreateBillingDto,
-    description: 'Create billing entity with request body of type IBillingCreateDto',
+    description:
+      'Create billing entity with request body of type IBillingCreateDto',
   })
   @ApiOkResponse({
     description: 'Get created billing entity with type IBillingEntity',
@@ -27,7 +40,10 @@ export class BillingController {
     @Body() createBillingDto: CreateBillingDto,
     @CurrentUser() currentUser: IUserEntity,
   ) {
-    return this.billingService.createBillingEntity(currentUser, createBillingDto);
+    return this.billingService.createBillingEntity(
+      currentUser,
+      createBillingDto,
+    );
   }
 
   @Patch(':id')
@@ -35,7 +51,8 @@ export class BillingController {
   @UseGuards(AuthGuard)
   @ApiBody({
     type: UpdateBillingDto,
-    description: 'Update billing entity with request body of type IBillingUpdateDto',
+    description:
+      'Update billing entity with request body of type IBillingUpdateDto',
   })
   @ApiOkResponse({
     description: 'Get updated billing entity with type IBillingEntity',
@@ -45,7 +62,11 @@ export class BillingController {
     @Body() updateBillingDto: UpdateBillingDto,
     @CurrentUser() currentUser: IUserEntity,
   ) {
-    return this.billingService.updateBillingById(currentUser, +id, updateBillingDto);
+    return this.billingService.updateBillingById(
+      currentUser,
+      +id,
+      updateBillingDto,
+    );
   }
 
   @Post('search')
@@ -66,14 +87,14 @@ export class BillingController {
     return this.billingService.searchByFilter(currentUser, searchDto);
   }
 
-  @Delete(':id')
-  @ApiBearerAuth('access-token')
-  @UseGuards(AuthGuard)
-  @ApiOkResponse({
-    description:
-      'Get delete result as a boolean. True if billing is deleted, False if not.',
-  })
-  deleteBilling(@Param('id') id: string, @CurrentUser() currentUser: IUserEntity) {
-    return this.billingService.deleteBillingById(currentUser, +id);
-  }
+  // @Delete(':id')
+  // @ApiBearerAuth('access-token')
+  // @UseGuards(AuthGuard)
+  // @ApiOkResponse({
+  //   description:
+  //     'Get delete result as a boolean. True if billing is deleted, False if not.',
+  // })
+  // deleteBilling(@Param('id') id: string, @CurrentUser() currentUser: IUserEntity) {
+  //   return this.billingService.deleteBillingById(currentUser, +id);
+  // }
 }

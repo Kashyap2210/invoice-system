@@ -1,16 +1,26 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsOptional, IsPositive, IsString } from 'class-validator';
+import { IsEnum, IsPositive, IsString } from 'class-validator';
+import { BillingLineItemsActionEnum } from '../enums/billing-line-items-action.enum';
 import { IBillingLineItemUpdateDto } from '../interfaces/billing-line-item.dto.interface';
 
 export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
   @ApiProperty({
     example: 1,
+    description: 'id',
+    type: Number,
+    required: true,
+    name: 'id',
+  })
+  @IsPositive()
+  id: number;
+
+  @ApiProperty({
+    example: 1,
     description: 'Bill ID',
     type: Number,
-    required: false,
+    required: true,
     name: 'billId',
   })
-  @IsOptional()
   @IsPositive()
   billId?: number;
 
@@ -18,10 +28,9 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
     example: 1,
     description: 'Client ID',
     type: Number,
-    required: false,
+    required: true,
     name: 'clientId',
   })
-  @IsOptional()
   @IsPositive()
   clientId?: number;
 
@@ -29,10 +38,9 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
     example: 5,
     description: 'Inventory ID',
     type: Number,
-    required: false,
+    required: true,
     name: 'inventoryId',
   })
-  @IsOptional()
   @IsPositive()
   inventoryId?: number;
 
@@ -40,10 +48,9 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
     example: 2,
     description: 'Rate ID',
     type: Number,
-    required: false,
+    required: true,
     name: 'rateId',
   })
-  @IsOptional()
   @IsPositive()
   rateId?: number;
 
@@ -51,10 +58,9 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
     example: 100.5,
     description: 'Rate amount',
     type: Number,
-    required: false,
+    required: true,
     name: 'rateAmount',
   })
-  @IsOptional()
   @IsPositive()
   rateAmount?: number;
 
@@ -62,10 +68,9 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
     example: 3,
     description: 'Quantity',
     type: Number,
-    required: false,
+    required: true,
     name: 'quantity',
   })
-  @IsOptional()
   @IsPositive()
   quantity?: number;
 
@@ -73,10 +78,9 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
     example: 300.5,
     description: 'Total amount',
     type: Number,
-    required: false,
+    required: true,
     name: 'totalAmount',
   })
-  @IsOptional()
   @IsPositive()
   totalAmount?: number;
 
@@ -84,10 +88,9 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
     example: '20250601',
     description: 'Start date',
     type: String,
-    required: false,
+    required: true,
     name: 'startDate',
   })
-  @IsOptional()
   @IsString()
   startDate?: string;
 
@@ -95,10 +98,17 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
     example: '20250630',
     description: 'End date',
     type: String,
-    required: false,
+    required: true,
     name: 'endDate',
   })
-  @IsOptional()
   @IsString()
   endDate?: string;
+
+  @IsEnum(BillingLineItemsActionEnum)
+  @ApiProperty({
+    example: BillingLineItemsActionEnum.UNCHANGE,
+    enum: BillingLineItemsActionEnum,
+    description: 'Action to be performed',
+  })
+  action: BillingLineItemsActionEnum;
 }

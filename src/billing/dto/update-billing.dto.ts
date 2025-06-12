@@ -1,13 +1,18 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
   IsEnum,
+  IsNumber,
   IsOptional,
   IsPositive,
   IsString,
   MaxLength,
+  Min,
+  ValidateNested,
 } from 'class-validator';
-import { IBillingUpdateDto } from '../interfaces/billing.dto.interface';
 import { BillingActionEnum } from '../enums/billing.action.enum';
+import { IBillingUpdateDto } from '../interfaces/billing.dto.interface';
+import { UpdateBillingLineItemDto } from './update-billing-line-item.dto';
 
 export class UpdateBillingDto implements IBillingUpdateDto {
   @ApiProperty({ example: '2025-06-01', description: 'Start date' })
@@ -47,7 +52,8 @@ export class UpdateBillingDto implements IBillingUpdateDto {
 
   @IsOptional()
   @ApiProperty({ example: 1, description: 'Discount amount', required: false })
-  @IsPositive()
+  @IsNumber()
+  @Min(0)
   discount: number;
 
   @IsEnum(BillingActionEnum)
@@ -57,4 +63,12 @@ export class UpdateBillingDto implements IBillingUpdateDto {
     description: 'Action to be performed',
   })
   action: BillingActionEnum;
+
+  @ApiProperty({
+    type: [UpdateBillingLineItemDto],
+    description: 'Array of billing line items',
+  })
+  @ValidateNested({ each: true })
+  @Type(() => UpdateBillingLineItemDto)
+  lineItems: UpdateBillingLineItemDto[];
 }

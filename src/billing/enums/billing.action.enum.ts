@@ -1,7 +1,7 @@
 export enum BillingActionEnum {
+  EDIT = 'edit',
   APPROVE = 'approve',
   CANCEL = 'cancel',
   SETTLE = 'settle',
-  REVISION = 'revision',
   REJECT = 'reject',
 }

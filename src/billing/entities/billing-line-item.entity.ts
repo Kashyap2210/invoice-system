@@ -43,9 +43,9 @@ export class BillingLineItemEntity
     precision: 10,
     scale: 2,
     name: 'rate_amount',
-    nullable: true,
+    nullable: false,
   })
-  rateAmount?: number | null;
+  rateAmount: number;
 
   @Column({
     name: 'discount',

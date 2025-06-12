@@ -7,21 +7,26 @@ import { CreateBillingDto } from '../dto/create-billing.dto';
 import { SearchBillingDto } from '../dto/search-billing.dto';
 import { UpdateBillingDto } from '../dto/update-billing.dto';
 import { BillingStatusEnum } from '../enums/billing.status.enum';
-import { IBillingCreateDto } from '../interfaces/billing.dto.interface';
 import { IBillingEntity } from '../interfaces/billing.entity.interface';
+import { IBillingCreateResponse } from '../interfaces/billing.entity.response';
 import { BillingRepository } from '../repositories/billing.repository';
+import { BillingCreateTransaction } from '../transactions/billing.create.transaction';
+import { IBillingTransactionInput } from '../transactions/interface/billing-create.transaction.interface';
+import { BillingLineItemService } from './billing-line-item.service';
 
 @Injectable()
 export class BillingService {
   constructor(
     private readonly billingRepository: BillingRepository,
     private readonly clientService: ClientService,
+    private readonly billingLineItemService: BillingLineItemService,
+    private readonly billingCreateTransaction: BillingCreateTransaction,
   ) {}
   async createBillingEntity(
     currentUser: IUserEntity,
     dto: CreateBillingDto,
     entityManager?: EntityManager,
-  ): Promise<IBillingEntity> {
+  ): Promise<IBillingCreateResponse> {
     if (!currentUser) {
       throw new BadRequestException({
         key: 'userId',
@@ -31,25 +36,47 @@ export class BillingService {
 
     await this.validateCreateDto(currentUser, dto, entityManager);
 
-    const completeDto: IBillingCreateDto = {
+    const completeDto: CreateBillingDto = {
       ...dto,
       organizationId: currentUser.organizationId,
       invoiceNo: '1',
       invoiceUrl: 'www.whatsapp.com',
     };
 
-    const billingInstance = this.billingRepository.getInstance(
-      { ...completeDto, createdBy: currentUser.id },
-      entityManager,
-    );
-    const billingEntity = await this.billingRepository.create(
-      billingInstance,
-      entityManager,
-    );
+    const data: IBillingTransactionInput = {
+      currentUser,
+      dto: completeDto,
+    };
 
+    return this.billingCreateTransaction.run(data);
 
-    
-    return billingEntity;
+    // const billingInstance = this.billingRepository.getInstance(
+    //   { ...completeDto, createdBy: currentUser.id },
+    //   entityManager,
+    // );
+    // const billingEntity = await this.billingRepository.create(
+    //   billingInstance,
+    //   entityManager,
+    // );
+
+    // let billingLineItems: IBillingLineItemEntity[] = [];
+    // if (dto.lineItems && dto.lineItems.length > 0) {
+    //   console.log('dto.lineItems', dto.lineItems);
+
+    //   billingLineItems =
+    //     await this.billingLineItemService.createBillingLineItemBulk(
+    //       currentUser,
+    //       dto.lineItems,
+    //       billingEntity.id,
+    //       dto.clientId,
+    //       entityManager,
+    //     );
+    // }
+
+    // return {
+    //   billingEntity: billingEntity,
+    //   billingLineItems: billingLineItems,
+    // };
   }
 
   async updateBillingById(
@@ -92,25 +119,25 @@ export class BillingService {
     return this.billingRepository.getByFilter(filters, entityManager);
   }
 
-  async deleteBillingById(
-    currentUser: IUserEntity,
-    id: number,
-    entityManager?: EntityManager,
-  ): Promise<boolean> {
-    if (!currentUser) {
-      throw new BadRequestException({
-        key: 'userId',
-        message: 'User must be logged in to delete rate.',
-      });
-    }
-    await this.billingRepository.validatePresence(
-      'id',
-      [id],
-      'id',
-      entityManager,
-    );
-    return this.billingRepository.deleteById(id, entityManager);
-  }
+  // async deleteBillingById(
+  //   currentUser: IUserEntity,
+  //   id: number,
+  //   entityManager?: EntityManager,
+  // ): Promise<boolean> {
+  //   if (!currentUser) {
+  //     throw new BadRequestException({
+  //       key: 'userId',
+  //       message: 'User must be logged in to delete rate.',
+  //     });
+  //   }
+  //   await this.billingRepository.validatePresence(
+  //     'id',
+  //     [id],
+  //     'id',
+  //     entityManager,
+  //   );
+  //   return this.billingRepository.deleteById(id, entityManager);
+  // }
 
   private async validateCreateDto(
     currentUser: IUserEntity,

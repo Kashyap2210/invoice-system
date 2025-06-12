@@ -1,5 +1,9 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { ClientService } from '@src/client/services/client.service';
+import {
+  BadRequestException,
+  forwardRef,
+  Inject,
+  Injectable,
+} from '@nestjs/common';
 import { InventoryService } from '@src/inventory/services/inventory.service';
 import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
 import { EntityManager } from 'typeorm';
@@ -17,16 +21,18 @@ import { BillingService } from './billing.service';
 export class BillingLineItemService {
   constructor(
     private readonly billingLineItemRepository: BillingLineItemRepository,
+    @Inject(forwardRef(() => BillingService))
     private readonly billingservice: BillingService,
     private readonly inventoryService: InventoryService,
-    private readonly clientService: ClientService,
   ) {}
 
-  async createBillingLineItem(
+  async createBillingLineItemBulk(
     currentUser: IUserEntity,
-    dto: IBillingLineItemCreateDto,
+    dto: IBillingLineItemCreateDto[],
+    billingId: number,
+    clientId: number,
     entityManager?: EntityManager,
-  ): Promise<IBillingLineItemEntity> {
+  ): Promise<IBillingLineItemEntity[]> {
     if (!currentUser) {
       throw new BadRequestException({
         key: 'userId',
@@ -38,21 +44,27 @@ export class BillingLineItemService {
     await this.validateLineItemCreateDtoDetails(
       currentUser,
       dto,
+      billingId,
+      clientId,
       entityManager,
     );
 
-    const instance = this.billingLineItemRepository.getInstance(
-      { ...dto, createdBy: currentUser.id },
-      entityManager,
+    const instances = dto.map((lineItem) =>
+      this.billingLineItemRepository.getInstance(
+        { ...lineItem, createdBy: currentUser.id },
+        entityManager,
+      ),
     );
 
-    return this.billingLineItemRepository.create(instance, entityManager);
+    return this.billingLineItemRepository.createBulk(instances, entityManager);
   }
 
   async updateBillingLineItem(
     currentUser: IUserEntity,
     id: number,
     dto: IBillingLineItemUpdateDto,
+    billingId: number,
+    clientId: number,
     entityManager?: EntityManager,
   ): Promise<IBillingLineItemEntity> {
     if (!currentUser) {
@@ -75,6 +87,8 @@ export class BillingLineItemService {
       dto,
       existingEntity,
       currentUser,
+      billingId,
+      clientId,
       entityManager,
     );
 
@@ -94,6 +108,8 @@ export class BillingLineItemService {
     dto: IBillingLineItemUpdateDto,
     existingEntity: IBillingLineItemEntity,
     currentUser: IUserEntity,
+    billingId,
+    clientId,
     entityManager: EntityManager | undefined,
   ) {
     const updateDto = Object.assign(new CreateBillingLineItemDto(), {
@@ -111,7 +127,9 @@ export class BillingLineItemService {
     // send it to validate details and check if already exists along with id
     await this.validateLineItemCreateDtoDetails(
       currentUser,
-      updateDto,
+      [updateDto],
+      billingId,
+      clientId,
       entityManager,
     );
 
@@ -161,40 +179,44 @@ export class BillingLineItemService {
 
   private async validateLineItemCreateDtoDetails(
     currentUser: IUserEntity,
-    dto: IBillingLineItemCreateDto,
+    dto: IBillingLineItemCreateDto[],
+    billingId: number,
+    clientId: number,
     entityManager?: EntityManager,
   ): Promise<void> {
     await this.inventoryService.validatePresence(
       currentUser,
       'id',
-      [dto.inventoryId],
+      dto.map((lineItem) => lineItem.inventoryId),
       entityManager,
     );
 
-    // validate client
-    await this.clientService.validatePresence(
-      currentUser,
-      'id',
-      [dto.clientId],
-      entityManager,
-    );
+    // // validate client
+    // await this.clientService.validatePresence(
+    //   currentUser,
+    //   'id',
+    //   [dto.clientId],
+    //   entityManager,
+    // );
 
     // validate line-item should not exists for same credentials
-    const lineItemEntity: IBillingLineItemEntity[] =
-      await this.billingLineItemRepository.getByFilter(
-        {
-          billingId: [dto.billId],
-          // no validtion for billing id as line-item is created from billing create transaction and at this point billing entity is not committed to the db
-          clientId: [dto.clientId],
-          inventoryId: [dto.inventoryId],
-        },
-        entityManager,
-      );
-    if (lineItemEntity && lineItemEntity.length > 0) {
-      throw new BadRequestException({
-        key: 'lineItemEntity',
-        message: `Line item for inventory with id: ${dto.inventoryId} already exists for billing: ${dto.billId} for clientId: ${dto.clientId}. Please modify existing line-item`,
-      });
+    for (const lineItem of dto) {
+      const lineItemEntity: IBillingLineItemEntity[] =
+        await this.billingLineItemRepository.getByFilter(
+          {
+            billingId: [billingId],
+            // no validtion for billing id as line-item is created from billing create transaction and at this point billing entity is not committed to the db
+            clientId: [clientId],
+            inventoryId: [lineItem.inventoryId],
+          },
+          entityManager,
+        );
+      if (lineItemEntity && lineItemEntity.length > 0) {
+        throw new BadRequestException({
+          key: 'lineItemEntity',
+          message: `Line item for inventory with id: ${lineItem.inventoryId} already exists for billing: ${billingId} for clientId: ${clientId}. Please modify existing line-item`,
+        });
+      }
     }
   }
 }

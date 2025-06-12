@@ -5,8 +5,15 @@ import {
 } from '@src/helpers/generics';
 import { IBillingLineItemEntity } from './billing-line-item.entity.interface';
 
+export type IBillingLineItemCreateDtoExclude = 'clientId';
+
 export interface IBillingLineItemCreateDto
-  extends IEntityCreateDto<IBillingLineItemEntity> {}
+  extends Omit<
+    IEntityCreateDto<IBillingLineItemEntity>,
+    IBillingLineItemCreateDtoExclude
+  > {
+  clientId: number;
+}
 
 export interface IBillingLineItemUpdateDto
   extends IEntityUpdateDto<IBillingLineItemEntity> {}

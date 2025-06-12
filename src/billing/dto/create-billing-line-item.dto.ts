@@ -12,13 +12,13 @@ export class CreateBillingLineItemDto implements IBillingLineItemCreateDto {
   @IsPositive()
   billId: number;
 
-  @ApiProperty({
-    example: 1,
-    description: 'Client ID',
-    type: Number,
-    name: 'clientId',
-  })
-  @IsPositive()
+  // @ApiProperty({
+  //   example: 1,
+  //   description: 'Client ID',
+  //   type: Number,
+  //   name: 'clientId',
+  // })
+  // @IsPositive()
   clientId: number;
 
   @ApiProperty({

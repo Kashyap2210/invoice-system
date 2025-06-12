@@ -24,14 +24,14 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
   @IsPositive()
   billId?: number;
 
-  @ApiProperty({
-    example: 1,
-    description: 'Client ID',
-    type: Number,
-    required: true,
-    name: 'clientId',
-  })
-  @IsPositive()
+  // @ApiProperty({
+  //   example: 1,
+  //   description: 'Client ID',
+  //   type: Number,
+  //   required: true,
+  //   name: 'clientId',
+  // })
+  // @IsPositive()
   clientId?: number;
 
   @ApiProperty({

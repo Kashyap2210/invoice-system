@@ -1,9 +1,9 @@
-import { Injectable } from "@nestjs/common";
-import { EntityManagerBaseService } from "@src/helpers/entity.base.manager";
-import { EntityManager } from "typeorm";
-import { BillingLineItemEntity } from "../entities/billing-line-item.entity";
-import { IBillingLineItemCreateDto } from "../interfaces/billing-line-item.dto.interface";
-import { IBillingLineItemEntity } from "../interfaces/billing-line-item.entity.interface";
+import { Injectable } from '@nestjs/common';
+import { EntityManagerBaseService } from '@src/helpers/entity.base.manager';
+import { EntityManager } from 'typeorm';
+import { BillingLineItemEntity } from '../entities/billing-line-item.entity';
+import { IBillingLineItemCreateDto } from '../interfaces/billing-line-item.dto.interface';
+import { IBillingLineItemEntity } from '../interfaces/billing-line-item.entity.interface';
 
 @Injectable()
 export class BillingLineItemRepository extends EntityManagerBaseService<IBillingLineItemEntity> {
@@ -26,6 +26,13 @@ export class BillingLineItemRepository extends EntityManagerBaseService<IBilling
     entityManager?: EntityManager,
   ): Promise<IBillingLineItemEntity> {
     return this.getRepository(entityManager).save(BillingLineItem);
+  }
+
+  async createBulk(
+    billingLineItemEntities: IBillingLineItemEntity[],
+    entityManager?: EntityManager,
+  ): Promise<IBillingLineItemEntity[]> {
+    return this.getRepository(entityManager).save(billingLineItemEntities);
   }
 
   async updateById(

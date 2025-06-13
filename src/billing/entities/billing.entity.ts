@@ -77,6 +77,7 @@ export class BillingEntity extends AuditColumnEntity implements IBillingEntity {
     type: 'enum',
     name: 'status',
     enum: BillingStatusEnum,
+    default: BillingStatusEnum.PENDING_APPROVAL,
   })
   status: BillingStatusEnum;
 }

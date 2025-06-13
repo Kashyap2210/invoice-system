@@ -1,5 +1,6 @@
 import { AuditColumnEntity } from '@src/helpers/audit-column.entity';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { BillingLineItemStatusEnum } from '../enums/billing-line-item-status.enum';
 import { IBillingLineItemEntity } from '../interfaces/billing-line-item.entity.interface';
 
 @Entity('billing-line-item')
@@ -84,4 +85,12 @@ export class BillingLineItemEntity
     length: 16,
   })
   endDate: string;
+
+  @Column({
+    type: 'enum',
+    name: 'status',
+    enum: BillingLineItemStatusEnum,
+    default: BillingLineItemStatusEnum.ACTIVE,
+  })
+  status: BillingLineItemStatusEnum;
 }

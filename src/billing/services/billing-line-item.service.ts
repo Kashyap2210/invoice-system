@@ -200,21 +200,21 @@ export class BillingLineItemService {
     // );
 
     // validate line-item should not exists for same credentials
-    for (const lineItem of dto) {
+    for (const item of dto) {
       const lineItemEntity: IBillingLineItemEntity[] =
         await this.billingLineItemRepository.getByFilter(
           {
             billingId: [billingId],
             // no validtion for billing id as line-item is created from billing create transaction and at this point billing entity is not committed to the db
             clientId: [clientId],
-            inventoryId: [lineItem.inventoryId],
+            inventoryId: [item.inventoryId],
           },
           entityManager,
         );
       if (lineItemEntity && lineItemEntity.length > 0) {
         throw new BadRequestException({
           key: 'lineItemEntity',
-          message: `Line item for inventory with id: ${lineItem.inventoryId} already exists for billing: ${billingId} for clientId: ${clientId}. Please modify existing line-item`,
+          message: `Line item for inventory with id: ${item.inventoryId} already exists for billing: ${billingId} for clientId: ${clientId}. Please modify existing line-item`,
         });
       }
     }

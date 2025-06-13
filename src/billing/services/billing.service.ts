@@ -6,9 +6,12 @@ import { EntityManager } from 'typeorm';
 import { CreateBillingDto } from '../dto/create-billing.dto';
 import { SearchBillingDto } from '../dto/search-billing.dto';
 import { UpdateBillingDto } from '../dto/update-billing.dto';
+import { BillingLineItemStatusEnum } from '../enums/billing-line-item-status.enum';
+import { BillingLineItemsActionEnum } from '../enums/billing-line-items-action.enum';
 import { BillingStatusEnum } from '../enums/billing.status.enum';
+import { IBillingLineItemEntity } from '../interfaces/billing-line-item.entity.interface';
 import { IBillingEntity } from '../interfaces/billing.entity.interface';
-import { IBillingCreateResponse } from '../interfaces/billing.entity.response';
+import { IBillingResponse } from '../interfaces/billing.entity.response';
 import { BillingRepository } from '../repositories/billing.repository';
 import { BillingCreateTransaction } from '../transactions/billing.create.transaction';
 import { IBillingTransactionInput } from '../transactions/interface/billing-create.transaction.interface';
@@ -26,7 +29,7 @@ export class BillingService {
     currentUser: IUserEntity,
     dto: CreateBillingDto,
     entityManager?: EntityManager,
-  ): Promise<IBillingCreateResponse> {
+  ): Promise<IBillingResponse> {
     if (!currentUser) {
       throw new BadRequestException({
         key: 'userId',
@@ -84,7 +87,7 @@ export class BillingService {
     id: number,
     dto: UpdateBillingDto,
     entityManager?: EntityManager,
-  ): Promise<IBillingEntity> {
+  ): Promise<IBillingResponse> {
     if (!currentUser) {
       throw new BadRequestException({
         key: 'userId',
@@ -97,12 +100,99 @@ export class BillingService {
       'id',
       entityManager,
     );
+
+    const updatedBillingLineItems: IBillingLineItemEntity[] = [];
+    if (dto.lineItems) {
+      const dtoLineItemsToCreate = dto.lineItems.filter(
+        (item) => item.action === BillingLineItemsActionEnum.CREATE,
+      );
+
+      await this.billingLineItemService.createBillingLineItemBulk(
+        currentUser,
+        dtoLineItemsToCreate,
+        existingBilling.id,
+        existingBilling.clientId,
+        entityManager,
+      );
+
+      const dtoLineItemsToValidate = dto.lineItems.filter(
+        (item) =>
+          item.action === BillingLineItemsActionEnum.UPDATE ||
+          item.action === BillingLineItemsActionEnum.DELETE,
+      );
+      const existingLineItemEntity =
+        await this.billingLineItemService.searchBillingLineItems(
+          currentUser,
+          {
+            id: dtoLineItemsToValidate.map((item) => item.id),
+          },
+          entityManager,
+        );
+      const lineItemIdsFromDto = dtoLineItemsToValidate.map((item) => item.id);
+      const existingLineItemEntityIds = existingLineItemEntity.map(
+        (item) => item.id,
+      );
+      for (const id of lineItemIdsFromDto) {
+        if (!existingLineItemEntityIds.includes(id)) {
+          throw new BadRequestException({
+            key: 'lineItem',
+            message: `Line item with id :${id} does not exists.`,
+          });
+        }
+        const existingLineItemEntityForUpdate = existingLineItemEntity.filter(
+          (item) => item.id === id,
+        );
+        const lineItemFromDto = dtoLineItemsToValidate.filter(
+          (item) => item.id === id,
+        );
+        if (
+          existingLineItemEntityForUpdate &&
+          existingLineItemEntityForUpdate.length > 0
+        ) {
+          if (lineItemFromDto[0].action === BillingLineItemsActionEnum.DELETE) {
+            existingLineItemEntityForUpdate[0].status ===
+              BillingLineItemStatusEnum.DELETED;
+          } else if (
+            lineItemFromDto[0].action === BillingLineItemsActionEnum.UPDATE
+          ) {
+            existingLineItemEntityForUpdate[0].status ===
+              BillingLineItemStatusEnum.UPDATED;
+          }
+          const { action, ...dto } = lineItemFromDto[0];
+          const updatedLineItemEntity: IBillingLineItemEntity = {
+            ...existingLineItemEntityForUpdate[0],
+            ...dto,
+          };
+
+          const updatedEntity =
+            await this.billingLineItemService.updateBillingLineItem(
+              currentUser,
+              id,
+              updatedLineItemEntity,
+              existingBilling.id,
+              existingBilling.clientId,
+              entityManager,
+            );
+          updatedBillingLineItems.push(updatedEntity);
+        }
+      }
+    }
+
+    // line items are updated from above
+    const { lineItems, ...rest } = dto;
+
     const updatedBilling = await this.billingRepository.updateById(
       id,
-      { ...existingBilling, ...dto, updatedBy: currentUser.id },
+      { ...existingBilling, ...rest, updatedBy: currentUser.id },
       entityManager,
     );
-    return updatedBilling;
+
+    const response: IBillingResponse = {
+      billingEntity: updatedBilling,
+      billingLineItems: updatedBillingLineItems,
+    };
+
+    return response;
   }
 
   async searchByFilter(

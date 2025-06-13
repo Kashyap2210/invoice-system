@@ -1,4 +1,5 @@
 import { IAuditColumnEntity } from '@src/helpers/interfaces/audit-column.entity.interface';
+import { BillingLineItemStatusEnum } from '../enums/billing-line-item-status.enum';
 
 export interface IBillingLineItemEntity extends IAuditColumnEntity {
   id: number;
@@ -11,4 +12,5 @@ export interface IBillingLineItemEntity extends IAuditColumnEntity {
   totalAmount: number;
   startDate: string;
   endDate: string;
+  status: BillingLineItemStatusEnum;
 }

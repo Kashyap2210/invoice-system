@@ -4,7 +4,7 @@ import {
   Param,
   Patch,
   Post,
-  UseGuards
+  UseGuards,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -18,6 +18,7 @@ import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
 import { CreateBillingDto } from '../dto/create-billing.dto';
 import { SearchBillingDto } from '../dto/search-billing.dto';
 import { UpdateBillingDto } from '../dto/update-billing.dto';
+import { IBillingResponse } from '../interfaces/billing.entity.response';
 import { BillingService } from '../services/billing.service';
 
 @ApiTags('billing')
@@ -34,12 +35,12 @@ export class BillingController {
       'Create billing entity with request body of type IBillingCreateDto',
   })
   @ApiOkResponse({
-    description: 'Get created billing entity with type IBillingEntity',
+    description: 'Get created billing entity with type IBillingResponse',
   })
   createBilling(
     @Body() createBillingDto: CreateBillingDto,
     @CurrentUser() currentUser: IUserEntity,
-  ) {
+  ): Promise<IBillingResponse> {
     return this.billingService.createBillingEntity(
       currentUser,
       createBillingDto,
@@ -55,13 +56,13 @@ export class BillingController {
       'Update billing entity with request body of type IBillingUpdateDto',
   })
   @ApiOkResponse({
-    description: 'Get updated billing entity with type IBillingEntity',
+    description: 'Get updated billing entity with type IBillingResponse',
   })
   updateBilling(
     @Param('id') id: string,
     @Body() updateBillingDto: UpdateBillingDto,
     @CurrentUser() currentUser: IUserEntity,
-  ) {
+  ): Promise<IBillingResponse> {
     return this.billingService.updateBillingById(
       currentUser,
       +id,

@@ -16,7 +16,9 @@ export interface IBillingLineItemCreateDto
 }
 
 export interface IBillingLineItemUpdateDto
-  extends IEntityUpdateDto<IBillingLineItemEntity> {}
+  extends IEntityUpdateDto<IBillingLineItemEntity> {
+  id: number;
+}
 
 export interface IBillingLineItemFilterDto
   extends IEntityFilterData<IBillingLineItemEntity> {}

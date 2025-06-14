@@ -1,0 +1,74 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsPositive,
+  IsString,
+  MaxLength,
+  Min,
+  ValidateNested,
+} from 'class-validator';
+import { BillingActionEnum } from '../enums/billing.action.enum';
+import { IBillingUpdateDto } from '../interfaces/billing.dto.interface';
+import { UpdateBillingLineItemDto } from './update-billing-line-item.dto';
+
+export class UpdateBillingDto implements IBillingUpdateDto {
+  @ApiProperty({ example: '2025-06-01', description: 'Start date' })
+  @IsOptional()
+  @IsString()
+  startDate?: string;
+
+  @ApiProperty({ example: '2025-06-30', description: 'End date' })
+  @IsOptional()
+  @IsString()
+  endDate?: string;
+
+  @ApiProperty({ example: 1, description: 'Client ID' })
+  @IsOptional()
+  @IsPositive()
+  clientId?: number;
+
+  @ApiProperty({ example: 'INV-20250601', description: 'Invoice number' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(128)
+  invoiceNo?: string;
+
+  invoiceUrl?: string;
+
+  @ApiProperty({ example: 'REF-456', description: 'Reference client ID' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(128)
+  referenceClientId?: string;
+
+  @ApiProperty({ example: '10000.00', description: 'Total amount' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  totalAmount?: number;
+
+  @IsOptional()
+  @ApiProperty({ example: 1, description: 'Discount amount', required: false })
+  @IsNumber()
+  @Min(0)
+  discount: number;
+
+  @IsEnum(BillingActionEnum)
+  @ApiProperty({
+    example: BillingActionEnum.APPROVE,
+    enum: BillingActionEnum,
+    description: 'Action to be performed',
+  })
+  action: BillingActionEnum;
+
+  @ApiProperty({
+    type: [UpdateBillingLineItemDto],
+    description: 'Array of billing line items',
+  })
+  @ValidateNested({ each: true })
+  @Type(() => UpdateBillingLineItemDto)
+  lineItems: UpdateBillingLineItemDto[];
+}

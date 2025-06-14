@@ -1,0 +1,17 @@
+import { IAuditColumnEntity } from '@src/helpers/interfaces/audit-column.entity.interface';
+import { BillingStatusEnum } from '../enums/billing.status.enum';
+
+export interface IBillingEntity extends IAuditColumnEntity {
+  id: number;
+  startDate: string;
+  endDate: string;
+  clientId: number;
+  organizationId: number;
+  invoiceNo: string;
+  invoiceUrl: string;
+  referenceClientId: string;
+  totalAmount: number;
+  discount: number;
+  status: BillingStatusEnum;
+  netBillingAmount: number;
+}

@@ -8,6 +8,7 @@ import { UserModule } from './user/user.module';
 import { AuthModule } from './auth/auth.module';
 import { InventoryModule } from './inventory/inventory.module';
 import { RateModule } from './rate/rate.module';
+import { BillingModule } from './billing/billing.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { RateModule } from './rate/rate.module';
     AuthModule,
     InventoryModule,
     RateModule,
+    BillingModule,
 ],
   controllers: [AppController],
   providers: [AppService],

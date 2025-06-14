@@ -5,14 +5,14 @@ import { IBillingLineItemEntity } from '../interfaces/billing-line-item.entity.i
 import { BillingRepository } from '../repositories/billing.repository';
 import { BillingLineItemService } from '../services/billing-line-item.service';
 import {
-  IBillingTransactionInput,
-  IBillingTransactionOutput,
+  IBillingCreateTransactionInput as IBillingCreateTransactionInput,
+  IBillingCreateTransactionOutput as IBillingUpdateTransactionOutput,
 } from './interface/billing-create.transaction.interface';
 
 @Injectable()
 export class BillingCreateTransaction extends BaseTransaction<
-  IBillingTransactionInput,
-  IBillingTransactionOutput
+  IBillingCreateTransactionInput,
+  IBillingUpdateTransactionOutput
 > {
   constructor(
     @Inject(DataSource) dataSource: DataSource,
@@ -23,9 +23,9 @@ export class BillingCreateTransaction extends BaseTransaction<
   }
 
   protected async execute(
-    data: IBillingTransactionInput,
+    data: IBillingCreateTransactionInput,
     manager: EntityManager,
-  ): Promise<IBillingTransactionOutput> {
+  ): Promise<IBillingUpdateTransactionOutput> {
     const { currentUser, dto } = data;
     const billingInstance = this.billingRepository.getInstance(
       { ...dto, createdBy: currentUser.id },

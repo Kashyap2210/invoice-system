@@ -2,9 +2,9 @@ import { CreateBillingDto } from '@src/billing/dto/create-billing.dto';
 import { IBillingResponse } from '@src/billing/interfaces/billing.entity.response';
 import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
 
-export interface IBillingTransactionInput {
+export interface IBillingCreateTransactionInput {
   currentUser: IUserEntity;
   dto: CreateBillingDto;
 }
 
-export interface IBillingTransactionOutput extends IBillingResponse {}
+export interface IBillingCreateTransactionOutput extends IBillingResponse {}

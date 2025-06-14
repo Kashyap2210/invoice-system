@@ -14,8 +14,9 @@ import { IBillingEntity } from '../interfaces/billing.entity.interface';
 import { IBillingResponse } from '../interfaces/billing.entity.response';
 import { BillingRepository } from '../repositories/billing.repository';
 import { BillingCreateTransaction } from '../transactions/billing.create.transaction';
-import { IBillingTransactionInput } from '../transactions/interface/billing-create.transaction.interface';
+import { IBillingCreateTransactionInput } from '../transactions/interface/billing-create.transaction.interface';
 import { BillingLineItemService } from './billing-line-item.service';
+import { BillingActionEnum } from '../enums/billing.action.enum';
 
 @Injectable()
 export class BillingService {
@@ -46,7 +47,7 @@ export class BillingService {
       invoiceUrl: 'www.whatsapp.com',
     };
 
-    const data: IBillingTransactionInput = {
+    const data: IBillingCreateTransactionInput = {
       currentUser,
       dto: completeDto,
     };
@@ -102,7 +103,7 @@ export class BillingService {
     );
 
     const updatedBillingLineItems: IBillingLineItemEntity[] = [];
-    if (dto.lineItems) {
+    if (dto.lineItems && dto.action !== BillingActionEnum.CANCEL) {
       const dtoLineItemsToCreate = dto.lineItems.filter(
         (item) => item.action === BillingLineItemsActionEnum.CREATE,
       );

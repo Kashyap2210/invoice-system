@@ -14,6 +14,8 @@ import { BillingLineItemRepository } from './repositories/billing-line-item.repo
 import { BillingRepository } from './repositories/billing.repository';
 import { BillingLineItemService } from './services/billing-line-item.service';
 import { BillingService } from './services/billing.service';
+import { BillingCreateTransaction } from './transactions/billing.create.transaction';
+import { BillingUpdateTransaction } from './transactions/billing.update.transaction';
 
 @Module({
   imports: [ClientModule, InventoryModule],
@@ -21,6 +23,8 @@ import { BillingService } from './services/billing.service';
   providers: [
     BillingService,
     BillingRepository,
+    BillingCreateTransaction,
+    BillingUpdateTransaction,
     ClientService,
     ClientRepository,
     BillingLineItemService,

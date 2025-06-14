@@ -15,9 +15,7 @@ import { BillingRepository } from '../repositories/billing.repository';
 import { BillingCreateTransaction } from '../transactions/billing.create.transaction';
 import { BillingUpdateTransaction } from '../transactions/billing.update.transaction';
 import { IBillingCreateTransactionInput } from '../transactions/interface/billing-create.transaction.interface';
-import {
-  IBillingUpdateTransactionInput
-} from '../transactions/interface/billing-update.transaction.interface';
+import { IBillingUpdateTransactionInput } from '../transactions/interface/billing-update.transaction.interface';
 import { BillingLineItemService } from './billing-line-item.service';
 
 @Injectable()
@@ -80,7 +78,7 @@ export class BillingService {
         entityManager,
       );
 
-    const existingBillingLineItemEntities: IBillingLineItemEntity[] =
+    const existingBillingLineItemIdEntityMap: Map<number, IBillingLineItemEntity> =
       await this.validateUpdateLineItems(currentUser, dto, entityManager);
 
     const data: IBillingUpdateTransactionInput = {
@@ -88,7 +86,7 @@ export class BillingService {
       currentUser,
       dto,
       currentEntity: existingBilling,
-      billingLineItems: existingBillingLineItemEntities,
+      billingLineItemsIdEntityMap: existingBillingLineItemIdEntityMap,
     };
 
     return this.billingUpdateTransaction.run(data);
@@ -175,7 +173,7 @@ export class BillingService {
     currentUser: IUserEntity,
     dto: UpdateBillingDto,
     entityManager?: EntityManager,
-  ): Promise<IBillingLineItemEntity[]> {
+  ): Promise<Map<number, IBillingLineItemEntity>> {
     const dtoLineItemsToValidate = dto.lineItems.filter(
       (item) =>
         item.action === BillingLineItemsActionEnum.UPDATE ||
@@ -205,6 +203,12 @@ export class BillingService {
       }
     }
 
-    return existingLineItemEntity;
+    const existingLineItemIdEntityMap: Map<number, IBillingLineItemEntity> =
+      new Map();
+    for (const item of existingLineItemEntity) {
+      existingLineItemIdEntityMap.set(item.id, item);
+    }
+
+    return existingLineItemIdEntityMap;
   }
 }

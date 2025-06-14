@@ -10,7 +10,7 @@ export interface IBillingUpdateTransactionInput {
   currentUser: IUserEntity;
   dto: UpdateBillingDto;
   currentEntity: IBillingEntity;
-  billingLineItems: IBillingLineItemEntity[];
+  billingLineItemsIdEntityMap: Map<number, IBillingLineItemEntity>;
 }
 
 export interface IBillingUpdateTransactionOutput extends IBillingResponse {}

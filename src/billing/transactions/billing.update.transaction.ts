@@ -32,19 +32,13 @@ export class BillingUpdateTransaction extends BaseTransaction<
     data: IBillingUpdateTransactionInput,
     manager: EntityManager,
   ): Promise<IBillingUpdateTransactionOutput> {
-    const { id, currentUser, dto, currentEntity, billingLineItems } = data;
+    const { id, currentUser, dto, currentEntity, billingLineItemsIdEntityMap } =
+      data;
 
     // initiliaze array for tracking
     const billingLineItemsToUpdate: IBillingLineItemUpdateDto[] = [];
     const billingLineItemsToCreate: IBillingLineItemCreateDto[] = [];
     const updatedBillingLineItems: IBillingLineItemEntity[] = [];
-
-    // map of id, lineItemEntity from existing billing line items
-    const billingLineItemIdEntityMap: Map<number, IBillingLineItemEntity> =
-      new Map();
-    for (const item of billingLineItems) {
-      billingLineItemIdEntityMap.set(item.id, item);
-    }
 
     const dtoLineItemIdEntityMap: Map<number, IBillingLineItemUpdateDto> =
       new Map();
@@ -59,11 +53,6 @@ export class BillingUpdateTransaction extends BaseTransaction<
           case BillingLineItemsActionEnum.UPDATE:
           case BillingLineItemsActionEnum.DELETE:
             billingLineItemsToUpdate.push(item);
-            break;
-
-          // Optional: Add default to catch unexpected actions
-          default:
-            // Consider logging or throwing an error for unrecognized action
             break;
         }
       }
@@ -84,7 +73,7 @@ export class BillingUpdateTransaction extends BaseTransaction<
     }
 
     for (const item of billingLineItemsToUpdate) {
-      const existingLineItemEntity = billingLineItemIdEntityMap.get(item.id);
+      const existingLineItemEntity = billingLineItemsIdEntityMap.get(item.id);
       if (!existingLineItemEntity) {
         throw new BadRequestException({
           key: 'id',

@@ -18,7 +18,7 @@ import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
 import { CreateBillingDto } from '../dto/create-billing.dto';
 import { SearchBillingDto } from '../dto/search-billing.dto';
 import { UpdateBillingDto } from '../dto/update-billing.dto';
-import { IBillingResponse } from '../interfaces/billing.entity.response';
+import { IBillingResponse, IBillingSearchResponse } from '../interfaces/billing.entity.response';
 import { BillingService } from '../services/billing.service';
 
 @ApiTags('billing')
@@ -81,10 +81,10 @@ export class BillingController {
   @ApiOkResponse({
     description: 'Get search billing entities with type IBillingEntity[]',
   })
-  searchBillings(
+  async searchBillings(
     @Body() searchDto: SearchBillingDto,
     @CurrentUser() currentUser: IUserEntity,
-  ) {
+  ): Promise<IBillingSearchResponse> {
     return this.billingService.searchByFilter(currentUser, searchDto);
   }
 

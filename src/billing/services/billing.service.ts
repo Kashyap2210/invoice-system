@@ -10,7 +10,10 @@ import { BillingLineItemsActionEnum } from '../enums/billing-line-items-action.e
 import { BillingStatusEnum } from '../enums/billing.status.enum';
 import { IBillingLineItemEntity } from '../interfaces/billing-line-item.entity.interface';
 import { IBillingEntity } from '../interfaces/billing.entity.interface';
-import { IBillingResponse } from '../interfaces/billing.entity.response';
+import {
+  IBillingResponse,
+  IBillingSearchResponse,
+} from '../interfaces/billing.entity.response';
 import { BillingRepository } from '../repositories/billing.repository';
 import { BillingCreateTransaction } from '../transactions/billing.create.transaction';
 import { BillingUpdateTransaction } from '../transactions/billing.update.transaction';
@@ -78,8 +81,10 @@ export class BillingService {
         entityManager,
       );
 
-    const existingBillingLineItemIdEntityMap: Map<number, IBillingLineItemEntity> =
-      await this.validateUpdateLineItems(currentUser, dto, entityManager);
+    const existingBillingLineItemIdEntityMap: Map<
+      number,
+      IBillingLineItemEntity
+    > = await this.validateUpdateLineItems(currentUser, dto, entityManager);
 
     const data: IBillingUpdateTransactionInput = {
       id,
@@ -96,14 +101,46 @@ export class BillingService {
     currentUser: IUserEntity,
     filters: SearchBillingDto,
     entityManager?: EntityManager,
-  ): Promise<IBillingEntity[]> {
+  ): Promise<IBillingSearchResponse> {
     if (!currentUser) {
       throw new BadRequestException({
         key: 'userId',
         message: 'User must be logged in to delete rate.',
       });
     }
-    return this.billingRepository.getByFilter(filters, entityManager);
+    const billingEntity: IBillingEntity[] =
+      await this.billingRepository.getByFilter(filters, entityManager);
+
+    const billingLineItemEntity: IBillingLineItemEntity[] =
+      await this.billingLineItemService.searchBillingLineItems(
+        currentUser,
+        {
+          billId: billingEntity.map((entity) => entity.id),
+        },
+        entityManager,
+      );
+
+    const billingLineItemBillIdEntityMap: Map<
+      number,
+      IBillingLineItemEntity[]
+    > = new Map();
+    for (const item of billingLineItemEntity) {
+      const existingBillingLineItem = billingLineItemBillIdEntityMap.get(
+        item.billId,
+      );
+      if (existingBillingLineItem) {
+        existingBillingLineItem.push(item);
+      } else {
+        billingLineItemBillIdEntityMap.set(item.billId, [item]);
+      }
+    }
+
+    const response: IBillingSearchResponse = billingEntity.map((entity) => ({
+      billingEntity: entity,
+      billingLineItems: billingLineItemBillIdEntityMap.get(entity.id) ?? [],
+    }));
+
+    return response;
   }
 
   private async validateCreateDto(

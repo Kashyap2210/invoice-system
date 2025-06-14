@@ -5,3 +5,5 @@ export interface IBillingResponse {
   billingEntity: IBillingEntity;
   billingLineItems: IBillingLineItemEntity[];
 }
+
+export type IBillingSearchResponse = IBillingResponse[];

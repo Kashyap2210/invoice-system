@@ -6,8 +6,8 @@ import * as puppeteer from 'puppeteer';
 
 @Injectable()
 export class DocumentService {
-  async generatePdfDocument(data: any): Promise<Buffer> {
-    const templatePath = path.join(__dirname, 'templates', 'invoice.html');
+  async generatePdfDocument(data: any, templateName: string): Promise<Buffer> {
+    const templatePath = path.join(__dirname, '..', 'templates', templateName);
 
     console.log('templatePath', templatePath);
     const templateHtml = await fs.readFile(templatePath, 'utf8');

@@ -1,14 +1,15 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { ClientModule } from './client/client.module';
-import { OrganizationModule } from './organization/organization.module';
-import { DatabaseModule } from './db/database.module';
-import { UserModule } from './user/user.module';
 import { AuthModule } from './auth/auth.module';
-import { InventoryModule } from './inventory/inventory.module';
-import { RateModule } from './rate/rate.module';
 import { BillingModule } from './billing/billing.module';
+import { ClientModule } from './client/client.module';
+import { DatabaseModule } from './db/database.module';
+import { DocumentModule } from './document/document.module';
+import { InventoryModule } from './inventory/inventory.module';
+import { OrganizationModule } from './organization/organization.module';
+import { RateModule } from './rate/rate.module';
+import { UserModule } from './user/user.module';
 
 @Module({
   imports: [
@@ -20,7 +21,8 @@ import { BillingModule } from './billing/billing.module';
     InventoryModule,
     RateModule,
     BillingModule,
-],
+    DocumentModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

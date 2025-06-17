@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { ClientModule } from '@src/client/client.module';
 import { ClientRepository } from '@src/client/repositories/client.repository';
 import { ClientService } from '@src/client/services/client.service';
+import { DocumentModule } from '@src/document/document.module';
+import { DocumentService } from '@src/document/services/document.service';
 import { InventoryModule } from '@src/inventory/inventory.module';
 import { CategoryRepository } from '@src/inventory/repositories/category.repository';
 import { InventoryRepository } from '@src/inventory/repositories/inventory.repository';
@@ -18,7 +20,7 @@ import { BillingCreateTransaction } from './transactions/billing.create.transact
 import { BillingUpdateTransaction } from './transactions/billing.update.transaction';
 
 @Module({
-  imports: [ClientModule, InventoryModule],
+  imports: [DocumentModule, ClientModule, InventoryModule],
   controllers: [BillingController],
   providers: [
     BillingService,
@@ -35,6 +37,7 @@ import { BillingUpdateTransaction } from './transactions/billing.update.transact
     CategoryRepository,
     UserService,
     UserRepository,
+    DocumentService,
   ],
 })
 export class BillingModule {}

@@ -1,7 +1,10 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { IClientEntity } from '@src/client/interfaces/client.entity.interface';
 import { ClientService } from '@src/client/services/client.service';
+import { DocumentService } from '@src/document/services/document.service';
 import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
+// import * as path from 'path';
+// import * as fs from 'fs/promises';
 import { EntityManager } from 'typeorm';
 import { CreateBillingDto } from '../dto/create-billing.dto';
 import { SearchBillingDto } from '../dto/search-billing.dto';
@@ -29,13 +32,15 @@ export class BillingService {
     private readonly billingLineItemService: BillingLineItemService,
     private readonly billingCreateTransaction: BillingCreateTransaction,
     private readonly billingUpdateTransaction: BillingUpdateTransaction,
+    private readonly documentService: DocumentService,
   ) {}
 
   async createBillingEntity(
     currentUser: IUserEntity,
     dto: CreateBillingDto,
     entityManager?: EntityManager,
-  ): Promise<IBillingResponse> {
+    // ): Promise<IBillingResponse> {
+  ): Promise<any> {
     if (!currentUser) {
       throw new BadRequestException({
         key: 'userId',
@@ -43,7 +48,7 @@ export class BillingService {
       });
     }
 
-    await this.validateCreateDto(currentUser, dto, entityManager);
+    // await this.validateCreateDto(currentUser, dto, entityManager);
 
     const completeDto: CreateBillingDto = {
       ...dto,
@@ -52,12 +57,39 @@ export class BillingService {
       invoiceUrl: 'www.whatsapp.com',
     };
 
+    const templateData = {
+      invoiceId: 1,
+      date: new Date().toLocaleDateString(),
+      customerName: 'Tony Stark',
+      items: [
+        { name: 'Arc Reactor', quantity: 1, price: 1000000 },
+        { name: 'Suit Polish', quantity: 2, price: 500 },
+        { name: 'Vibranium Shield (Replica)', quantity: 1, price: 15000 },
+        { name: 'AI Assistant Maintenance', quantity: 1, price: 2500 },
+        { name: 'Jarvis Upgrade Module', quantity: 1, price: 7500 },
+        { name: 'Stark Glasses (EDITH)', quantity: 1, price: 50000 },
+        { name: 'Nanotech Suit Parts', quantity: 3, price: 20000 },
+        { name: 'Avengers Tower Mini Model', quantity: 1, price: 1200 },
+      ],
+      total: 1000000 + 2 * 500 + 15000 + 2500 + 7500 + 50000 + 3 * 20000 + 1200,
+    };
+
+    const buffer = await this.documentService.generatePdfDocument(templateData);
+    console.log('buffer', buffer);
+
+    // const downloadDir = path.join(process.cwd(), 'downloads');
+    // const fileName = `invoice-${templateData.invoiceId}.pdf`;
+    // const filePath = path.join(downloadDir, fileName);
+
+    // await fs.writeFile(filePath, buffer);
+
     const data: IBillingCreateTransactionInput = {
       currentUser,
       dto: completeDto,
     };
 
     return this.billingCreateTransaction.run(data);
+    // return buffer;
   }
 
   async updateBillingById(

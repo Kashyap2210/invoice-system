@@ -3,14 +3,14 @@ import { IsOptional, IsPositive, IsString } from 'class-validator';
 import { IBillingLineItemCreateDto } from '../interfaces/billing-line-item.dto.interface';
 
 export class CreateBillingLineItemDto implements IBillingLineItemCreateDto {
-  @ApiProperty({
-    example: 1,
-    description: 'Bill ID',
-    type: Number,
-    name: 'name',
-  })
-  @IsPositive()
-  billId: number;
+  // @ApiProperty({
+  //   example: 1,
+  //   description: 'Bill ID',
+  //   type: Number,
+  //   name: 'name',
+  // })
+  // @IsPositive()
+  // billId: number;
 
   // @ApiProperty({
   //   example: 1,
@@ -41,7 +41,6 @@ export class CreateBillingLineItemDto implements IBillingLineItemCreateDto {
   @IsPositive()
   rateId?: number;
   @ApiProperty({
-
     example: 100.5,
     description: 'Rate amount',
     required: true,

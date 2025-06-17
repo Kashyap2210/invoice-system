@@ -4,6 +4,7 @@ import {
   Param,
   Patch,
   Post,
+  Res,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -15,10 +16,14 @@ import {
 import { CurrentUser } from '@src/decorators/currentUser.decorator';
 import { AuthGuard } from '@src/guards/auth.guard';
 import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
+import { Response } from 'express';
 import { CreateBillingDto } from '../dto/create-billing.dto';
 import { SearchBillingDto } from '../dto/search-billing.dto';
 import { UpdateBillingDto } from '../dto/update-billing.dto';
-import { IBillingResponse, IBillingSearchResponse } from '../interfaces/billing.entity.response';
+import {
+  IBillingResponse,
+  IBillingSearchResponse,
+} from '../interfaces/billing.entity.response';
 import { BillingService } from '../services/billing.service';
 
 @ApiTags('billing')
@@ -37,14 +42,24 @@ export class BillingController {
   @ApiOkResponse({
     description: 'Get created billing entity with type IBillingResponse',
   })
-  createBilling(
+  async createBilling(
     @Body() createBillingDto: CreateBillingDto,
     @CurrentUser() currentUser: IUserEntity,
-  ): Promise<IBillingResponse> {
-    return this.billingService.createBillingEntity(
+    @Res() res: Response,
+    // ): Promise<IBillingResponse> {
+  ): Promise<any> {
+    const pdfBuffer = await this.billingService.createBillingEntity(
       currentUser,
       createBillingDto,
     );
+
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="invoice.pdf"`,
+      'Content-Length': pdfBuffer.length,
+    });
+
+    return res.send(pdfBuffer);
   }
 
   @Patch(':id')

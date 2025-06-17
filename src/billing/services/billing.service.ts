@@ -1,7 +1,10 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { IClientEntity } from '@src/client/interfaces/client.entity.interface';
 import { ClientService } from '@src/client/services/client.service';
+import { DocumentService } from '@src/document/services/document.service';
 import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
+// import * as path from 'path';
+// import * as fs from 'fs/promises';
 import { EntityManager } from 'typeorm';
 import { CreateBillingDto } from '../dto/create-billing.dto';
 import { SearchBillingDto } from '../dto/search-billing.dto';
@@ -29,13 +32,15 @@ export class BillingService {
     private readonly billingLineItemService: BillingLineItemService,
     private readonly billingCreateTransaction: BillingCreateTransaction,
     private readonly billingUpdateTransaction: BillingUpdateTransaction,
+    private readonly documentService: DocumentService,
   ) {}
 
   async createBillingEntity(
     currentUser: IUserEntity,
     dto: CreateBillingDto,
     entityManager?: EntityManager,
-  ): Promise<IBillingResponse> {
+    // ): Promise<IBillingResponse> {
+  ): Promise<any> {
     if (!currentUser) {
       throw new BadRequestException({
         key: 'userId',
@@ -43,7 +48,7 @@ export class BillingService {
       });
     }
 
-    await this.validateCreateDto(currentUser, dto, entityManager);
+    // await this.validateCreateDto(currentUser, dto, entityManager);
 
     const completeDto: CreateBillingDto = {
       ...dto,
@@ -52,12 +57,60 @@ export class BillingService {
       invoiceUrl: 'www.whatsapp.com',
     };
 
+    const templateData = {
+      items: [
+        { quantity: 15, description: 'Office Chairs', rate: 600, amount: 9000 },
+        {
+          quantity: 10,
+          description: 'Wooden Desks',
+          rate: 1200,
+          amount: 12000,
+        },
+        { quantity: 5, description: 'Bookshelves', rate: 850, amount: 4250 },
+        {
+          quantity: 8,
+          description: 'Filing Cabinets',
+          rate: 950,
+          amount: 7600,
+        },
+        {
+          quantity: 20,
+          description: 'Visitor Chairs',
+          rate: 400,
+          amount: 8000,
+        },
+        {
+          quantity: 2,
+          description: 'Conference Tables',
+          rate: 5000,
+          amount: 10000,
+        },
+      ],
+      total: 50850,
+    };
+
+    const templateName = 'royal-steel-furniture.template.html';
+    // const templateName = 'invoice.html';
+
+    const buffer = await this.documentService.generatePdfDocument(
+      templateData,
+      templateName,
+    );
+    console.log('buffer', buffer);
+
+    // const downloadDir = path.join(process.cwd(), 'downloads');
+    // const fileName = `invoice-${templateData.invoiceId}.pdf`;
+    // const filePath = path.join(downloadDir, fileName);
+
+    // await fs.writeFile(filePath, buffer);
+
     const data: IBillingCreateTransactionInput = {
       currentUser,
       dto: completeDto,
     };
 
     return this.billingCreateTransaction.run(data);
+    // return buffer;
   }
 
   async updateBillingById(

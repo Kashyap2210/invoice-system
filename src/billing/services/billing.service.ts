@@ -58,23 +58,44 @@ export class BillingService {
     };
 
     const templateData = {
-      invoiceId: 1,
-      date: new Date().toLocaleDateString(),
-      customerName: 'Tony Stark',
       items: [
-        { name: 'Arc Reactor', quantity: 1, price: 1000000 },
-        { name: 'Suit Polish', quantity: 2, price: 500 },
-        { name: 'Vibranium Shield (Replica)', quantity: 1, price: 15000 },
-        { name: 'AI Assistant Maintenance', quantity: 1, price: 2500 },
-        { name: 'Jarvis Upgrade Module', quantity: 1, price: 7500 },
-        { name: 'Stark Glasses (EDITH)', quantity: 1, price: 50000 },
-        { name: 'Nanotech Suit Parts', quantity: 3, price: 20000 },
-        { name: 'Avengers Tower Mini Model', quantity: 1, price: 1200 },
+        { quantity: 15, description: 'Office Chairs', rate: 600, amount: 9000 },
+        {
+          quantity: 10,
+          description: 'Wooden Desks',
+          rate: 1200,
+          amount: 12000,
+        },
+        { quantity: 5, description: 'Bookshelves', rate: 850, amount: 4250 },
+        {
+          quantity: 8,
+          description: 'Filing Cabinets',
+          rate: 950,
+          amount: 7600,
+        },
+        {
+          quantity: 20,
+          description: 'Visitor Chairs',
+          rate: 400,
+          amount: 8000,
+        },
+        {
+          quantity: 2,
+          description: 'Conference Tables',
+          rate: 5000,
+          amount: 10000,
+        },
       ],
-      total: 1000000 + 2 * 500 + 15000 + 2500 + 7500 + 50000 + 3 * 20000 + 1200,
+      total: 50850,
     };
 
-    const buffer = await this.documentService.generatePdfDocument(templateData);
+    const templateName = 'royal-steel-furniture.template.html';
+    // const templateName = 'invoice.html';
+
+    const buffer = await this.documentService.generatePdfDocument(
+      templateData,
+      templateName,
+    );
     console.log('buffer', buffer);
 
     // const downloadDir = path.join(process.cwd(), 'downloads');

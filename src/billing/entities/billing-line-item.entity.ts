@@ -20,11 +20,11 @@ export class BillingLineItemEntity
   })
   billId: number;
 
-  @Column({
-    type: 'int',
-    name: 'client_id',
-  })
-  clientId: number;
+  // @Column({
+  //   type: 'int',
+  //   name: 'client_id',
+  // })
+  // clientId: number;
 
   @Column({
     type: 'int',

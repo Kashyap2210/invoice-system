@@ -39,8 +39,7 @@ export class BillingService {
     currentUser: IUserEntity,
     dto: CreateBillingDto,
     entityManager?: EntityManager,
-    // ): Promise<IBillingResponse> {
-  ): Promise<any> {
+  ): Promise<IBillingResponse> {
     if (!currentUser) {
       throw new BadRequestException({
         key: 'userId',
@@ -97,6 +96,15 @@ export class BillingService {
       templateName,
     );
     console.log('buffer', buffer);
+
+    if (completeDto.discount && completeDto.discount > 0) {
+      completeDto.netBillingAmount =
+        (completeDto.totalAmount * completeDto.discount) / 100;
+    } else {
+      completeDto.netBillingAmount = completeDto.totalAmount;
+    }
+
+    console.log('completeDto', completeDto);
 
     // const downloadDir = path.join(process.cwd(), 'downloads');
     // const fileName = `invoice-${templateData.invoiceId}.pdf`;

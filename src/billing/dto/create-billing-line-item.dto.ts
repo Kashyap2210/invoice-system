@@ -71,7 +71,7 @@ export class CreateBillingLineItemDto implements IBillingLineItemCreateDto {
   @ApiProperty({
     example: '20250601',
     description: 'Start date',
-    type: Number,
+    type: String,
     name: 'startDate',
   })
   @IsString()
@@ -80,9 +80,11 @@ export class CreateBillingLineItemDto implements IBillingLineItemCreateDto {
   @ApiProperty({
     example: '20250630',
     description: 'End date',
-    type: Number,
+    type: String,
     name: 'endDate',
   })
   @IsString()
   endDate: string;
+
+  billId: number;
 }

@@ -14,8 +14,10 @@ import { UserService } from '@src/user/service/user.service';
 import { BillingController } from './controllers/billing.controller';
 import { BillingLineItemRepository } from './repositories/billing-line-item.repository';
 import { BillingRepository } from './repositories/billing.repository';
+import { InvoiceSequenceRepository } from './repositories/invoice-sequence.repository';
 import { BillingLineItemService } from './services/billing-line-item.service';
 import { BillingService } from './services/billing.service';
+import { InvoiceSequenceService } from './services/invoice-sequence.service';
 import { BillingCreateTransaction } from './transactions/billing.create.transaction';
 import { BillingUpdateTransaction } from './transactions/billing.update.transaction';
 
@@ -38,6 +40,8 @@ import { BillingUpdateTransaction } from './transactions/billing.update.transact
     UserService,
     UserRepository,
     DocumentService,
+    InvoiceSequenceService,
+    InvoiceSequenceRepository,
   ],
 })
 export class BillingModule {}

@@ -40,9 +40,9 @@ export class UpdateBillingDto implements IBillingUpdateDto {
 
   @ApiProperty({ example: 'REF-456', description: 'Reference client ID' })
   @IsOptional()
-  @IsString()
+  @IsPositive()
   @MaxLength(128)
-  referenceClientId?: string;
+  referenceClientId?: number;
 
   @ApiProperty({ example: '10000.00', description: 'Total amount' })
   @IsOptional()
@@ -71,4 +71,28 @@ export class UpdateBillingDto implements IBillingUpdateDto {
   @ValidateNested({ each: true })
   @Type(() => UpdateBillingLineItemDto)
   lineItems: UpdateBillingLineItemDto[];
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(512)
+  @ApiProperty({
+    type: String,
+    maxLength: 512,
+    required: false,
+    name: 'accountNumber',
+    example: '1654987qd4a6sda98',
+  })
+  accountNumber?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(512)
+  @ApiProperty({
+    type: String,
+    maxLength: 512,
+    required: false,
+    name: 'gstNumber',
+    example: '1654987qd4a6sda98',
+  })
+  gstNumber?: string;
 }

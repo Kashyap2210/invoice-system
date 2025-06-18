@@ -45,21 +45,19 @@ export class BillingController {
   async createBilling(
     @Body() createBillingDto: CreateBillingDto,
     @CurrentUser() currentUser: IUserEntity,
-    @Res() res: Response,
-    // ): Promise<IBillingResponse> {
-  ): Promise<any> {
-    const pdfBuffer = await this.billingService.createBillingEntity(
+  ): Promise<IBillingResponse> {
+    return this.billingService.createBillingEntity(
       currentUser,
       createBillingDto,
     );
 
-    res.set({
-      'Content-Type': 'application/pdf',
-      'Content-Disposition': `attachment; filename="invoice.pdf"`,
-      'Content-Length': pdfBuffer.length,
-    });
+    // res.set({
+    //   'Content-Type': 'application/pdf',
+    //   'Content-Disposition': `attachment; filename="invoice.pdf"`,
+    //   'Content-Length': pdfBuffer.length,
+    // });
 
-    return res.send(pdfBuffer);
+    // return res.send(pdfBuffer);
   }
 
   @Patch(':id')

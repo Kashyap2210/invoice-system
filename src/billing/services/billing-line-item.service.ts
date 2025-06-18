@@ -55,6 +55,7 @@ export class BillingLineItemService {
         entityManager,
       ),
     );
+    console.log('line item instances', instances);
 
     return this.billingLineItemRepository.createBulk(instances, entityManager);
   }

@@ -37,6 +37,7 @@ export class BillingCreateTransaction extends BaseTransaction<
       billingInstance,
       manager,
     );
+    console.log('billingEntity', billingEntity);
 
     let billingLineItems: IBillingLineItemEntity[] = [];
     if (dto.lineItems && dto.lineItems.length > 0) {
@@ -53,6 +54,7 @@ export class BillingCreateTransaction extends BaseTransaction<
           dto.clientId,
           manager,
         );
+      console.log('billingLineItems', billingLineItems);
     }
     return {
       billingEntity: billingEntity,

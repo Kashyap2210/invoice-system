@@ -39,8 +39,7 @@ export class BillingService {
     currentUser: IUserEntity,
     dto: CreateBillingDto,
     entityManager?: EntityManager,
-    // ): Promise<IBillingResponse> {
-  ): Promise<any> {
+  ): Promise<IBillingResponse> {
     if (!currentUser) {
       throw new BadRequestException({
         key: 'userId',

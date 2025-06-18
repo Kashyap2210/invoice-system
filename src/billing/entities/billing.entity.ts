@@ -1,7 +1,7 @@
 import { AuditColumnEntity } from '@src/helpers/audit-column.entity';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
-import { IBillingEntity } from '../interfaces/billing.entity.interface';
 import { BillingStatusEnum } from '../enums/billing.status.enum';
+import { IBillingEntity } from '../interfaces/billing.entity.interface';
 
 @Entity('billing')
 export class BillingEntity extends AuditColumnEntity implements IBillingEntity {
@@ -51,10 +51,10 @@ export class BillingEntity extends AuditColumnEntity implements IBillingEntity {
 
   @Column({
     name: 'reference_client_id',
-    type: 'varchar',
-    length: 128,
+    type: 'int',
+    nullable: true,
   })
-  referenceClientId: string;
+  referenceClientId: number;
 
   @Column({
     name: 'total_amount',
@@ -69,6 +69,22 @@ export class BillingEntity extends AuditColumnEntity implements IBillingEntity {
     type: 'int',
   })
   discount: number;
+
+  @Column({
+    name: 'account_no',
+    type: 'varchar',
+    length: 512,
+    nullable: true,
+  })
+  accountNumber?: string;
+
+  @Column({
+    name: 'gst_number',
+    type: 'varchar',
+    length: 512,
+    nullable: true,
+  })
+  gstNumber?: string;
 
   @Column({ name: 'total_amount', type: 'decimal', precision: 10, scale: 2 })
   netBillingAmount: number;

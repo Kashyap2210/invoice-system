@@ -98,6 +98,8 @@ export class BillingService {
     );
     console.log('buffer', buffer);
 
+    console.log('completeDto', completeDto);
+
     // const downloadDir = path.join(process.cwd(), 'downloads');
     // const fileName = `invoice-${templateData.invoiceId}.pdf`;
     // const filePath = path.join(downloadDir, fileName);

@@ -1,6 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  IsNumber,
+  IsOptional,
   IsPositive,
   IsString,
   MaxLength,
@@ -34,18 +36,21 @@ export class CreateBillingDto implements IBillingCreateDto {
 
   invoiceUrl: string;
 
-  @ApiProperty({ example: 'REF-456', description: 'Reference client ID' })
-  @IsString()
-  @MaxLength(128)
-  referenceClientId: string;
+  @IsOptional()
+  @ApiProperty({
+    example: 456,
+    description: 'Reference client ID',
+    required: false,
+  })
+  @IsPositive()
+  referenceClientId: number;
 
   @ApiProperty({ example: '10000.00', description: 'Total amount' })
-  @IsString()
-  @MaxLength(64)
+  @IsPositive()
   totalAmount: number;
 
   @ApiProperty({ example: 1, description: 'Discount amount' })
-  @IsPositive()
+  @IsNumber()
   discount: number;
 
   @ApiProperty({
@@ -55,4 +60,28 @@ export class CreateBillingDto implements IBillingCreateDto {
   @ValidateNested({ each: true })
   @Type(() => CreateBillingLineItemDto)
   lineItems: CreateBillingLineItemDto[];
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(512)
+  @ApiProperty({
+    type: String,
+    maxLength: 512,
+    required: false,
+    name: 'accountNumber',
+    example: '1654987qd4a6sda98',
+  })
+  accountNumber?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(512)
+  @ApiProperty({
+    type: String,
+    maxLength: 512,
+    required: false,
+    name: 'gstNumber',
+    example: '1654987qd4a6sda98',
+  })
+  gstNumber?: string;
 }

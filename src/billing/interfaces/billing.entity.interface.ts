@@ -9,9 +9,11 @@ export interface IBillingEntity extends IAuditColumnEntity {
   organizationId: number;
   invoiceNo: string;
   invoiceUrl: string;
-  referenceClientId: string;
+  referenceClientId: number;
   totalAmount: number;
   discount: number;
   status: BillingStatusEnum;
   netBillingAmount: number;
+  accountNumber?: string;
+  gstNumber?: string;
 }

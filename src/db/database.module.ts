@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { BillingLineItemEntity } from '@src/billing/entities/billing-line-item.entity';
 import { BillingEntity } from '@src/billing/entities/billing.entity';
+import { InvoiceSequenceEntity } from '@src/billing/entities/invoice-sequence.entity';
 import { ClientEntity } from '@src/client/entities/client.entity';
 import { CategoryEntity } from '@src/inventory/entities/category.entity';
 import { InventoryEntity } from '@src/inventory/entities/inventory.entity';
@@ -35,6 +36,7 @@ import { UserEntity } from '@src/user/entities/user.entity';
           RateEntity,
           BillingEntity,
           BillingLineItemEntity,
+          InvoiceSequenceEntity,
         ],
         synchronize: true,
         // logging: true,

@@ -86,7 +86,12 @@ export class BillingEntity extends AuditColumnEntity implements IBillingEntity {
   })
   gstNumber?: string;
 
-  @Column({ name: 'total_amount', type: 'decimal', precision: 10, scale: 2 })
+  @Column({
+    name: 'net_billing_amount',
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+  })
   netBillingAmount: number;
 
   @Column({

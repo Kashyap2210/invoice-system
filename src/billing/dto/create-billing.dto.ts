@@ -84,4 +84,6 @@ export class CreateBillingDto implements IBillingCreateDto {
     example: '1654987qd4a6sda98',
   })
   gstNumber?: string;
+
+  netBillingAmount: number;
 }

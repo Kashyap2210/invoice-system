@@ -85,4 +85,6 @@ export class CreateBillingLineItemDto implements IBillingLineItemCreateDto {
   })
   @IsString()
   endDate: string;
+
+  billId: number;
 }

@@ -27,8 +27,10 @@ export class BillingCreateTransaction extends BaseTransaction<
     manager: EntityManager,
   ): Promise<IBillingUpdateTransactionOutput> {
     const { currentUser, dto } = data;
+    const { lineItems, ...billingDto } = dto;
+
     const billingInstance = this.billingRepository.getInstance(
-      { ...dto, createdBy: currentUser.id },
+      { ...billingDto, createdBy: currentUser.id },
       manager,
     );
     const billingEntity = await this.billingRepository.create(
@@ -43,7 +45,10 @@ export class BillingCreateTransaction extends BaseTransaction<
       billingLineItems =
         await this.billingLineItemService.createBillingLineItemBulk(
           currentUser,
-          dto.lineItems,
+          dto.lineItems.map((item) => ({
+            ...item,
+            billId: billingEntity.id,
+          })),
           billingEntity.id,
           dto.clientId,
           manager,

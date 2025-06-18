@@ -41,17 +41,17 @@ export class BillingLineItemService {
     }
 
     // validate dto details
-    await this.validateLineItemCreateDtoDetails(
-      currentUser,
-      dto,
-      billingId,
-      clientId,
-      entityManager,
-    );
+    // await this.validateLineItemCreateDtoDetails(
+    //   currentUser,
+    //   dto,
+    //   billingId,
+    //   clientId,
+    //   entityManager,
+    // );
 
     const instances = dto.map((lineItem) =>
       this.billingLineItemRepository.getInstance(
-        { ...lineItem, createdBy: currentUser.id },
+        { ...lineItem, billId: billingId, createdBy: currentUser.id },
         entityManager,
       ),
     );
@@ -114,7 +114,7 @@ export class BillingLineItemService {
   ) {
     const updateDto = Object.assign(new CreateBillingLineItemDto(), {
       billId: dto.billId ?? existingEntity.billId,
-      clientId: dto.clientId ?? existingEntity.clientId,
+      // clientId: dto.clientId ?? existingEntity.clientId,
       inventoryId: dto.inventoryId ?? existingEntity.inventoryId,
       rateId: dto.rateId ?? existingEntity.rateId,
       rateAmount: dto.rateAmount ?? existingEntity.rateAmount,
@@ -190,14 +190,6 @@ export class BillingLineItemService {
       dto.map((lineItem) => lineItem.inventoryId),
       entityManager,
     );
-
-    // // validate client
-    // await this.clientService.validatePresence(
-    //   currentUser,
-    //   'id',
-    //   [dto.clientId],
-    //   entityManager,
-    // );
 
     // validate line-item should not exists for same credentials
     for (const item of dto) {

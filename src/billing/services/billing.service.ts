@@ -98,6 +98,13 @@ export class BillingService {
     );
     console.log('buffer', buffer);
 
+    if (completeDto.discount && completeDto.discount > 0) {
+      completeDto.netBillingAmount =
+        (completeDto.totalAmount * completeDto.discount) / 100;
+    } else {
+      completeDto.netBillingAmount = completeDto.totalAmount;
+    }
+
     console.log('completeDto', completeDto);
 
     // const downloadDir = path.join(process.cwd(), 'downloads');

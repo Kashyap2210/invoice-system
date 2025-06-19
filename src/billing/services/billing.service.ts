@@ -3,8 +3,8 @@ import { IClientEntity } from '@src/client/interfaces/client.entity.interface';
 import { ClientService } from '@src/client/services/client.service';
 import { DocumentService } from '@src/document/services/document.service';
 import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
-// import * as path from 'path';
-// import * as fs from 'fs/promises';
+import * as path from 'path';
+import * as fs from 'fs/promises';
 import { EntityManager } from 'typeorm';
 import { CreateBillingDto } from '../dto/create-billing.dto';
 import { SearchBillingDto } from '../dto/search-billing.dto';
@@ -52,50 +52,50 @@ export class BillingService {
     const completeDto: CreateBillingDto = {
       ...dto,
       organizationId: currentUser.organizationId,
-      invoiceNo: '1',
-      invoiceUrl: 'www.whatsapp.com',
+      // invoiceNo: '1',
+      // invoiceUrl: 'www.whatsapp.com',
     };
 
-    const templateData = {
-      items: [
-        { quantity: 15, description: 'Office Chairs', rate: 600, amount: 9000 },
-        {
-          quantity: 10,
-          description: 'Wooden Desks',
-          rate: 1200,
-          amount: 12000,
-        },
-        { quantity: 5, description: 'Bookshelves', rate: 850, amount: 4250 },
-        {
-          quantity: 8,
-          description: 'Filing Cabinets',
-          rate: 950,
-          amount: 7600,
-        },
-        {
-          quantity: 20,
-          description: 'Visitor Chairs',
-          rate: 400,
-          amount: 8000,
-        },
-        {
-          quantity: 2,
-          description: 'Conference Tables',
-          rate: 5000,
-          amount: 10000,
-        },
-      ],
-      total: 50850,
-    };
+    // const templateData = {
+    //   items: [
+    //     { quantity: 15, description: 'Office Chairs', rate: 600, amount: 9000 },
+    //     {
+    //       quantity: 10,
+    //       description: 'Wooden Desks',
+    //       rate: 1200,
+    //       amount: 12000,
+    //     },
+    //     { quantity: 5, description: 'Bookshelves', rate: 850, amount: 4250 },
+    //     {
+    //       quantity: 8,
+    //       description: 'Filing Cabinets',
+    //       rate: 950,
+    //       amount: 7600,
+    //     },
+    //     {
+    //       quantity: 20,
+    //       description: 'Visitor Chairs',
+    //       rate: 400,
+    //       amount: 8000,
+    //     },
+    //     {
+    //       quantity: 2,
+    //       description: 'Conference Tables',
+    //       rate: 5000,
+    //       amount: 10000,
+    //     },
+    //   ],
+    //   total: 50850,
+    // };
 
-    const templateName = 'royal-steel-furniture.template.html';
-    // const templateName = 'invoice.html';
+    // const templateName = 'royal-steel-furniture.template.html';
+    // // const templateName = 'invoice.html';
 
-    const buffer = await this.documentService.generatePdfDocument(
-      templateData,
-      templateName,
-    );
-    console.log('buffer', buffer);
+    // const buffer = await this.documentService.generatePdfDocument(
+    //   templateData,
+    //   templateName,
+    // );
+    // console.log('buffer', buffer);
 
     if (completeDto.discount && completeDto.discount > 0) {
       completeDto.netBillingAmount =
@@ -107,10 +107,19 @@ export class BillingService {
     console.log('completeDto', completeDto);
 
     // const downloadDir = path.join(process.cwd(), 'downloads');
-    // const fileName = `invoice-${templateData.invoiceId}.pdf`;
+    // const fileName = `invoice-2.pdf`;
     // const filePath = path.join(downloadDir, fileName);
 
-    // await fs.writeFile(filePath, buffer);
+    // console.log('Download directory:', downloadDir);
+    // console.log('PDF path:', filePath);
+
+    // try {
+    //   await fs.mkdir(downloadDir, { recursive: true });
+    //   await fs.writeFile(filePath, buffer);
+    //   console.log('PDF saved to:', filePath);
+    // } catch (err) {
+    //   console.error('Error saving PDF:', err);
+    // }
 
     const data: IBillingCreateTransactionInput = {
       currentUser,
@@ -118,7 +127,6 @@ export class BillingService {
     };
 
     return this.billingCreateTransaction.run(data);
-    // return buffer;
   }
 
   async updateBillingById(

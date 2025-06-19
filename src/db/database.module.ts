@@ -14,9 +14,6 @@ import { UserEntity } from '@src/user/entities/user.entity';
 @Global()
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      isGlobal: true, // makes ConfigService globally available in your app
-    }),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule], // make sure to import ConfigModule here
       useFactory: async (configService: ConfigService) => ({

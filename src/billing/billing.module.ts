@@ -4,6 +4,7 @@ import { ClientRepository } from '@src/client/repositories/client.repository';
 import { ClientService } from '@src/client/services/client.service';
 import { DocumentModule } from '@src/document/document.module';
 import { DocumentService } from '@src/document/services/document.service';
+import { SupabaseService } from '@src/document/services/supabase.client';
 import { InventoryModule } from '@src/inventory/inventory.module';
 import { CategoryRepository } from '@src/inventory/repositories/category.repository';
 import { InventoryRepository } from '@src/inventory/repositories/inventory.repository';
@@ -42,6 +43,7 @@ import { BillingUpdateTransaction } from './transactions/billing.update.transact
     DocumentService,
     InvoiceSequenceService,
     InvoiceSequenceRepository,
+    SupabaseService,
   ],
 })
 export class BillingModule {}

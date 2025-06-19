@@ -10,9 +10,14 @@ import { InventoryModule } from './inventory/inventory.module';
 import { OrganizationModule } from './organization/organization.module';
 import { RateModule } from './rate/rate.module';
 import { UserModule } from './user/user.module';
+import { ConfigModule } from '@nestjs/config';
 
 @Module({
   imports: [
+    ConfigModule.forRoot({
+      envFilePath: '.dev.env',
+      isGlobal: true,
+    }),
     ClientModule,
     OrganizationModule,
     DatabaseModule,

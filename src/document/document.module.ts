@@ -1,7 +1,8 @@
 import { Module } from '@nestjs/common';
 import { DocumentService } from './services/document.service';
+import { SupabaseService } from './services/supabase.client';
 
 @Module({
-  providers: [DocumentService],
+  providers: [DocumentService, SupabaseService],
 })
 export class DocumentModule {}

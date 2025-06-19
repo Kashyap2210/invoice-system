@@ -1,4 +1,6 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import { DocumentService } from '@src/document/services/document.service';
+import { SupabaseService } from '@src/document/services/supabase.client';
 import { BaseTransaction } from '@src/helpers/base.transaction';
 import { DataSource, EntityManager } from 'typeorm';
 import { IBillingLineItemEntity } from '../interfaces/billing-line-item.entity.interface';
@@ -20,6 +22,8 @@ export class BillingCreateTransaction extends BaseTransaction<
     private readonly billingRepository: BillingRepository,
     private readonly billingLineItemService: BillingLineItemService,
     private readonly invoiceSequenceService: InvoiceSequenceService,
+    private readonly supabaseService: SupabaseService,
+    private readonly documentService: DocumentService,
   ) {
     super(dataSource);
   }
@@ -51,11 +55,64 @@ export class BillingCreateTransaction extends BaseTransaction<
     }
     billingInstance.invoiceNo = invoiceSequenceEntity.invoiceNo;
 
+    const templateData = {
+      items: [
+        { quantity: 15, description: 'Office Chairs', rate: 600, amount: 9000 },
+        {
+          quantity: 10,
+          description: 'Wooden Desks',
+          rate: 1200,
+          amount: 12000,
+        },
+        { quantity: 5, description: 'Bookshelves', rate: 850, amount: 4250 },
+        {
+          quantity: 8,
+          description: 'Filing Cabinets',
+          rate: 950,
+          amount: 7600,
+        },
+        {
+          quantity: 20,
+          description: 'Visitor Chairs',
+          rate: 400,
+          amount: 8000,
+        },
+        {
+          quantity: 2,
+          description: 'Conference Tables',
+          rate: 5000,
+          amount: 10000,
+        },
+      ],
+      total: 50850,
+    };
+
+    const templateName = 'royal-steel-furniture.template.html';
+
+    const buffer = await this.documentService.generatePdfDocument(
+      templateData,
+      templateName,
+    );
+    console.log('buffer', buffer);
+
+    const fileName = `invoice-${invoiceSequenceEntity.invoiceNo}.pdf`;
+    console.log('fileName', fileName);
+
+    const uploadedFileUrl = await this.supabaseService.uploadInvoice(
+      buffer,
+      fileName,
+    );
+    console.log('uploadedFilePath', uploadedFileUrl);
+
+    billingInstance.invoiceUrl = `invoices/${fileName}`;
+
+    console.log('billingInstance', billingInstance);
+
     const billingEntity = await this.billingRepository.create(
       billingInstance,
       manager,
     );
-    console.log('billingEntity', billingEntity);
+    // console.log('billingEntity', billingEntity);
 
     let billingLineItems: IBillingLineItemEntity[] = [];
     if (dto.lineItems && dto.lineItems.length > 0) {
@@ -72,7 +129,7 @@ export class BillingCreateTransaction extends BaseTransaction<
           dto.clientId,
           manager,
         );
-      console.log('billingLineItems', billingLineItems);
+      // console.log('billingLineItems', billingLineItems);
     }
     return {
       billingEntity: billingEntity,

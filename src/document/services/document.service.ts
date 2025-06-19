@@ -11,7 +11,7 @@ export class DocumentService {
 
     console.log('templatePath', templatePath);
     const templateHtml = await fs.readFile(templatePath, 'utf8');
-    console.log('templateHtml', templateHtml);
+    // console.log('templateHtml', templateHtml);
 
     const template = Handlebars.compile(templateHtml);
     const htmlContent = template(data);

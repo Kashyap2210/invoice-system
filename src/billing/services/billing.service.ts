@@ -52,50 +52,7 @@ export class BillingService {
     const completeDto: CreateBillingDto = {
       ...dto,
       organizationId: currentUser.organizationId,
-      // invoiceNo: '1',
-      // invoiceUrl: 'www.whatsapp.com',
     };
-
-    // const templateData = {
-    //   items: [
-    //     { quantity: 15, description: 'Office Chairs', rate: 600, amount: 9000 },
-    //     {
-    //       quantity: 10,
-    //       description: 'Wooden Desks',
-    //       rate: 1200,
-    //       amount: 12000,
-    //     },
-    //     { quantity: 5, description: 'Bookshelves', rate: 850, amount: 4250 },
-    //     {
-    //       quantity: 8,
-    //       description: 'Filing Cabinets',
-    //       rate: 950,
-    //       amount: 7600,
-    //     },
-    //     {
-    //       quantity: 20,
-    //       description: 'Visitor Chairs',
-    //       rate: 400,
-    //       amount: 8000,
-    //     },
-    //     {
-    //       quantity: 2,
-    //       description: 'Conference Tables',
-    //       rate: 5000,
-    //       amount: 10000,
-    //     },
-    //   ],
-    //   total: 50850,
-    // };
-
-    // const templateName = 'royal-steel-furniture.template.html';
-    // // const templateName = 'invoice.html';
-
-    // const buffer = await this.documentService.generatePdfDocument(
-    //   templateData,
-    //   templateName,
-    // );
-    // console.log('buffer', buffer);
 
     if (completeDto.discount && completeDto.discount > 0) {
       completeDto.netBillingAmount =
@@ -105,21 +62,6 @@ export class BillingService {
     }
 
     console.log('completeDto', completeDto);
-
-    // const downloadDir = path.join(process.cwd(), 'downloads');
-    // const fileName = `invoice-2.pdf`;
-    // const filePath = path.join(downloadDir, fileName);
-
-    // console.log('Download directory:', downloadDir);
-    // console.log('PDF path:', filePath);
-
-    // try {
-    //   await fs.mkdir(downloadDir, { recursive: true });
-    //   await fs.writeFile(filePath, buffer);
-    //   console.log('PDF saved to:', filePath);
-    // } catch (err) {
-    //   console.error('Error saving PDF:', err);
-    // }
 
     const data: IBillingCreateTransactionInput = {
       currentUser,

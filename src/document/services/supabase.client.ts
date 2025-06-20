@@ -57,4 +57,20 @@ export class SupabaseService {
     console.log('Signed URL:', signedUrlData?.signedUrl);
     return signedUrlData.signedUrl;
   }
+
+  async getSignedUrl(fileName: string, duration: number): Promise<string> {
+    const { data: signedUrlData, error: urlError } = await this.supabase.storage
+      .from('invoice-system/invoices')
+      .createSignedUrl(fileName, duration);
+
+    if (urlError) {
+      throw urlError;
+    }
+
+    let signedUrl: string | null = null;
+    if (signedUrlData && signedUrlData.signedUrl) {
+      signedUrl = signedUrlData.signedUrl;
+    }
+    return signedUrl ?? '';
+  }
 }

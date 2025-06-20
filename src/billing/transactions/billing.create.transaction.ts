@@ -1,6 +1,6 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { DocumentService } from '@src/document/services/document.service';
-import { SupabaseService } from '@src/document/services/supabase.client';
+import { SupabaseService } from '@src/document/services/supabase.service';
 import { BaseTransaction } from '@src/helpers/base.transaction';
 import { DataSource, EntityManager } from 'typeorm';
 import { IBillingLineItemEntity } from '../interfaces/billing-line-item.entity.interface';

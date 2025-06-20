@@ -4,7 +4,7 @@ import { ClientRepository } from '@src/client/repositories/client.repository';
 import { ClientService } from '@src/client/services/client.service';
 import { DocumentModule } from '@src/document/document.module';
 import { DocumentService } from '@src/document/services/document.service';
-import { SupabaseService } from '@src/document/services/supabase.client';
+import { SupabaseService } from '@src/document/services/supabase.service';
 import { InventoryModule } from '@src/inventory/inventory.module';
 import { CategoryRepository } from '@src/inventory/repositories/category.repository';
 import { InventoryRepository } from '@src/inventory/repositories/inventory.repository';

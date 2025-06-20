@@ -63,10 +63,6 @@ export class SupabaseService {
       .from('invoice-system/invoices')
       .createSignedUrl(fileName, duration);
 
-    if (urlError) {
-      throw urlError;
-    }
-
     let signedUrl: string | null = null;
     if (signedUrlData && signedUrlData.signedUrl) {
       signedUrl = signedUrlData.signedUrl;

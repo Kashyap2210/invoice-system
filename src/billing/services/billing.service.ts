@@ -2,6 +2,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { IClientEntity } from '@src/client/interfaces/client.entity.interface';
 import { ClientService } from '@src/client/services/client.service';
 import { DocumentService } from '@src/document/services/document.service';
+import { SupabaseService } from '@src/document/services/supabase.service';
 import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
 import { EntityManager } from 'typeorm';
 import { CreateBillingDto } from '../dto/create-billing.dto';
@@ -9,6 +10,7 @@ import { SearchBillingDto } from '../dto/search-billing.dto';
 import { UpdateBillingDto } from '../dto/update-billing.dto';
 import { BillingLineItemsActionEnum } from '../enums/billing-line-items-action.enum';
 import { BillingStatusEnum } from '../enums/billing.status.enum';
+import { BillingRateTenureEnum } from '../enums/tenure.enum';
 import { IBillingLineItemEntity } from '../interfaces/billing-line-item.entity.interface';
 import { IBillingEntity } from '../interfaces/billing.entity.interface';
 import {
@@ -31,6 +33,7 @@ export class BillingService {
     private readonly billingCreateTransaction: BillingCreateTransaction,
     private readonly billingUpdateTransaction: BillingUpdateTransaction,
     private readonly documentService: DocumentService,
+    private readonly supabaseService: SupabaseService,
   ) {}
 
   async createBillingEntity(
@@ -116,11 +119,22 @@ export class BillingService {
     if (!currentUser) {
       throw new BadRequestException({
         key: 'userId',
-        message: 'User must be logged in to delete rate.',
+        message: 'User must be logged in to view billings.',
       });
     }
-    const billingEntity: IBillingEntity[] =
+    let billingEntity: IBillingEntity[] =
       await this.billingRepository.getByFilter(filters, entityManager);
+
+    billingEntity = await Promise.all(
+      billingEntity.map(async (bill) => ({
+        ...bill,
+        invoiceUrl:
+          (await this.supabaseService.getSignedUrl(
+            bill.invoiceUrl,
+            60 * 600,
+          )) ?? '',
+      })),
+    );
 
     const billingLineItemEntity: IBillingLineItemEntity[] =
       await this.billingLineItemService.searchBillingLineItems(
@@ -146,12 +160,10 @@ export class BillingService {
       }
     }
 
-    const response: IBillingSearchResponse = billingEntity.map((entity) => ({
+    return billingEntity.map((entity) => ({
       billingEntity: entity,
       billingLineItems: billingLineItemBillIdEntityMap.get(entity.id) ?? [],
     }));
-
-    return response;
   }
 
   private async validateCreateDto(
@@ -258,5 +270,32 @@ export class BillingService {
     }
 
     return existingLineItemIdEntityMap;
+  }
+
+  async getCreatedBillingLineItemEntities(
+    currentUser: IUserEntity,
+    dto: CreateBillingDto,
+    billingEntity: IBillingEntity,
+    entityManager?: EntityManager,
+  ): Promise<IBillingLineItemEntity[]> {
+    const billingLineItems =
+      await this.billingLineItemService.createBillingLineItemBulk(
+        currentUser,
+        dto.lineItems.map((item) => ({
+          ...item,
+          billId: billingEntity.id,
+          tenureValue: item.tenureValue,
+          normalizedTenureInDays:
+            billingEntity.billingRateTenure === BillingRateTenureEnum.DAILY
+              ? item.tenureValue
+              : item.tenureValue * 30,
+          totalAmount: item.tenureValue * item.rateAmount * item.quantity, // when tenure value is monthly then rate amount will also be monthly and hence same calculation is used
+        })),
+        billingEntity.id,
+        dto.clientId,
+        entityManager,
+      );
+
+    return billingLineItems;
   }
 }

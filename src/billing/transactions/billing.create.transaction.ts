@@ -1,17 +1,21 @@
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  forwardRef,
+  Inject,
+  Injectable,
+} from '@nestjs/common';
 import { DocumentService } from '@src/document/services/document.service';
 import { SupabaseService } from '@src/document/services/supabase.service';
 import { BaseTransaction } from '@src/helpers/base.transaction';
 import { DataSource, EntityManager } from 'typeorm';
 import { IBillingLineItemEntity } from '../interfaces/billing-line-item.entity.interface';
 import { BillingRepository } from '../repositories/billing.repository';
-import { BillingLineItemService } from '../services/billing-line-item.service';
+import { BillingService } from '../services/billing.service';
 import { InvoiceSequenceService } from '../services/invoice-sequence.service';
 import {
   IBillingCreateTransactionInput,
   IBillingCreateTransactionOutput as IBillingUpdateTransactionOutput,
 } from './interface/billing-create.transaction.interface';
-import { BillingRateTenureEnum } from '../enums/tenure.enum';
 
 @Injectable()
 export class BillingCreateTransaction extends BaseTransaction<
@@ -20,8 +24,10 @@ export class BillingCreateTransaction extends BaseTransaction<
 > {
   constructor(
     @Inject(DataSource) dataSource: DataSource,
+
+    @Inject(forwardRef(() => BillingService))
+    private readonly billingService: BillingService,
     private readonly billingRepository: BillingRepository,
-    private readonly billingLineItemService: BillingLineItemService,
     private readonly invoiceSequenceService: InvoiceSequenceService,
     private readonly supabaseService: SupabaseService,
     private readonly documentService: DocumentService,
@@ -120,24 +126,14 @@ export class BillingCreateTransaction extends BaseTransaction<
       console.log('dto.lineItems', dto.lineItems);
 
       billingLineItems =
-        await this.billingLineItemService.createBillingLineItemBulk(
+        await this.billingService.getCreatedBillingLineItemEntities(
           currentUser,
-          dto.lineItems.map((item) => ({
-            ...item,
-            billId: billingEntity.id,
-            tenureValue: item.tenureValue,
-            normalizedTenureInDays:
-              billingEntity.billingRateTenure === BillingRateTenureEnum.DAILY
-                ? item.tenureValue
-                : item.tenureValue * 30,
-            totalAmount: item.tenureValue * item.rateAmount * item.quantity, // when tenure value is monthly then rate amount will also be monthly and hence same calculation is used
-          })),
-          billingEntity.id,
-          dto.clientId,
+          dto,
+          billingEntity,
           manager,
         );
-      // console.log('billingLineItems', billingLineItems);
     }
+
     return {
       billingEntity: billingEntity,
       billingLineItems: billingLineItems,

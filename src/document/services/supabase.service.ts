@@ -1,11 +1,30 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
 @Injectable()
 export class SupabaseService {
   private supabase: SupabaseClient;
+  private bucketName: string;
+  private folderName: string;
   constructor(private readonly configService: ConfigService) {
+    const bucketNameFromEnv = this.configService.get<string>(
+      'SUPABASE_BUCKET_NAME',
+    );
+    const folderNameFromEnv = this.configService.get<string>(
+      'SUPABASE_FOLDER_NAME',
+    );
+
+    if (!bucketNameFromEnv || !folderNameFromEnv) {
+      throw new BadRequestException({
+        key: 'foldername',
+        message: `Cannot load enviornment variables. Please try again later.`,
+      });
+    }
+
+    this.bucketName = bucketNameFromEnv;
+    this.folderName = folderNameFromEnv;
+
     this.supabase = createClient(
       this.configService.get<string>('SUPABASE_PROJECT_URL')!,
       this.configService.get<string>('SUPABASE_SERVICE_ROLE_KEY')!,
@@ -13,10 +32,10 @@ export class SupabaseService {
         global: {
           fetch: async (...args: [RequestInfo, RequestInit?]) => {
             const res = await fetch(...args);
-            console.log('Request:', args);
-            console.log('Response status:', res.status);
+            // console.log('Request:', args);
+            // console.log('Response status:', res.status);
             const body = await res.text();
-            console.log('Response body:', body);
+            // console.log('Response body:', body);
             return new Response(body, res);
           },
         },
@@ -32,8 +51,8 @@ export class SupabaseService {
     console.log('Uploading file:', fileName);
 
     const { data: uploadData, error: uploadError } = await this.supabase.storage
-      .from('invoice-system')
-      .upload(`invoices/${fileName}`, buffer as any, {
+      .from(this.bucketName)
+      .upload(`${this.folderName}/${fileName}`, buffer as any, {
         contentType: 'application/pdf',
         upsert: true,
       });
@@ -46,7 +65,8 @@ export class SupabaseService {
     console.log('Upload success:', uploadData);
 
     const { data: signedUrlData, error: urlError } = await this.supabase.storage
-      .from('invoice-system/invoices')
+      // .from('invoice-system/invoices')
+      .from(`${this.bucketName}/${this.folderName}`)
       .createSignedUrl(fileName, 60 * 60);
 
     if (urlError) {
@@ -60,7 +80,7 @@ export class SupabaseService {
 
   async getSignedUrl(fileName: string, duration: number): Promise<string> {
     const { data: signedUrlData, error: urlError } = await this.supabase.storage
-      .from('invoice-system/invoices')
+      .from(this.bucketName)
       .createSignedUrl(fileName, duration);
 
     let signedUrl: string | null = null;

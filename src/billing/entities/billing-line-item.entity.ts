@@ -20,6 +20,18 @@ export class BillingLineItemEntity
   })
   billId: number;
 
+  @Column({
+    type: 'int',
+    name: 'tenure_value',
+  })
+  tenureValue: number;
+
+  @Column({
+    type: 'int',
+    name: 'normalized_tenure_in_days',
+  })
+  normalizedTenureInDays: number;
+
   // @Column({
   //   type: 'int',
   //   name: 'client_id',

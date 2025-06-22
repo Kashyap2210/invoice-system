@@ -87,4 +87,15 @@ export class CreateBillingLineItemDto implements IBillingLineItemCreateDto {
   endDate: string;
 
   billId: number;
+
+  @ApiProperty({
+    example: 2,
+    description: 'Tenure Value',
+    type: Number,
+    name: 'tenureValue',
+  })
+  @IsPositive()
+  tenureValue: number;
+
+  normalizedTenureInDays: number;
 }

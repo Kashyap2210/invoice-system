@@ -11,6 +11,7 @@ import {
   IBillingCreateTransactionInput,
   IBillingCreateTransactionOutput as IBillingUpdateTransactionOutput,
 } from './interface/billing-create.transaction.interface';
+import { BillingRateTenureEnum } from '../enums/tenure.enum';
 
 @Injectable()
 export class BillingCreateTransaction extends BaseTransaction<
@@ -124,6 +125,12 @@ export class BillingCreateTransaction extends BaseTransaction<
           dto.lineItems.map((item) => ({
             ...item,
             billId: billingEntity.id,
+            tenureValue: item.tenureValue,
+            normalizedTenureInDays:
+              billingEntity.billingRateTenure === BillingRateTenureEnum.DAILY
+                ? item.tenureValue
+                : item.tenureValue * 30,
+            totalAmount: item.tenureValue * item.rateAmount * item.quantity, // when tenure value is monthly then rate amount will also be monthly and hence same calculation is used
           })),
           billingEntity.id,
           dto.clientId,

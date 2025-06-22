@@ -3,8 +3,6 @@ import { IClientEntity } from '@src/client/interfaces/client.entity.interface';
 import { ClientService } from '@src/client/services/client.service';
 import { DocumentService } from '@src/document/services/document.service';
 import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
-import * as path from 'path';
-import * as fs from 'fs/promises';
 import { EntityManager } from 'typeorm';
 import { CreateBillingDto } from '../dto/create-billing.dto';
 import { SearchBillingDto } from '../dto/search-billing.dto';
@@ -83,6 +81,8 @@ export class BillingService {
         message: 'User must be logged in to delete rate.',
       });
     }
+
+    // TODO: Add validation to check if billingRateTenure is recieved for update as it cannot be changed
 
     const [existingBilling]: IBillingEntity[] =
       await this.billingRepository.validatePresence(

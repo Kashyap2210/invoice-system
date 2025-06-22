@@ -40,6 +40,7 @@ export class CreateBillingLineItemDto implements IBillingLineItemCreateDto {
   @IsOptional()
   @IsPositive()
   rateId?: number;
+
   @ApiProperty({
     example: 100.5,
     description: 'Rate amount',
@@ -59,13 +60,13 @@ export class CreateBillingLineItemDto implements IBillingLineItemCreateDto {
   @IsPositive()
   quantity: number;
 
-  @ApiProperty({
-    example: 300.5,
-    description: 'Total amount',
-    type: Number,
-    name: 'totalAmount',
-  })
-  @IsPositive()
+  // @ApiProperty({
+  //   example: 300.5,
+  //   description: 'Total amount',
+  //   type: Number,
+  //   name: 'totalAmount',
+  // })
+  // @IsPositive()
   totalAmount: number;
 
   @ApiProperty({

@@ -111,4 +111,15 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
     description: 'Action to be performed',
   })
   action: BillingLineItemsActionEnum;
+
+  @ApiProperty({
+    example: 2,
+    description: 'Tenure Value',
+    type: Number,
+    name: 'tenureValue',
+  })
+  @IsPositive()
+  tenureValue: number;
+
+  normalizedTenureInDays: number;
 }

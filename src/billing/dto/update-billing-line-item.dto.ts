@@ -65,6 +65,15 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
   rateAmount: number;
 
   @ApiProperty({
+    name: 'description',
+    type: String,
+    example: 'Office Chairs',
+    maxLength: 512,
+  })
+  @IsString()
+  description: string;
+
+  @ApiProperty({
     example: 3,
     description: 'Quantity',
     type: Number,

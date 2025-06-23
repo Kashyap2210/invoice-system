@@ -1,12 +1,13 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { IClientEntity } from '@src/client/interfaces/client.entity.interface';
 import { ClientService } from '@src/client/services/client.service';
-import { DocumentService } from '@src/document/services/document.service';
 import { SupabaseService } from '@src/document/services/supabase.service';
 import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
+import { format } from 'date-fns';
 import { EntityManager } from 'typeorm';
 import { CreateBillingDto } from '../dto/create-billing.dto';
 import { SearchBillingDto } from '../dto/search-billing.dto';
+import { UpdateBillingLineItemDto } from '../dto/update-billing-line-item.dto';
 import { UpdateBillingDto } from '../dto/update-billing.dto';
 import { BillingLineItemsActionEnum } from '../enums/billing-line-items-action.enum';
 import { BillingStatusEnum } from '../enums/billing.status.enum';
@@ -23,8 +24,6 @@ import { BillingUpdateTransaction } from '../transactions/billing.update.transac
 import { IBillingCreateTransactionInput } from '../transactions/interface/billing-create.transaction.interface';
 import { IBillingUpdateTransactionInput } from '../transactions/interface/billing-update.transaction.interface';
 import { BillingLineItemService } from './billing-line-item.service';
-import { format } from 'date-fns';
-import { UpdateBillingLineItemDto } from '../dto/update-billing-line-item.dto';
 
 @Injectable()
 export class BillingService {
@@ -34,7 +33,6 @@ export class BillingService {
     private readonly billingLineItemService: BillingLineItemService,
     private readonly billingCreateTransaction: BillingCreateTransaction,
     private readonly billingUpdateTransaction: BillingUpdateTransaction,
-    private readonly documentService: DocumentService,
     private readonly supabaseService: SupabaseService,
   ) {}
 
@@ -64,8 +62,6 @@ export class BillingService {
       completeDto.netBillingAmount = completeDto.totalAmount;
     }
 
-    console.log('completeDto', completeDto);
-
     const data: IBillingCreateTransactionInput = {
       currentUser,
       dto: completeDto,
@@ -84,12 +80,12 @@ export class BillingService {
       date: format(new Date(), 'dd-MM-yyyy'),
       clientName: 'Advy Chemical Pvt. Ltd',
       totalAmount: billingEntity.totalAmount,
+      tenureUnit: billingEntity.billingRateTenure,
     };
 
     const lineItemsSummary = billingLineItems.map((item) => ({
       quantity: item.quantity,
-      // description: item.description,
-      description: 'item.description',
+      description: item.description,
       rate: item.rateAmount,
       tenure: item.tenureValue,
       amount: item.totalAmount,

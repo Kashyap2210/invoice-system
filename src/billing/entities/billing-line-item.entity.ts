@@ -52,6 +52,13 @@ export class BillingLineItemEntity
   rateId?: number | null;
 
   @Column({
+    name: 'description',
+    type: 'varchar',
+    length: 512,
+  })
+  description: string;
+
+  @Column({
     type: 'decimal',
     precision: 10,
     scale: 2,

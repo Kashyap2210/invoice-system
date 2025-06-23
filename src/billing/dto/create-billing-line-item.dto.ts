@@ -60,6 +60,15 @@ export class CreateBillingLineItemDto implements IBillingLineItemCreateDto {
   @IsPositive()
   quantity: number;
 
+  @ApiProperty({
+    name: 'description',
+    type: String,
+    example: 'Office Chairs',
+    maxLength: 512,
+  })
+  @IsString()
+  description: string;
+
   // @ApiProperty({
   //   example: 300.5,
   //   description: 'Total amount',

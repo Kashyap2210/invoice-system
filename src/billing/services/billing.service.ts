@@ -23,6 +23,8 @@ import { BillingUpdateTransaction } from '../transactions/billing.update.transac
 import { IBillingCreateTransactionInput } from '../transactions/interface/billing-create.transaction.interface';
 import { IBillingUpdateTransactionInput } from '../transactions/interface/billing-update.transaction.interface';
 import { BillingLineItemService } from './billing-line-item.service';
+import { format } from 'date-fns';
+import { UpdateBillingLineItemDto } from '../dto/update-billing-line-item.dto';
 
 @Injectable()
 export class BillingService {
@@ -72,6 +74,32 @@ export class BillingService {
     return this.billingCreateTransaction.run(data);
   }
 
+  async prepareTemplateData(
+    billingEntity: IBillingEntity,
+    billingLineItems: IBillingLineItemEntity[],
+  ) {
+    console.log('template data is prepared');
+    const templateDataForInvoice = {
+      billNo: billingEntity.invoiceNo,
+      date: format(new Date(), 'dd-MM-yyyy'),
+      clientName: 'Advy Chemical Pvt. Ltd',
+      totalAmount: billingEntity.totalAmount,
+    };
+
+    const lineItemsSummary = billingLineItems.map((item) => ({
+      quantity: item.quantity,
+      // description: item.description,
+      description: 'item.description',
+      rate: item.rateAmount,
+      tenure: item.tenureValue,
+      amount: item.totalAmount,
+    }));
+
+    templateDataForInvoice['lineItemsSummary'] = lineItemsSummary;
+
+    return templateDataForInvoice;
+  }
+
   async updateBillingById(
     currentUser: IUserEntity,
     id: number,
@@ -84,8 +112,6 @@ export class BillingService {
         message: 'User must be logged in to delete rate.',
       });
     }
-
-    // TODO: Add validation to check if billingRateTenure is recieved for update as it cannot be changed
 
     const [existingBilling]: IBillingEntity[] =
       await this.billingRepository.validatePresence(
@@ -207,6 +233,19 @@ export class BillingService {
         amount: 'Discount cannot be greater than 100%',
       });
     }
+
+    // validate net total billing amount as sum of the totalAmount of individual line-tems
+    const billingNetTotalAmountWithOutDiscount = dto.totalAmount;
+    const billingLineItemsTotalAmount = dto.lineItems.reduce(
+      (acc, item) => acc + item.totalAmount,
+      0,
+    );
+    if (billingNetTotalAmountWithOutDiscount !== billingLineItemsTotalAmount) {
+      throw new BadRequestException({
+        key: 'totalAmount',
+        message: `Sum of individaul billing line - items not equal to the total billing amount before discount.`,
+      });
+    }
   }
 
   async validatePresence(
@@ -234,11 +273,14 @@ export class BillingService {
     dto: UpdateBillingDto,
     entityManager?: EntityManager,
   ): Promise<Map<number, IBillingLineItemEntity>> {
-    const dtoLineItemsToValidate = dto.lineItems.filter(
-      (item) =>
-        item.action === BillingLineItemsActionEnum.UPDATE ||
-        item.action === BillingLineItemsActionEnum.DELETE,
-    );
+    let dtoLineItemsToValidate: UpdateBillingLineItemDto[] = [];
+    if (dto.lineItems) {
+      dtoLineItemsToValidate = dto.lineItems.filter(
+        (item) =>
+          item.action === BillingLineItemsActionEnum.UPDATE ||
+          item.action === BillingLineItemsActionEnum.DELETE,
+      );
+    }
 
     const existingLineItemEntity =
       await this.billingLineItemService.searchBillingLineItems(

@@ -24,6 +24,8 @@ import { BillingUpdateTransaction } from '../transactions/billing.update.transac
 import { IBillingCreateTransactionInput } from '../transactions/interface/billing-create.transaction.interface';
 import { IBillingUpdateTransactionInput } from '../transactions/interface/billing-update.transaction.interface';
 import { BillingLineItemService } from './billing-line-item.service';
+import { BillingLineItemStatusEnum } from '../enums/billing-line-item-status.enum';
+import { IBillingLineItemCreateDto } from '../interfaces/billing-line-item.dto.interface';
 
 @Injectable()
 export class BillingService {
@@ -70,32 +72,6 @@ export class BillingService {
     return this.billingCreateTransaction.run(data);
   }
 
-  async prepareTemplateData(
-    billingEntity: IBillingEntity,
-    billingLineItems: IBillingLineItemEntity[],
-  ) {
-    console.log('template data is prepared');
-    const templateDataForInvoice = {
-      billNo: billingEntity.invoiceNo,
-      date: format(new Date(), 'dd-MM-yyyy'),
-      clientName: 'Advy Chemical Pvt. Ltd',
-      totalAmount: billingEntity.totalAmount,
-      tenureUnit: billingEntity.billingRateTenure,
-    };
-
-    const lineItemsSummary = billingLineItems.map((item) => ({
-      quantity: item.quantity,
-      description: item.description,
-      rate: item.rateAmount,
-      tenure: item.tenureValue,
-      amount: item.totalAmount,
-    }));
-
-    templateDataForInvoice['lineItemsSummary'] = lineItemsSummary;
-
-    return templateDataForInvoice;
-  }
-
   async updateBillingById(
     currentUser: IUserEntity,
     id: number,
@@ -116,6 +92,15 @@ export class BillingService {
         'id',
         entityManager,
       );
+
+    //validate update dto details
+    await this.validateUpdateDtoDetails(
+      dto,
+      existingBilling,
+      currentUser,
+      entityManager,
+      id,
+    );
 
     const existingBillingLineItemIdEntityMap: Map<
       number,
@@ -188,6 +173,79 @@ export class BillingService {
     }));
   }
 
+  async getCreatedBillingLineItemEntities(
+    currentUser: IUserEntity,
+    dto: CreateBillingDto,
+    billingEntity: IBillingEntity,
+    entityManager?: EntityManager,
+  ): Promise<IBillingLineItemEntity[]> {
+    const billingLineItems =
+      await this.billingLineItemService.createBillingLineItemBulk(
+        currentUser,
+        dto.lineItems.map((item) => ({
+          ...item,
+          billId: billingEntity.id,
+          tenureValue: item.tenureValue,
+          normalizedTenureInDays:
+            billingEntity.billingRateTenure === BillingRateTenureEnum.DAILY
+              ? item.tenureValue
+              : item.tenureValue * 30,
+          totalAmount: item.tenureValue * item.rateAmount * item.quantity, // when tenure value is monthly then rate amount will also be monthly and hence same calculation is used
+        })),
+        billingEntity.id,
+        dto.clientId,
+        entityManager,
+      );
+
+    return billingLineItems;
+  }
+
+  async prepareTemplateData(
+    billingEntity: IBillingEntity,
+    billingLineItems: IBillingLineItemEntity[],
+  ) {
+    console.log('template data is prepared');
+    const templateDataForInvoice = {
+      billNo: billingEntity.invoiceNo,
+      date: format(new Date(), 'dd-MM-yyyy'),
+      clientName: 'Advy Chemical Pvt. Ltd',
+      totalAmount: billingEntity.totalAmount,
+      tenureUnit: billingEntity.billingRateTenure,
+    };
+
+    const lineItemsSummary = billingLineItems.map((item) => ({
+      quantity: item.quantity,
+      description: item.description,
+      rate: item.rateAmount,
+      tenure: item.tenureValue,
+      amount: item.totalAmount,
+    }));
+
+    templateDataForInvoice['lineItemsSummary'] = lineItemsSummary;
+
+    return templateDataForInvoice;
+  }
+
+  async validatePresence(
+    currentUser: IUserEntity,
+    propertyName: string,
+    propertyValue: any[],
+    entityManager?: EntityManager,
+  ): Promise<IBillingEntity[]> {
+    if (!currentUser) {
+      throw new BadRequestException({
+        key: 'userId',
+        message: 'User must be logged in to edit details.',
+      });
+    }
+    return this.billingRepository.validatePresence(
+      propertyName,
+      propertyValue,
+      propertyName,
+      entityManager,
+    );
+  }
+
   private async validateCreateDto(
     currentUser: IUserEntity,
     dto: CreateBillingDto,
@@ -244,24 +302,103 @@ export class BillingService {
     }
   }
 
-  async validatePresence(
+  private async validateUpdateDtoDetails(
+    dto: UpdateBillingDto,
+    existingBilling: IBillingEntity,
     currentUser: IUserEntity,
-    propertyName: string,
-    propertyValue: any[],
-    entityManager?: EntityManager,
-  ): Promise<IBillingEntity[]> {
-    if (!currentUser) {
+    entityManager: EntityManager | undefined,
+    id: number,
+  ) {
+    if (dto.invoiceNo && dto.invoiceNo !== existingBilling.invoiceNo) {
       throw new BadRequestException({
-        key: 'userId',
-        message: 'User must be logged in to edit details.',
+        key: 'invoiceNo',
+        message: 'Invoice number once punched in cannot be changed.',
       });
     }
-    return this.billingRepository.validatePresence(
-      propertyName,
-      propertyValue,
-      propertyName,
-      entityManager,
-    );
+
+    // validate clientIds
+    if (dto.clientId) {
+      await this.clientService.validatePresence(
+        currentUser,
+        'id',
+        [dto.clientId],
+        entityManager,
+      );
+    }
+    if (dto.referenceClientId) {
+      await this.clientService.validatePresence(
+        currentUser,
+        'id',
+        [dto.referenceClientId],
+        entityManager,
+      );
+    }
+
+    const existingBillingLineItemEntity =
+      await this.billingLineItemService.searchBillingLineItems(
+        currentUser,
+        { billId: [id] },
+        entityManager,
+      );
+
+    const existingBillingLineItemsIdEntityMap = new Map<
+      number,
+      IBillingLineItemEntity
+    >();
+    for (const item of existingBillingLineItemEntity) {
+      existingBillingLineItemsIdEntityMap.set(item.id, item);
+    }
+
+    const updatedLineItems: IBillingLineItemEntity[] = [];
+    const lineItemsToCreate: IBillingLineItemCreateDto[] = [];
+    if (dto.lineItems && dto.lineItems.length > 0) {
+      for (const item of dto.lineItems) {
+        if (item.id && existingBillingLineItemsIdEntityMap.has(item.id)) {
+          const existingLineItem = existingBillingLineItemsIdEntityMap.get(
+            item.id,
+          );
+          if (!existingLineItem) {
+            throw new BadRequestException({
+              key: 'lineItem',
+              message: `Line item with id: ${item.id} not found.`,
+            });
+          }
+          const updatedLineItem: IBillingLineItemEntity = {
+            ...existingLineItem,
+            ...item,
+          };
+          updatedLineItems.push(updatedLineItem);
+        } else {
+          // New line item
+          lineItemsToCreate.push(item as IBillingLineItemCreateDto);
+        }
+      }
+    }
+
+    if (dto.totalAmount) {
+      // ✅ Total amount validation
+      const totalAmountFromUpdatedItems = updatedLineItems.reduce(
+        (sum, item) => {
+          return sum + (item.rateAmount ?? 0) * (item.quantity ?? 0);
+        },
+        0,
+      );
+      const totalAmountFromItemsToCreate = lineItemsToCreate.reduce(
+        (sum, item) => {
+          return sum + (item.rateAmount ?? 0) * (item.quantity ?? 0);
+        },
+        0,
+      );
+
+      const total = totalAmountFromUpdatedItems + totalAmountFromItemsToCreate;
+
+      if (Math.round(total * 100) !== Math.round(dto.totalAmount * 100)) {
+        throw new BadRequestException({
+          key: 'totalAmount',
+          message: `Total amount (${total}) does not match billing total (${dto.totalAmount}).`,
+        });
+      }
+    }
   }
 
   async validateUpdateLineItems(
@@ -308,32 +445,5 @@ export class BillingService {
     }
 
     return existingLineItemIdEntityMap;
-  }
-
-  async getCreatedBillingLineItemEntities(
-    currentUser: IUserEntity,
-    dto: CreateBillingDto,
-    billingEntity: IBillingEntity,
-    entityManager?: EntityManager,
-  ): Promise<IBillingLineItemEntity[]> {
-    const billingLineItems =
-      await this.billingLineItemService.createBillingLineItemBulk(
-        currentUser,
-        dto.lineItems.map((item) => ({
-          ...item,
-          billId: billingEntity.id,
-          tenureValue: item.tenureValue,
-          normalizedTenureInDays:
-            billingEntity.billingRateTenure === BillingRateTenureEnum.DAILY
-              ? item.tenureValue
-              : item.tenureValue * 30,
-          totalAmount: item.tenureValue * item.rateAmount * item.quantity, // when tenure value is monthly then rate amount will also be monthly and hence same calculation is used
-        })),
-        billingEntity.id,
-        dto.clientId,
-        entityManager,
-      );
-
-    return billingLineItems;
   }
 }

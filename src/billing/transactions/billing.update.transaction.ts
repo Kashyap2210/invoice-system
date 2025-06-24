@@ -1,4 +1,10 @@
-import { forwardRef, Inject, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  forwardRef,
+  Inject,
+  Injectable,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { TemplateNameEnum } from '@src/document/enums/template.enum';
 import { DocumentService } from '@src/document/services/document.service';
 import { SupabaseService } from '@src/document/services/supabase.service';
@@ -8,7 +14,6 @@ import { IBillingLineItemEntity } from '../interfaces/billing-line-item.entity.i
 import { BillingRepository } from '../repositories/billing.repository';
 import { BillingLineItemService } from '../services/billing-line-item.service';
 import { BillingService } from '../services/billing.service';
-import { InvoiceSequenceService } from '../services/invoice-sequence.service';
 import {
   IBillingUpdateTransactionInput,
   IBillingUpdateTransactionOutput,
@@ -19,17 +24,30 @@ export class BillingUpdateTransaction extends BaseTransaction<
   IBillingUpdateTransactionInput,
   IBillingUpdateTransactionOutput
 > {
+  private folderName: string;
   constructor(
     @Inject(DataSource) dataSource: DataSource,
     @Inject(forwardRef(() => BillingService))
     private readonly billingService: BillingService,
     private readonly billingRepository: BillingRepository,
     private readonly billingLineItemService: BillingLineItemService,
-    private readonly invoiceSequenceService: InvoiceSequenceService,
     private readonly supabaseService: SupabaseService,
     private readonly documentService: DocumentService,
+    private readonly configService: ConfigService,
   ) {
     super(dataSource);
+    const folderNameFromEnv = this.configService.get<string>(
+      'SUPABASE_FOLDER_NAME',
+    );
+
+    if (!folderNameFromEnv) {
+      throw new BadRequestException({
+        key: 'foldername',
+        message: `Cannot load enviornment variables. Please try again later.`,
+      });
+    }
+
+    this.folderName = folderNameFromEnv;
   }
 
   protected async execute(
@@ -58,6 +76,7 @@ export class BillingUpdateTransaction extends BaseTransaction<
     }
 
     for (const item of billingLineItemsToUpdate) {
+      console.log('item', item);
       const updatedEntity =
         await this.billingLineItemService.updateBillingLineItem(
           currentUser,
@@ -71,7 +90,7 @@ export class BillingUpdateTransaction extends BaseTransaction<
     }
 
     // line items are updated from above
-    const { lineItems, ...rest } = dto;
+    const { lineItems, action, ...rest } = dto;
 
     const updatedBilling = await this.billingRepository.updateById(
       id,
@@ -99,16 +118,15 @@ export class BillingUpdateTransaction extends BaseTransaction<
         templateName,
       );
 
-    // determine incoice name
-    const invoiceSequence = await this.invoiceSequenceService.getByFilter(
-      { billingId: [id] },
-      manager,
+    const invoiceName = `invoice-${updatedBilling.invoiceNo}.pdf`;
+
+    // Before uploading new document we need to delete old document
+    await this.supabaseService.deleteExistingDocument(
+      this.folderName,
+      invoiceName,
     );
-    const invoiceName = `invoice-${invoiceSequence[0].invoiceNo}.pdf`;
 
-    // TODO: Before uploading new document we need to delete old document
-
-    // this line uploads the document
+    // upload the document and return a signed copy
     const uploadedFileUrl: string = await this.supabaseService.uploadInvoice(
       buffer,
       invoiceName,
@@ -118,7 +136,6 @@ export class BillingUpdateTransaction extends BaseTransaction<
 
     return {
       billingEntity: updatedBilling,
-      // billingLineItems: updatedBillingLineItems,
       billingLineItems: allBillingLineItems,
     };
   }

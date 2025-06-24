@@ -306,30 +306,30 @@ export class BillingService {
     entityManager: EntityManager | undefined,
     id: number,
   ) {
-    if (dto.invoiceNo && dto.invoiceNo !== existingBilling.invoiceNo) {
-      throw new BadRequestException({
-        key: 'invoiceNo',
-        message: 'Invoice number once punched in cannot be changed.',
-      });
-    }
+    // if (dto.invoiceNo && dto.invoiceNo !== existingBilling.invoiceNo) {
+    //   throw new BadRequestException({
+    //     key: 'invoiceNo',
+    //     message: 'Invoice number once punched in cannot be changed.',
+    //   });
+    // }
 
-    // validate clientIds
-    if (dto.clientId) {
-      await this.clientService.validatePresence(
-        currentUser,
-        'id',
-        [dto.clientId],
-        entityManager,
-      );
-    }
-    if (dto.referenceClientId) {
-      await this.clientService.validatePresence(
-        currentUser,
-        'id',
-        [dto.referenceClientId],
-        entityManager,
-      );
-    }
+    // // validate clientIds
+    // if (dto.clientId) {
+    //   await this.clientService.validatePresence(
+    //     currentUser,
+    //     'id',
+    //     [dto.clientId],
+    //     entityManager,
+    //   );
+    // }
+    // if (dto.referenceClientId) {
+    //   await this.clientService.validatePresence(
+    //     currentUser,
+    //     'id',
+    //     [dto.referenceClientId],
+    //     entityManager,
+    //   );
+    // }
 
     const existingBillingLineItemEntity =
       await this.billingLineItemService.searchBillingLineItems(
@@ -372,30 +372,30 @@ export class BillingService {
       }
     }
 
-    if (dto.totalAmount) {
-      // ✅ Total amount validation
-      const totalAmountFromUpdatedItems = updatedLineItems.reduce(
-        (sum, item) => {
-          return sum + (item.rateAmount ?? 0) * (item.quantity ?? 0);
-        },
-        0,
-      );
-      const totalAmountFromItemsToCreate = lineItemsToCreate.reduce(
-        (sum, item) => {
-          return sum + (item.rateAmount ?? 0) * (item.quantity ?? 0);
-        },
-        0,
-      );
+    // if (dto.totalAmount) {
+    //   // ✅ Total amount validation
+    //   const totalAmountFromUpdatedItems = updatedLineItems.reduce(
+    //     (sum, item) => {
+    //       return sum + (item.rateAmount ?? 0) * (item.quantity ?? 0);
+    //     },
+    //     0,
+    //   );
+    //   const totalAmountFromItemsToCreate = lineItemsToCreate.reduce(
+    //     (sum, item) => {
+    //       return sum + (item.rateAmount ?? 0) * (item.quantity ?? 0);
+    //     },
+    //     0,
+    //   );
 
-      const total = totalAmountFromUpdatedItems + totalAmountFromItemsToCreate;
+    //   const total = totalAmountFromUpdatedItems + totalAmountFromItemsToCreate;
 
-      if (Math.round(total * 100) !== Math.round(dto.totalAmount * 100)) {
-        throw new BadRequestException({
-          key: 'totalAmount',
-          message: `Total amount (${total}) does not match billing total (${dto.totalAmount}).`,
-        });
-      }
-    }
+    //   if (Math.round(total * 100) !== Math.round(dto.totalAmount * 100)) {
+    //     throw new BadRequestException({
+    //       key: 'totalAmount',
+    //       message: `Total amount (${total}) does not match billing total (${dto.totalAmount}).`,
+    //     });
+    //   }
+    // }
     return {
       lineItemsToCreate: lineItemsToCreate,
       lineItemsToUpdate: updatedLineItems,

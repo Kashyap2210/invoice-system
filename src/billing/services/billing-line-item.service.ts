@@ -83,20 +83,23 @@ export class BillingLineItemService {
         entityManager,
       );
 
-    // validate updateDto details
-    await this.validateUpdateDtoDetails(
-      dto,
-      existingEntity,
-      currentUser,
-      billingId,
-      clientId,
-      entityManager,
-    );
+    // // validate updateDto details
+    // await this.validateUpdateDtoDetails(
+    //   dto,
+    //   existingEntity,
+    //   currentUser,
+    //   billingId,
+    //   clientId,
+    //   entityManager,
+    // );
 
+    console.log('dto', dto);
+    // const { action, ...rest } = dto;
     const updateEntityFromDto: IBillingLineItemEntity = {
       ...existingEntity,
       ...dto,
     };
+    delete updateEntityFromDto['action'];
 
     return this.billingLineItemRepository.updateById(
       id,

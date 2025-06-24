@@ -7,11 +7,12 @@ import { format } from 'date-fns';
 import { EntityManager } from 'typeorm';
 import { CreateBillingDto } from '../dto/create-billing.dto';
 import { SearchBillingDto } from '../dto/search-billing.dto';
-import { UpdateBillingLineItemDto } from '../dto/update-billing-line-item.dto';
 import { UpdateBillingDto } from '../dto/update-billing.dto';
-import { BillingLineItemsActionEnum } from '../enums/billing-line-items-action.enum';
+import { BillingActionEnum } from '../enums/billing.action.enum';
 import { BillingStatusEnum } from '../enums/billing.status.enum';
 import { BillingRateTenureEnum } from '../enums/tenure.enum';
+import billingFlow from '../flow/billing.flow';
+import { IBillingLineItemCreateDto } from '../interfaces/billing-line-item.dto.interface';
 import { IBillingLineItemEntity } from '../interfaces/billing-line-item.entity.interface';
 import { IBillingEntity } from '../interfaces/billing.entity.interface';
 import {
@@ -24,8 +25,6 @@ import { BillingUpdateTransaction } from '../transactions/billing.update.transac
 import { IBillingCreateTransactionInput } from '../transactions/interface/billing-create.transaction.interface';
 import { IBillingUpdateTransactionInput } from '../transactions/interface/billing-update.transaction.interface';
 import { BillingLineItemService } from './billing-line-item.service';
-import { BillingLineItemStatusEnum } from '../enums/billing-line-item-status.enum';
-import { IBillingLineItemCreateDto } from '../interfaces/billing-line-item.dto.interface';
 
 @Injectable()
 export class BillingService {
@@ -93,6 +92,13 @@ export class BillingService {
         entityManager,
       );
 
+    console.log(
+      "billingFlow['action']",
+      billingFlow[dto.action as BillingActionEnum].return(),
+    );
+    dto['status'] = billingFlow[dto.action as BillingActionEnum].return();
+    console.log('dto', dto);
+
     //validate update dto details
     const { lineItemsToCreate, lineItemsToUpdate } =
       await this.validateUpdateDtoDetails(
@@ -132,11 +138,9 @@ export class BillingService {
     billingEntity = await Promise.all(
       billingEntity.map(async (bill) => ({
         ...bill,
-        invoiceUrl:
-          (await this.supabaseService.getSignedUrl(
-            bill.invoiceUrl,
-            60 * 600,
-          )) ?? '',
+        invoiceUrl: bill.invoiceUrl
+          ? await this.supabaseService.getSignedUrl(bill.invoiceUrl, 60 * 600)
+          : '',
       })),
     );
 

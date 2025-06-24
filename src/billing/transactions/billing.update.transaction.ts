@@ -10,7 +10,10 @@ import { DocumentService } from '@src/document/services/document.service';
 import { SupabaseService } from '@src/document/services/supabase.service';
 import { BaseTransaction } from '@src/helpers/base.transaction';
 import { DataSource, EntityManager } from 'typeorm';
+import { BillingLineItemsActionEnum } from '../enums/billing-line-items-action.enum';
+import { BillingActionEnum } from '../enums/billing.action.enum';
 import { IBillingLineItemEntity } from '../interfaces/billing-line-item.entity.interface';
+import { IBillingEntity } from '../interfaces/billing.entity.interface';
 import { BillingRepository } from '../repositories/billing.repository';
 import { BillingLineItemService } from '../services/billing-line-item.service';
 import { BillingService } from '../services/billing.service';
@@ -65,6 +68,43 @@ export class BillingUpdateTransaction extends BaseTransaction<
 
     const updatedBillingLineItems: IBillingLineItemEntity[] = [];
 
+    if (dto.action === BillingActionEnum.CANCEL) {
+      const invoiceName = `invoice-${currentEntity.invoiceNo}.pdf`;
+      // Before uploading new document we need to delete old document
+      await this.supabaseService.deleteExistingDocument(
+        this.folderName,
+        invoiceName,
+      );
+      const cancelledBilling: IBillingEntity =
+        await this.billingRepository.updateById(
+          id,
+          { ...currentEntity, invoiceUrl: null },
+          manager,
+        );
+
+      const existingLineItems: IBillingLineItemEntity[] =
+        await this.billingLineItemService.searchBillingLineItems(
+          currentUser,
+          {
+            billId: [id],
+          },
+          manager,
+        );
+
+      // when billing entity is cancelled then line items are deleted
+      if (existingLineItems.length > 0) {
+        await this.billingLineItemService.deleteManyBillingLineItemsById(
+          existingLineItems.map((mapping) => mapping.id),
+          manager,
+        );
+      }
+
+      return {
+        billingEntity: cancelledBilling,
+        billingLineItems: [],
+      };
+    }
+
     if (billingLineItemsToCreate && billingLineItemsToCreate.length > 0) {
       await this.billingLineItemService.createBillingLineItemBulk(
         currentUser,
@@ -81,7 +121,10 @@ export class BillingUpdateTransaction extends BaseTransaction<
         await this.billingLineItemService.updateBillingLineItem(
           currentUser,
           item.id,
-          item,
+          {
+            ...item,
+            action: BillingLineItemsActionEnum.UPDATE,
+          },
           currentEntity.id,
           currentEntity.clientId,
           manager,

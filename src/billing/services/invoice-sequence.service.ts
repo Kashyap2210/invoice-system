@@ -1,7 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
 import { EntityManager } from 'typeorm';
-import { IInvoiceSqeuenceEntityCreateDto } from '../interfaces/invoice-sequence.dto.interface';
+import {
+  IInvoiceSequenceEntityFilterDto,
+  IInvoiceSqeuenceEntityCreateDto,
+} from '../interfaces/invoice-sequence.dto.interface';
 import { IInvoiceSequenceEntity } from '../interfaces/invoice-sequence.entity.interface';
 import { InvoiceSequenceRepository } from '../repositories/invoice-sequence.repository';
 
@@ -42,5 +45,17 @@ export class InvoiceSequenceService {
 
     // whatever the invoiceSequenceEntity.invoiceNo is we save that in the billing
     return updatedInvoiceSequenceEntity;
+  }
+
+  async getByFilter(
+    filters: IInvoiceSequenceEntityFilterDto,
+    entityManager?: EntityManager,
+  ): Promise<IInvoiceSequenceEntity[]> {
+    return (
+      await this.invoiceSequenceRepository.getByFilter(filters, entityManager)
+    ).sort(
+      (a, b) =>
+        new Date(b.createdOn).getTime() - new Date(a.createdOn).getTime(),
+    );
   }
 }

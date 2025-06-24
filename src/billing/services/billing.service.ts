@@ -94,25 +94,22 @@ export class BillingService {
       );
 
     //validate update dto details
-    await this.validateUpdateDtoDetails(
-      dto,
-      existingBilling,
-      currentUser,
-      entityManager,
-      id,
-    );
-
-    const existingBillingLineItemIdEntityMap: Map<
-      number,
-      IBillingLineItemEntity
-    > = await this.validateUpdateLineItems(currentUser, dto, entityManager);
+    const { lineItemsToCreate, lineItemsToUpdate } =
+      await this.validateUpdateDtoDetails(
+        dto,
+        existingBilling,
+        currentUser,
+        entityManager,
+        id,
+      );
 
     const data: IBillingUpdateTransactionInput = {
       id,
       currentUser,
       dto,
       currentEntity: existingBilling,
-      billingLineItemsIdEntityMap: existingBillingLineItemIdEntityMap,
+      billingLineItemsToCreate: lineItemsToCreate,
+      billingLineItemsToUpdate: lineItemsToUpdate,
     };
 
     return this.billingUpdateTransaction.run(data);
@@ -399,51 +396,55 @@ export class BillingService {
         });
       }
     }
+    return {
+      lineItemsToCreate: lineItemsToCreate,
+      lineItemsToUpdate: updatedLineItems,
+    };
   }
 
-  async validateUpdateLineItems(
-    currentUser: IUserEntity,
-    dto: UpdateBillingDto,
-    entityManager?: EntityManager,
-  ): Promise<Map<number, IBillingLineItemEntity>> {
-    let dtoLineItemsToValidate: UpdateBillingLineItemDto[] = [];
-    if (dto.lineItems) {
-      dtoLineItemsToValidate = dto.lineItems.filter(
-        (item) =>
-          item.action === BillingLineItemsActionEnum.UPDATE ||
-          item.action === BillingLineItemsActionEnum.DELETE,
-      );
-    }
+  // async validateUpdateLineItems(
+  //   currentUser: IUserEntity,
+  //   dto: UpdateBillingDto,
+  //   entityManager?: EntityManager,
+  // ): Promise<Map<number, IBillingLineItemEntity>> {
+  //   let dtoLineItemsToValidate: UpdateBillingLineItemDto[] = [];
+  //   if (dto.lineItems) {
+  //     dtoLineItemsToValidate = dto.lineItems.filter(
+  //       (item) =>
+  //         item.action === BillingLineItemsActionEnum.UPDATE ||
+  //         item.action === BillingLineItemsActionEnum.DELETE,
+  //     );
+  //   }
 
-    const existingLineItemEntity =
-      await this.billingLineItemService.searchBillingLineItems(
-        currentUser,
-        {
-          id: dtoLineItemsToValidate.map((item) => item.id),
-        },
-        entityManager,
-      );
+  //   const existingLineItemEntity =
+  //     await this.billingLineItemService.searchBillingLineItems(
+  //       currentUser,
+  //       {
+  //         id: dtoLineItemsToValidate.map((item) => item.id),
+  //       },
+  //       entityManager,
+  //     );
 
-    const lineItemIdsFromDto = dtoLineItemsToValidate.map((item) => item.id);
-    const existingLineItemEntityIds = existingLineItemEntity.map(
-      (item) => item.id,
-    );
+  //   const lineItemIdsFromDto = dtoLineItemsToValidate.map((item) => item.id);
+  //   const existingLineItemEntityIds = existingLineItemEntity.map(
+  //     (item) => item.id,
+  //   );
 
-    for (const id of lineItemIdsFromDto) {
-      if (!existingLineItemEntityIds.includes(id)) {
-        throw new BadRequestException({
-          key: 'lineItem',
-          message: `Line item with id :${id} does not exists.`,
-        });
-      }
-    }
+  //   for (const id of lineItemIdsFromDto) {
+  //     if (!existingLineItemEntityIds.includes(id)) {
+  //       throw new BadRequestException({
+  //         key: 'lineItem',
+  //         message: `Line item with id :${id} does not exists.`,
+  //       });
+  //     }
+  //   }
 
-    const existingLineItemIdEntityMap: Map<number, IBillingLineItemEntity> =
-      new Map();
-    for (const item of existingLineItemEntity) {
-      existingLineItemIdEntityMap.set(item.id, item);
-    }
+  //   const existingLineItemIdEntityMap: Map<number, IBillingLineItemEntity> =
+  //     new Map();
+  //   for (const item of existingLineItemEntity) {
+  //     existingLineItemIdEntityMap.set(item.id, item);
+  //   }
 
-    return existingLineItemIdEntityMap;
-  }
+  //   return existingLineItemIdEntityMap;
+  // }
 }

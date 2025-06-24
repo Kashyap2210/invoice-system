@@ -181,6 +181,23 @@ export class BillingLineItemService {
     return this.billingLineItemRepository.deleteById(id, entityManager);
   }
 
+  async deleteManyBillingLineItemsById(
+    ids: number[],
+    entityManager?: EntityManager,
+  ): Promise<boolean> {
+    await this.billingLineItemRepository.validatePresence(
+      'id',
+      ids,
+      'id',
+      entityManager,
+    );
+    const result = await this.billingLineItemRepository.deleteMany(
+      ids,
+      entityManager,
+    );
+    return result;
+  }
+
   private async validateLineItemCreateDtoDetails(
     currentUser: IUserEntity,
     dto: IBillingLineItemCreateDto[],

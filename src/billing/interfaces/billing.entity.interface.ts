@@ -10,7 +10,7 @@ export interface IBillingEntity extends IAuditColumnEntity {
   billingRateTenure: BillingRateTenureEnum;
   organizationId: number;
   invoiceNo: string;
-  invoiceUrl: string;
+  invoiceUrl: string | null;
   referenceClientId: number;
   totalAmount: number;
   discount: number;

@@ -56,6 +56,7 @@ export class BillingEntity extends AuditColumnEntity implements IBillingEntity {
     name: 'invoice_url',
     type: 'varchar',
     length: 512,
+    nullable: true,
   })
   invoiceUrl: string;
 

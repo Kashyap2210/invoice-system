@@ -133,7 +133,10 @@ export class BillingService {
       });
     }
     let billingEntity: IBillingEntity[] =
-      await this.billingRepository.getByFilter(filters, entityManager);
+      await this.billingRepository.getByFilter(
+        { ...filters, organizationId: [currentUser.organizationId] },
+        entityManager,
+      );
 
     billingEntity = await Promise.all(
       billingEntity.map(async (bill) => ({

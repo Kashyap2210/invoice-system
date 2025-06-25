@@ -10,6 +10,9 @@ import { CategoryRepository } from '@src/inventory/repositories/category.reposit
 import { InventoryRepository } from '@src/inventory/repositories/inventory.repository';
 import { CategoryService } from '@src/inventory/services/category.service';
 import { InventoryService } from '@src/inventory/services/inventory.service';
+import { OrganizationModule } from '@src/organization/organization.module';
+import { OrganizationService } from '@src/organization/organization.service';
+import { OrganizationEntityRepository } from '@src/organization/repositories/organization.repository';
 import { UserRepository } from '@src/user/repository/user.repository';
 import { UserService } from '@src/user/service/user.service';
 import { BillingController } from './controllers/billing.controller';
@@ -23,13 +26,15 @@ import { BillingCreateTransaction } from './transactions/billing.create.transact
 import { BillingUpdateTransaction } from './transactions/billing.update.transaction';
 
 @Module({
-  imports: [DocumentModule, ClientModule, InventoryModule],
+  imports: [OrganizationModule, DocumentModule, ClientModule, InventoryModule],
   controllers: [BillingController],
   providers: [
     BillingService,
     BillingRepository,
     BillingCreateTransaction,
     BillingUpdateTransaction,
+    OrganizationService,
+    OrganizationEntityRepository,
     ClientService,
     ClientRepository,
     BillingLineItemService,

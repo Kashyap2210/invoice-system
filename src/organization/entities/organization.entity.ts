@@ -1,6 +1,7 @@
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 import { IOrganizationEntity } from '../interfaces/organization.entity.interface';
 import { AuditColumnEntity } from '@src/helpers/audit-column.entity';
+import { TemplateNameEnum } from '@src/document/enums/template.enum';
 
 @Entity('organization')
 export class OrganizationEntity
@@ -82,4 +83,12 @@ export class OrganizationEntity
     length: 128,
   })
   country: string;
+
+  @Column({
+    enum: TemplateNameEnum,
+    name: 'template_name',
+    type: 'enum',
+    nullable: true,
+  })
+  templateName?: TemplateNameEnum;
 }

@@ -4,6 +4,7 @@ import { ClientService } from '@src/client/services/client.service';
 import { TemplateNameEnum } from '@src/document/enums/template.enum';
 import { DocumentService } from '@src/document/services/document.service';
 import { SupabaseService } from '@src/document/services/supabase.service';
+import { OrganizationService } from '@src/organization/organization.service';
 import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
 import { format } from 'date-fns';
 import { EntityManager } from 'typeorm';
@@ -27,6 +28,7 @@ import { BillingUpdateTransaction } from '../transactions/billing.update.transac
 import { IBillingCreateTransactionInput } from '../transactions/interface/billing-create.transaction.interface';
 import { IBillingUpdateTransactionInput } from '../transactions/interface/billing-update.transaction.interface';
 import { BillingLineItemService } from './billing-line-item.service';
+import { IOrganizationEntity } from '@src/organization/interfaces/organization.entity.interface';
 
 @Injectable()
 export class BillingService {
@@ -38,6 +40,7 @@ export class BillingService {
     private readonly billingUpdateTransaction: BillingUpdateTransaction,
     private readonly supabaseService: SupabaseService,
     private readonly documentService: DocumentService,
+    private readonly organizationService: OrganizationService,
   ) {}
 
   async createBillingEntity(
@@ -459,9 +462,11 @@ export class BillingService {
   // }
 
   async uploadBillPdf(
+    currentUser: IUserEntity,
     billingEntity: IBillingEntity,
     billingLineItems: IBillingLineItemEntity[],
     invoiceName: string,
+    entityManager?: EntityManager,
   ): Promise<string> {
     // prepare the templateData
     const templateData = await this.prepareTemplateData(
@@ -469,8 +474,30 @@ export class BillingService {
       billingLineItems,
     );
 
-    // give the template name
-    const templateName: string = TemplateNameEnum.ROYAL_STEEL_FURNITURE;
+    // give the template name from organization entity
+    const [currentUsersOrganization]: IOrganizationEntity[] =
+      await this.organizationService.search(
+        {
+          id: [currentUser.organizationId],
+        },
+        entityManager,
+      );
+    if (!currentUsersOrganization) {
+      throw new BadRequestException({
+        key: 'organization',
+        message: `Organization with id: ${currentUser.organizationId} does not exists please verify the details.`,
+      });
+    }
+
+    console.log('currentUsersOrganization', currentUsersOrganization);
+    const templateName: TemplateNameEnum | undefined =
+      currentUsersOrganization.templateName;
+    if (!templateName) {
+      throw new BadRequestException({
+        key: 'templateName',
+        message: `No invoice template exists for organization with name: ${currentUsersOrganization.name}.`,
+      });
+    }
 
     // get the generated pdf document as buffer
     const buffer: Buffer<ArrayBufferLike> =

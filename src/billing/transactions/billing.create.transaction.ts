@@ -4,9 +4,6 @@ import {
   Inject,
   Injectable,
 } from '@nestjs/common';
-import { TemplateNameEnum } from '@src/document/enums/template.enum';
-import { DocumentService } from '@src/document/services/document.service';
-import { SupabaseService } from '@src/document/services/supabase.service';
 import { BaseTransaction } from '@src/helpers/base.transaction';
 import { DataSource, EntityManager } from 'typeorm';
 import { IBillingLineItemEntity } from '../interfaces/billing-line-item.entity.interface';
@@ -32,8 +29,6 @@ export class BillingCreateTransaction extends BaseTransaction<
     private readonly billingService: BillingService,
     private readonly billingRepository: BillingRepository,
     private readonly invoiceSequenceService: InvoiceSequenceService,
-    private readonly supabaseService: SupabaseService,
-    private readonly documentService: DocumentService,
   ) {
     super(dataSource);
   }
@@ -45,32 +40,40 @@ export class BillingCreateTransaction extends BaseTransaction<
     const { currentUser, dto } = data;
     const { lineItems, ...billingDto } = dto;
 
+    // create the invoice sequence entity
     const invoiceSequenceEntity: IInvoiceSequenceEntity =
       await this.invoiceSequenceService.createInvoiceSequenceEntity(
         {},
         currentUser,
         manager,
       );
-
-    const billingInstance = this.billingRepository.getInstance(
-      { ...billingDto, createdBy: currentUser.id },
-      manager,
-    );
-
     if (!invoiceSequenceEntity || !invoiceSequenceEntity.invoiceNo) {
       throw new BadRequestException({
         key: 'invoiceNo',
         message: ' Invoice number is required to generate an invoice',
       });
     }
+
+    // create the billing instance
+    const billingInstance = this.billingRepository.getInstance(
+      { ...billingDto, createdBy: currentUser.id },
+      manager,
+    );
+
+    // set invoice name, invoice no
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const invoiceName = `invoice-${invoiceSequenceEntity.invoiceNo}-${timestamp}.pdf`;
+
+    // set the url and update the billing entity
+    billingInstance.invoiceUrl = `invoices/${invoiceName}`;
     billingInstance.invoiceNo = invoiceSequenceEntity.invoiceNo;
-    billingInstance.invoiceUrl = '';
 
     const billingEntity: IBillingEntity = await this.billingRepository.create(
       billingInstance,
       manager,
     );
 
+    // create the billing line item entities with billingId
     let billingLineItems: IBillingLineItemEntity[] = [];
     if (dto.lineItems && dto.lineItems.length > 0) {
       billingLineItems =
@@ -82,37 +85,16 @@ export class BillingCreateTransaction extends BaseTransaction<
         );
     }
 
-    const templateData = await this.billingService.prepareTemplateData(
+    // upload the document in supabase and get the signedUrl
+    const uploadedFileUrl: string = await this.billingService.uploadBillPdf(
       billingEntity,
       billingLineItems,
-    );
-    const templateName: string = TemplateNameEnum.ROYAL_STEEL_FURNITURE;
-
-    const buffer: Buffer<ArrayBufferLike> =
-      await this.documentService.generatePdfDocument(
-        templateData,
-        templateName,
-      );
-
-    const invoiceName = `invoice-${invoiceSequenceEntity.invoiceNo}.pdf`;
-
-    const uploadedFileUrl: string = await this.supabaseService.uploadInvoice(
-      buffer,
       invoiceName,
     );
 
-    billingEntity.invoiceUrl = `invoices/${invoiceName}`;
-
-    const updatedBillingEntity: IBillingEntity =
-      await this.billingRepository.updateById(
-        billingEntity.id,
-        { ...billingEntity },
-        manager,
-      );
-    updatedBillingEntity.invoiceUrl = uploadedFileUrl;
-
+    billingEntity.invoiceUrl = uploadedFileUrl;
     return {
-      billingEntity: updatedBillingEntity,
+      billingEntity: billingEntity,
       billingLineItems: billingLineItems,
     };
   }

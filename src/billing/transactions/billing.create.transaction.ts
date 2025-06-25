@@ -87,6 +87,7 @@ export class BillingCreateTransaction extends BaseTransaction<
 
     // upload the document in supabase and get the signedUrl
     const uploadedFileUrl: string = await this.billingService.uploadBillPdf(
+      currentUser,
       billingEntity,
       billingLineItems,
       invoiceName,

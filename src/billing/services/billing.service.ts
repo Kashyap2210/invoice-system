@@ -1,6 +1,8 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { IClientEntity } from '@src/client/interfaces/client.entity.interface';
 import { ClientService } from '@src/client/services/client.service';
+import { TemplateNameEnum } from '@src/document/enums/template.enum';
+import { DocumentService } from '@src/document/services/document.service';
 import { SupabaseService } from '@src/document/services/supabase.service';
 import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
 import { format } from 'date-fns';
@@ -35,6 +37,7 @@ export class BillingService {
     private readonly billingCreateTransaction: BillingCreateTransaction,
     private readonly billingUpdateTransaction: BillingUpdateTransaction,
     private readonly supabaseService: SupabaseService,
+    private readonly documentService: DocumentService,
   ) {}
 
   async createBillingEntity(
@@ -454,4 +457,33 @@ export class BillingService {
 
   //   return existingLineItemIdEntityMap;
   // }
+
+  async uploadBillPdf(
+    billingEntity: IBillingEntity,
+    billingLineItems: IBillingLineItemEntity[],
+    invoiceName: string,
+  ): Promise<string> {
+    // prepare the templateData
+    const templateData = await this.prepareTemplateData(
+      billingEntity,
+      billingLineItems,
+    );
+
+    // give the template name
+    const templateName: string = TemplateNameEnum.ROYAL_STEEL_FURNITURE;
+
+    // get the generated pdf document as buffer
+    const buffer: Buffer<ArrayBufferLike> =
+      await this.documentService.generatePdfDocument(
+        templateData,
+        templateName,
+      );
+
+    // upload the document in supabase and get the signedUrl
+    const uploadedFileUrl: string = await this.supabaseService.uploadInvoice(
+      buffer,
+      invoiceName,
+    );
+    return uploadedFileUrl;
+  }
 }

@@ -29,11 +29,11 @@ export class CreateInventoryDto implements IInventoryCreateDto {
   @MaxLength(512)
   description: string;
 
-  @ApiProperty({
-    example: 1,
-    description: 'Organization ID that owns the inventory',
-    required: true,
-  })
-  @IsPositive()
+  // @ApiProperty({
+  //   example: 1,
+  //   description: 'Organization ID that owns the inventory',
+  //   required: true,
+  // })
+  // @IsPositive()
   organizationId: number;
 }

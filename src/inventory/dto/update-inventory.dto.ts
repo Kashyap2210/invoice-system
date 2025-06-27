@@ -32,12 +32,12 @@ export class UpdateInventoryDto implements IInventoryUpdateDto {
   @MaxLength(512)
   description?: string;
 
-  @ApiProperty({
-    example: 1,
-    description: 'Updated organization ID',
-    required: false,
-  })
-  @IsOptional()
-  @IsPositive()
+  // @ApiProperty({
+  //   example: 1,
+  //   description: 'Updated organization ID',
+  //   required: false,
+  // })
+  // @IsOptional()
+  // @IsPositive()
   organizationId?: number;
 }

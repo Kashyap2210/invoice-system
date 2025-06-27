@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  IsEnum,
   IsNumber,
   IsOptional,
   IsPositive,
@@ -10,6 +11,7 @@ import {
 } from 'class-validator';
 import { IBillingCreateDto } from '../interfaces/billing.dto.interface';
 import { CreateBillingLineItemDto } from './create-billing-line-item.dto';
+import { BillingRateTenureEnum } from '../enums/tenure.enum';
 
 export class CreateBillingDto implements IBillingCreateDto {
   @ApiProperty({
@@ -18,6 +20,15 @@ export class CreateBillingDto implements IBillingCreateDto {
   })
   @IsString()
   startDate: string;
+
+  @ApiProperty({
+    name: 'billingRateTenure',
+    enum: BillingRateTenureEnum,
+    example: BillingRateTenureEnum.MONTHLY,
+    required: true,
+  })
+  @IsEnum(BillingRateTenureEnum)
+  billingRateTenure: BillingRateTenureEnum;
 
   @ApiProperty({
     example: '20250630',

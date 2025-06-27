@@ -65,6 +65,15 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
   rateAmount: number;
 
   @ApiProperty({
+    name: 'description',
+    type: String,
+    example: 'Office Chairs',
+    maxLength: 512,
+  })
+  @IsString()
+  description: string;
+
+  @ApiProperty({
     example: 3,
     description: 'Quantity',
     type: Number,
@@ -111,4 +120,15 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
     description: 'Action to be performed',
   })
   action: BillingLineItemsActionEnum;
+
+  @ApiProperty({
+    example: 2,
+    description: 'Tenure Value',
+    type: Number,
+    name: 'tenureValue',
+  })
+  @IsPositive()
+  tenureValue: number;
+
+  normalizedTenureInDays: number;
 }

@@ -83,20 +83,23 @@ export class BillingLineItemService {
         entityManager,
       );
 
-    // validate updateDto details
-    await this.validateUpdateDtoDetails(
-      dto,
-      existingEntity,
-      currentUser,
-      billingId,
-      clientId,
-      entityManager,
-    );
+    // // validate updateDto details
+    // await this.validateUpdateDtoDetails(
+    //   dto,
+    //   existingEntity,
+    //   currentUser,
+    //   billingId,
+    //   clientId,
+    //   entityManager,
+    // );
 
+    console.log('dto', dto);
+    // const { action, ...rest } = dto;
     const updateEntityFromDto: IBillingLineItemEntity = {
       ...existingEntity,
       ...dto,
     };
+    delete updateEntityFromDto['action'];
 
     return this.billingLineItemRepository.updateById(
       id,
@@ -176,6 +179,23 @@ export class BillingLineItemService {
       entityManager,
     );
     return this.billingLineItemRepository.deleteById(id, entityManager);
+  }
+
+  async deleteManyBillingLineItemsById(
+    ids: number[],
+    entityManager?: EntityManager,
+  ): Promise<boolean> {
+    await this.billingLineItemRepository.validatePresence(
+      'id',
+      ids,
+      'id',
+      entityManager,
+    );
+    const result = await this.billingLineItemRepository.deleteMany(
+      ids,
+      entityManager,
+    );
+    return result;
   }
 
   private async validateLineItemCreateDtoDetails(

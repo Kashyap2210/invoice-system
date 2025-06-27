@@ -1,6 +1,7 @@
 import { AuditColumnEntity } from '@src/helpers/audit-column.entity';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 import { BillingStatusEnum } from '../enums/billing.status.enum';
+import { BillingRateTenureEnum } from '../enums/tenure.enum';
 import { IBillingEntity } from '../interfaces/billing.entity.interface';
 
 @Entity('billing')
@@ -16,6 +17,14 @@ export class BillingEntity extends AuditColumnEntity implements IBillingEntity {
     type: 'date',
   })
   startDate: string;
+
+  @Column({
+    enum: BillingRateTenureEnum,
+    name: 'billing_rate_tenure',
+    type: 'enum',
+    default: BillingRateTenureEnum.MONTHLY,
+  })
+  billingRateTenure: BillingRateTenureEnum;
 
   @Column({
     name: 'end_date',
@@ -47,6 +56,7 @@ export class BillingEntity extends AuditColumnEntity implements IBillingEntity {
     name: 'invoice_url',
     type: 'varchar',
     length: 512,
+    nullable: true,
   })
   invoiceUrl: string;
 

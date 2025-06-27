@@ -1,9 +1,16 @@
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  forwardRef,
+  Inject,
+  Injectable,
+} from '@nestjs/common';
 import { BaseTransaction } from '@src/helpers/base.transaction';
 import { DataSource, EntityManager } from 'typeorm';
 import { IBillingLineItemEntity } from '../interfaces/billing-line-item.entity.interface';
+import { IBillingEntity } from '../interfaces/billing.entity.interface';
+import { IInvoiceSequenceEntity } from '../interfaces/invoice-sequence.entity.interface';
 import { BillingRepository } from '../repositories/billing.repository';
-import { BillingLineItemService } from '../services/billing-line-item.service';
+import { BillingService } from '../services/billing.service';
 import { InvoiceSequenceService } from '../services/invoice-sequence.service';
 import {
   IBillingCreateTransactionInput,
@@ -17,8 +24,10 @@ export class BillingCreateTransaction extends BaseTransaction<
 > {
   constructor(
     @Inject(DataSource) dataSource: DataSource,
+
+    @Inject(forwardRef(() => BillingService))
+    private readonly billingService: BillingService,
     private readonly billingRepository: BillingRepository,
-    private readonly billingLineItemService: BillingLineItemService,
     private readonly invoiceSequenceService: InvoiceSequenceService,
   ) {
     super(dataSource);
@@ -31,49 +40,60 @@ export class BillingCreateTransaction extends BaseTransaction<
     const { currentUser, dto } = data;
     const { lineItems, ...billingDto } = dto;
 
-    const invoiceSequenceEntity =
+    // create the invoice sequence entity
+    const invoiceSequenceEntity: IInvoiceSequenceEntity =
       await this.invoiceSequenceService.createInvoiceSequenceEntity(
         {},
         currentUser,
         manager,
       );
-
-    const billingInstance = this.billingRepository.getInstance(
-      { ...billingDto, createdBy: currentUser.id },
-      manager,
-    );
-
     if (!invoiceSequenceEntity || !invoiceSequenceEntity.invoiceNo) {
       throw new BadRequestException({
         key: 'invoiceNo',
         message: ' Invoice number is required to generate an invoice',
       });
     }
+
+    // create the billing instance
+    const billingInstance = this.billingRepository.getInstance(
+      { ...billingDto, createdBy: currentUser.id },
+      manager,
+    );
+
+    // set invoice name, invoice no
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const invoiceName = `invoice-${invoiceSequenceEntity.invoiceNo}-${timestamp}.pdf`;
+
+    // set the url and update the billing entity
+    billingInstance.invoiceUrl = `invoices/${invoiceName}`;
     billingInstance.invoiceNo = invoiceSequenceEntity.invoiceNo;
 
-    const billingEntity = await this.billingRepository.create(
+    const billingEntity: IBillingEntity = await this.billingRepository.create(
       billingInstance,
       manager,
     );
-    console.log('billingEntity', billingEntity);
 
+    // create the billing line item entities with billingId
     let billingLineItems: IBillingLineItemEntity[] = [];
     if (dto.lineItems && dto.lineItems.length > 0) {
-      console.log('dto.lineItems', dto.lineItems);
-
       billingLineItems =
-        await this.billingLineItemService.createBillingLineItemBulk(
+        await this.billingService.getCreatedBillingLineItemEntities(
           currentUser,
-          dto.lineItems.map((item) => ({
-            ...item,
-            billId: billingEntity.id,
-          })),
-          billingEntity.id,
-          dto.clientId,
+          dto,
+          billingEntity,
           manager,
         );
-      console.log('billingLineItems', billingLineItems);
     }
+
+    // upload the document in supabase and get the signedUrl
+    const uploadedFileUrl: string = await this.billingService.uploadBillPdf(
+      currentUser,
+      billingEntity,
+      billingLineItems,
+      invoiceName,
+    );
+
+    billingEntity.invoiceUrl = uploadedFileUrl;
     return {
       billingEntity: billingEntity,
       billingLineItems: billingLineItems,

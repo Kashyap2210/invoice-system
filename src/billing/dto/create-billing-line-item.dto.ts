@@ -40,6 +40,7 @@ export class CreateBillingLineItemDto implements IBillingLineItemCreateDto {
   @IsOptional()
   @IsPositive()
   rateId?: number;
+
   @ApiProperty({
     example: 100.5,
     description: 'Rate amount',
@@ -60,12 +61,21 @@ export class CreateBillingLineItemDto implements IBillingLineItemCreateDto {
   quantity: number;
 
   @ApiProperty({
-    example: 300.5,
-    description: 'Total amount',
-    type: Number,
-    name: 'totalAmount',
+    name: 'description',
+    type: String,
+    example: 'Office Chairs',
+    maxLength: 512,
   })
-  @IsPositive()
+  @IsString()
+  description: string;
+
+  // @ApiProperty({
+  //   example: 300.5,
+  //   description: 'Total amount',
+  //   type: Number,
+  //   name: 'totalAmount',
+  // })
+  // @IsPositive()
   totalAmount: number;
 
   @ApiProperty({
@@ -87,4 +97,15 @@ export class CreateBillingLineItemDto implements IBillingLineItemCreateDto {
   endDate: string;
 
   billId: number;
+
+  @ApiProperty({
+    example: 2,
+    description: 'Tenure Value',
+    type: Number,
+    name: 'tenureValue',
+  })
+  @IsPositive()
+  tenureValue: number;
+
+  normalizedTenureInDays: number;
 }

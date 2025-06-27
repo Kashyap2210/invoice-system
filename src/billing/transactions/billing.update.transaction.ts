@@ -1,15 +1,16 @@
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
+import { TemplateNameEnum } from '@src/document/enums/template.enum';
+import { DocumentService } from '@src/document/services/document.service';
+import { SupabaseService } from '@src/document/services/supabase.service';
 import { BaseTransaction } from '@src/helpers/base.transaction';
 import { DataSource, EntityManager } from 'typeorm';
 import { BillingLineItemsActionEnum } from '../enums/billing-line-items-action.enum';
 import { BillingActionEnum } from '../enums/billing.action.enum';
-import {
-  IBillingLineItemCreateDto,
-  IBillingLineItemUpdateDto,
-} from '../interfaces/billing-line-item.dto.interface';
 import { IBillingLineItemEntity } from '../interfaces/billing-line-item.entity.interface';
+import { IBillingEntity } from '../interfaces/billing.entity.interface';
 import { BillingRepository } from '../repositories/billing.repository';
 import { BillingLineItemService } from '../services/billing-line-item.service';
+import { BillingService } from '../services/billing.service';
 import {
   IBillingUpdateTransactionInput,
   IBillingUpdateTransactionOutput,
@@ -22,8 +23,12 @@ export class BillingUpdateTransaction extends BaseTransaction<
 > {
   constructor(
     @Inject(DataSource) dataSource: DataSource,
+    @Inject(forwardRef(() => BillingService))
+    private readonly billingService: BillingService,
     private readonly billingRepository: BillingRepository,
     private readonly billingLineItemService: BillingLineItemService,
+    private readonly supabaseService: SupabaseService,
+    private readonly documentService: DocumentService,
   ) {
     super(dataSource);
   }
@@ -32,66 +37,69 @@ export class BillingUpdateTransaction extends BaseTransaction<
     data: IBillingUpdateTransactionInput,
     manager: EntityManager,
   ): Promise<IBillingUpdateTransactionOutput> {
-    const { id, currentUser, dto, currentEntity, billingLineItemsIdEntityMap } =
-      data;
+    const {
+      id,
+      currentUser,
+      dto,
+      currentEntity,
+      billingLineItemsToCreate,
+      billingLineItemsToUpdate,
+    } = data;
 
-    // initiliaze array for tracking
-    const billingLineItemsToUpdate: IBillingLineItemUpdateDto[] = [];
-    const billingLineItemsToCreate: IBillingLineItemCreateDto[] = [];
     const updatedBillingLineItems: IBillingLineItemEntity[] = [];
 
-    const dtoLineItemIdEntityMap: Map<number, IBillingLineItemUpdateDto> =
-      new Map();
+    if (dto.action === BillingActionEnum.CANCEL) {
+      // Before uploading new document we need to delete old document
+      const cancelledBilling: IBillingEntity =
+        await this.billingRepository.updateById(
+          id,
+          { ...currentEntity, invoiceUrl: null },
+          manager,
+        );
 
-    if (dto.lineItems && dto.action !== BillingActionEnum.CANCEL) {
-      for (const item of dto.lineItems) {
-        switch (item.action) {
-          case BillingLineItemsActionEnum.CREATE:
-            billingLineItemsToCreate.push(item);
-            break;
-
-          case BillingLineItemsActionEnum.UPDATE:
-          case BillingLineItemsActionEnum.DELETE:
-            billingLineItemsToUpdate.push(item);
-            break;
-        }
-      }
-
-      for (const item of billingLineItemsToUpdate) {
-        dtoLineItemIdEntityMap.set(item.id, item);
-      }
-
-      if (billingLineItemsToCreate && billingLineItemsToCreate.length > 0) {
-        await this.billingLineItemService.createBillingLineItemBulk(
+      const existingLineItems: IBillingLineItemEntity[] =
+        await this.billingLineItemService.searchBillingLineItems(
           currentUser,
-          billingLineItemsToCreate,
-          currentEntity.id,
-          currentEntity.clientId,
+          {
+            billId: [id],
+          },
+          manager,
+        );
+
+      // when billing entity is cancelled then line items are deleted
+      if (existingLineItems.length > 0) {
+        await this.billingLineItemService.deleteManyBillingLineItemsById(
+          existingLineItems.map((mapping) => mapping.id),
           manager,
         );
       }
+
+      return {
+        billingEntity: cancelledBilling,
+        billingLineItems: [],
+      };
+    }
+
+    if (billingLineItemsToCreate && billingLineItemsToCreate.length > 0) {
+      await this.billingLineItemService.createBillingLineItemBulk(
+        currentUser,
+        billingLineItemsToCreate,
+        currentEntity.id,
+        currentEntity.clientId,
+        manager,
+      );
     }
 
     for (const item of billingLineItemsToUpdate) {
-      const existingLineItemEntity = billingLineItemsIdEntityMap.get(item.id);
-      if (!existingLineItemEntity) {
-        throw new BadRequestException({
-          key: 'id',
-          message: `Billing line item with id: ${id} not found.`,
-        });
-      }
-      const dtoLineItemEntity = dtoLineItemIdEntityMap.get(item.id);
-
-      const updateEntity: IBillingLineItemUpdateDto = {
-        ...existingLineItemEntity,
-        ...dtoLineItemEntity,
-      };
-
+      console.log('item', item);
       const updatedEntity =
         await this.billingLineItemService.updateBillingLineItem(
           currentUser,
           item.id,
-          updateEntity,
+          {
+            ...item,
+            action: BillingLineItemsActionEnum.UPDATE,
+          },
           currentEntity.id,
           currentEntity.clientId,
           manager,
@@ -100,27 +108,51 @@ export class BillingUpdateTransaction extends BaseTransaction<
     }
 
     // line items are updated from above
-    const { lineItems, ...rest } = dto;
+    const { lineItems, action, ...rest } = dto;
 
     const updatedBilling = await this.billingRepository.updateById(
       id,
       { ...currentEntity, ...rest, updatedBy: currentUser.id },
       manager,
     );
+    const allBillingLineItems: IBillingLineItemEntity[] =
+      await this.billingLineItemService.searchBillingLineItems(
+        currentUser,
+        {
+          billId: [id],
+        },
+        manager,
+      );
 
-    // const allBillingLineItems: IBillingLineItemEntity[] =
-    //   await this.billingLineItemService.searchBillingLineItems(
-    //     currentUser,
-    //     {
-    //       billId: [id],
-    //     },
-    //     manager,
-    //   );
+    const templateData = await this.billingService.prepareTemplateData(
+      updatedBilling,
+      allBillingLineItems,
+    );
+    const templateName: string = TemplateNameEnum.ROYAL_STEEL_FURNITURE;
+
+    const buffer: Buffer<ArrayBufferLike> =
+      await this.documentService.generatePdfDocument(
+        templateData,
+        templateName,
+      );
+
+    const invoiceName = `invoice-${updatedBilling.invoiceNo}.pdf`;
+
+    // upload the document and return a signed copy
+    const uploadedFileUrl: string = await this.supabaseService.uploadInvoice(
+      buffer,
+      invoiceName,
+    );
+
+    // updatedBilling.invoiceUrl = uploadedFileUrl;
+    updatedBilling.invoiceUrl = [
+      ...(updatedBilling.invoiceUrl?.split(',') ?? []),
+      uploadedFileUrl,
+    ].join(',');
 
     return {
       billingEntity: updatedBilling,
-      billingLineItems: updatedBillingLineItems,
-      // billingLineItems: allBillingLineItems,
+      billingLineItems: allBillingLineItems,
     };
   }
 }

@@ -4,6 +4,7 @@ import {
   IEntityUpdateDto,
 } from '@src/helpers/generics';
 import { IBillingLineItemEntity } from './billing-line-item.entity.interface';
+import { BillingLineItemsActionEnum } from '../enums/billing-line-items-action.enum';
 
 export type IBillingLineItemCreateDtoExclude = 'clientId' | 'status';
 
@@ -18,6 +19,7 @@ export interface IBillingLineItemCreateDto
 export interface IBillingLineItemUpdateDto
   extends IEntityUpdateDto<IBillingLineItemEntity> {
   id: number;
+  action: BillingLineItemsActionEnum;
 }
 
 export interface IBillingLineItemFilterDto

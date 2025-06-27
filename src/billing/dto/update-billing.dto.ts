@@ -70,7 +70,7 @@ export class UpdateBillingDto implements IBillingUpdateDto {
   })
   @ValidateNested({ each: true })
   @Type(() => UpdateBillingLineItemDto)
-  lineItems: UpdateBillingLineItemDto[];
+  lineItems?: UpdateBillingLineItemDto[];
 
   @IsOptional()
   @IsString()

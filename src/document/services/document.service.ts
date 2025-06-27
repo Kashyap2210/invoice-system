@@ -9,9 +9,7 @@ export class DocumentService {
   async generatePdfDocument(data: any, templateName: string): Promise<Buffer> {
     const templatePath = path.join(__dirname, '..', 'templates', templateName);
 
-    console.log('templatePath', templatePath);
     const templateHtml = await fs.readFile(templatePath, 'utf8');
-    console.log('templateHtml', templateHtml);
 
     const template = Handlebars.compile(templateHtml);
     const htmlContent = template(data);

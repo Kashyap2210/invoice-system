@@ -30,27 +30,11 @@ export class InventoryService {
       });
     }
 
-    await this.categoryService.validatePresence(
+    await this.validateCommonCreateUpdateDtoDetails(
       currentUser,
-      'id',
-      dto.categoryId,
+      dto,
       entityManager,
     );
-
-    const existingInventory = await this.inventoryRepository.getByFilter(
-      {
-        name: [dto.name],
-        categoryId: [dto.categoryId],
-        organizationId: [currentUser.organizationId],
-      },
-      entityManager,
-    );
-    if (existingInventory && existingInventory.length > 0) {
-      throw new BadRequestException({
-        key: 'categoryId',
-        message: ``,
-      });
-    }
 
     const inventoryInstance = this.inventoryRepository.getInstance(
       { ...dto, createdBy: currentUser.id },
@@ -73,22 +57,15 @@ export class InventoryService {
       });
     }
 
-    const [existingInventoryEntity] = await this.validatePresence(
-      currentUser,
-      'id',
-      id,
-      entityManager,
-    );
-
-    if (dto.categoryId) {
-      await this.categoryService.validatePresence(
+    // from here we get the basic validation done that are common between create & update dto
+    const [existingInventoryEntity]: IInventoryEntity[] =
+      await this.validateCommonCreateUpdateDtoDetails(
         currentUser,
-        'id',
-        dto.categoryId,
+        dto,
         entityManager,
       );
-    }
 
+    // the below validation we do only to validate that combination of name, categoryId, organizationId does not already exists in the current users organization
     const updateDto: IInventoryUpdateDto = Object.assign(
       new UpdateInventoryDto(),
       {
@@ -98,20 +75,12 @@ export class InventoryService {
       },
     );
 
-    const [existingInventory] = await this.inventoryRepository.getByFilter(
-      {
-        name: [updateDto.name],
-        categoryId: [updateDto.categoryId],
-        organizationId: [currentUser.organizationId],
-      },
+    const [existingInventory] = await this.validateUpdateDtoAsCreateDto(
+      currentUser,
+      id,
+      updateDto,
       entityManager,
     );
-    if (existingInventory && existingInventory.id !== id) {
-      throw new BadRequestException({
-        key: 'id',
-        message: `Existing inventory with name ${updateDto.name} alreadyt exists for category ${updateDto.categoryId}.`,
-      });
-    }
 
     const updatedEntity: IInventoryEntity = {
       ...existingInventory,
@@ -125,6 +94,36 @@ export class InventoryService {
       updatedEntity,
       entityManager,
     );
+  }
+
+  async validateUpdateDtoAsCreateDto(
+    currentUser: IUserEntity,
+    id: number,
+    updateDto: IInventoryUpdateDto,
+    entityManager?: EntityManager,
+  ): Promise<IInventoryEntity[]> {
+    const existingInventory: IInventoryEntity[] =
+      await this.inventoryRepository.getByFilter(
+        {
+          name: [updateDto.name],
+          categoryId: [updateDto.categoryId],
+          organizationId: [currentUser.organizationId],
+        },
+        entityManager,
+      );
+
+    if (
+      existingInventory &&
+      existingInventory.length > 0 &&
+      existingInventory[0].id !== id
+    ) {
+      throw new BadRequestException({
+        key: 'id',
+        message: `Existing inventory with name ${updateDto.name} alreadyt exists for category ${updateDto.categoryId}.`,
+      });
+    }
+
+    return existingInventory ?? [];
   }
 
   async getInventoryByFilter(
@@ -154,16 +153,12 @@ export class InventoryService {
       });
     }
 
-    const [existingInventory] = await this.inventoryRepository.getByFilter(
-      { id: [id] },
+    await this.inventoryRepository.validatePresence(
+      'id',
+      [id],
+      'id',
       entityManager,
     );
-    if (!existingInventory) {
-      throw new BadRequestException({
-        key: 'id',
-        message: `Inventory with ID ${id} does not exist.`,
-      });
-    }
 
     return this.inventoryRepository.deleteById(id, entityManager);
   }
@@ -186,5 +181,39 @@ export class InventoryService {
       propertName,
       entityManager,
     );
+  }
+
+  async validateCommonCreateUpdateDtoDetails(
+    currentUser: IUserEntity,
+    dto: IInventoryCreateDto | IInventoryUpdateDto,
+    entityManager?: EntityManager,
+    id?: number,
+  ): Promise<IInventoryEntity[]> {
+    if (dto.organizationId !== currentUser.organizationId) {
+      throw new BadRequestException({
+        key: 'organizationId',
+        message: 'You can only create inventory item for your organization.',
+      });
+    }
+
+    if (dto.categoryId) {
+      await this.categoryService.validatePresence(
+        currentUser,
+        'id',
+        [dto.categoryId],
+        entityManager,
+      );
+    }
+
+    let existingInventoryEntity: IInventoryEntity[] = [];
+    if (id) {
+      existingInventoryEntity = await this.inventoryRepository.validatePresence(
+        'id',
+        [id],
+        'id',
+        entityManager,
+      );
+    }
+    return existingInventoryEntity;
   }
 }

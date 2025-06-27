@@ -1,10 +1,4 @@
-import {
-  BadRequestException,
-  forwardRef,
-  Inject,
-  Injectable,
-} from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { TemplateNameEnum } from '@src/document/enums/template.enum';
 import { DocumentService } from '@src/document/services/document.service';
 import { SupabaseService } from '@src/document/services/supabase.service';
@@ -27,7 +21,6 @@ export class BillingUpdateTransaction extends BaseTransaction<
   IBillingUpdateTransactionInput,
   IBillingUpdateTransactionOutput
 > {
-  private folderName: string;
   constructor(
     @Inject(DataSource) dataSource: DataSource,
     @Inject(forwardRef(() => BillingService))
@@ -36,21 +29,8 @@ export class BillingUpdateTransaction extends BaseTransaction<
     private readonly billingLineItemService: BillingLineItemService,
     private readonly supabaseService: SupabaseService,
     private readonly documentService: DocumentService,
-    private readonly configService: ConfigService,
   ) {
     super(dataSource);
-    const folderNameFromEnv = this.configService.get<string>(
-      'SUPABASE_FOLDER_NAME',
-    );
-
-    if (!folderNameFromEnv) {
-      throw new BadRequestException({
-        key: 'foldername',
-        message: `Cannot load enviornment variables. Please try again later.`,
-      });
-    }
-
-    this.folderName = folderNameFromEnv;
   }
 
   protected async execute(
@@ -69,12 +49,7 @@ export class BillingUpdateTransaction extends BaseTransaction<
     const updatedBillingLineItems: IBillingLineItemEntity[] = [];
 
     if (dto.action === BillingActionEnum.CANCEL) {
-      const invoiceName = `invoice-${currentEntity.invoiceNo}.pdf`;
       // Before uploading new document we need to delete old document
-      await this.supabaseService.deleteExistingDocument(
-        this.folderName,
-        invoiceName,
-      );
       const cancelledBilling: IBillingEntity =
         await this.billingRepository.updateById(
           id,
@@ -163,19 +138,17 @@ export class BillingUpdateTransaction extends BaseTransaction<
 
     const invoiceName = `invoice-${updatedBilling.invoiceNo}.pdf`;
 
-    // Before uploading new document we need to delete old document
-    await this.supabaseService.deleteExistingDocument(
-      this.folderName,
-      invoiceName,
-    );
-
     // upload the document and return a signed copy
     const uploadedFileUrl: string = await this.supabaseService.uploadInvoice(
       buffer,
       invoiceName,
     );
 
-    updatedBilling.invoiceUrl = uploadedFileUrl;
+    // updatedBilling.invoiceUrl = uploadedFileUrl;
+    updatedBilling.invoiceUrl = [
+      ...(updatedBilling.invoiceUrl?.split(',') ?? []),
+      uploadedFileUrl,
+    ].join(',');
 
     return {
       billingEntity: updatedBilling,

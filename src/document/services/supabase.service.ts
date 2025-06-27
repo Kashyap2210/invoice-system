@@ -90,10 +90,10 @@ export class SupabaseService {
     return signedUrl ?? '';
   }
 
-  async deleteExistingDocument(folderName: string, fileName: string) {
+  async deleteExistingDocument(fileName: string) {
     const { data, error } = await this.supabase.storage
-      .from('avatars')
-      .remove([`${folderName}/${fileName}`]);
+      .from(this.bucketName)
+      .remove([`${this.folderName}/${fileName}`]);
 
     if (error) {
       console.log('error during file delete', error);

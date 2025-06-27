@@ -123,8 +123,29 @@ export class BillingService {
       billingLineItemsToCreate: lineItemsToCreate,
       billingLineItemsToUpdate: lineItemsToUpdate,
     };
-
-    return this.billingUpdateTransaction.run(data);
+    try {
+      const billingUpdateTransactionResponse =
+        await this.billingUpdateTransaction.run(data);
+      if (billingUpdateTransactionResponse) {
+        const allUrls =
+          billingUpdateTransactionResponse.billingEntity.invoiceUrl?.split(',');
+        if (allUrls && allUrls.length > 1) {
+          const urlToDelete = allUrls[0];
+          console.log('urlToDelete', urlToDelete);
+          console.log("urlToDelete.split('/')[1]", urlToDelete.split('/')[1]);
+          await this.supabaseService.deleteExistingDocument(
+            urlToDelete.split('/')[1],
+          );
+        }
+      }
+      return billingUpdateTransactionResponse;
+    } catch (error) {
+      console.log('Error during billing update', error);
+      throw new BadRequestException({
+        key: error?.response?.key || 'update',
+        message: error?.response?.message || 'Error during billing update.',
+      });
+    }
   }
 
   async searchByFilter(

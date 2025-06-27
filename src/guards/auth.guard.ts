@@ -42,7 +42,11 @@ export class AuthGuard implements CanActivate {
 
       request['user'] = user;
     } catch (error) {
-      throw new Error(error);
+      // console.log('error', error);
+      throw new BadRequestException({
+        key: error?.response?.key,
+        message: error?.response?.message,
+      });
     }
 
     return true;

@@ -33,13 +33,14 @@ export class UpdateOrganizationDto implements IOrganizationUpdateDto {
   @MaxLength(64)
   primaryContactNo?: string;
 
-  @IsString()
-  @MaxLength(64)
   @ApiProperty({
     example: '+1234567890',
     description: 'Contact phone number',
     required: false,
   })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
   secondaryContactNo: string;
 
   @ApiProperty({

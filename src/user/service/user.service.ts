@@ -234,6 +234,12 @@ export class UserService {
     //     message: 'User must be logged in to edit details.',
     //   });
     // }
+    if (currentUser) {
+      return this.userRepository.getByFilter(
+        { ...dto, organizationId: [currentUser.organizationId] },
+        entityManager,
+      );
+    }
     return this.userRepository.getByFilter(dto, entityManager);
   }
 

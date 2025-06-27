@@ -24,6 +24,7 @@ export class CategoryService {
       });
     }
 
+
     await this.validateExistingCategoryByName(
       currentUser,
       dto.name,
@@ -35,6 +36,9 @@ export class CategoryService {
       { ...dto, createdBy: currentUser.id },
       entityManager,
     );
+
+    categoryInstance.organizationId = currentUser.organizationId;
+
     const categoryEntity = await this.categoryRepository.create(
       categoryInstance,
       entityManager,
@@ -94,7 +98,10 @@ export class CategoryService {
       });
     }
 
-    return this.categoryRepository.getByFilter(filters, entityManager);
+    return this.categoryRepository.getByFilter(
+      { ...filters, organizationId: [currentUser.organizationId] },
+      entityManager,
+    );
   }
 
   async deleteCategoryById(
@@ -132,7 +139,7 @@ export class CategoryService {
       },
       entityManager,
     );
-    if (!id && existingCategory) {
+    if (!id && existingCategory && existingCategory.length > 0) {
       throw new BadRequestException({
         key: 'name',
         message: `Category with name ${categoryName} already exists in your organization.`,

@@ -24,7 +24,6 @@ export class CategoryService {
       });
     }
 
-
     await this.validateExistingCategoryByName(
       currentUser,
       dto.name,
@@ -159,10 +158,10 @@ export class CategoryService {
     return existingCategory;
   }
 
-  async validatePresence(
+  async validatePresence<P>(
     currentUser: IUserEntity,
-    propertName: string,
-    propertyValue: any,
+    propertyName: string,
+    propertyValue: P[],
     entityManager?: EntityManager,
   ): Promise<ICategoryEntity[]> {
     if (!currentUser) {
@@ -173,9 +172,9 @@ export class CategoryService {
     }
 
     return this.categoryRepository.validatePresence(
-      propertName,
-      [propertyValue],
-      propertName,
+      propertyName,
+      propertyValue,
+      propertyName,
       entityManager,
     );
   }

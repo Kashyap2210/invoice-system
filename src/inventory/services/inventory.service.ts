@@ -40,6 +40,7 @@ export class InventoryService {
       { ...dto, createdBy: currentUser.id },
       entityManager,
     );
+    inventoryInstance.organizationId = currentUser.organizationId;
 
     return this.inventoryRepository.create(inventoryInstance, entityManager);
   }
@@ -63,8 +64,8 @@ export class InventoryService {
         currentUser,
         dto,
         entityManager,
+        id,
       );
-
     // the below validation we do only to validate that combination of name, categoryId, organizationId does not already exists in the current users organization
     const updateDto: IInventoryUpdateDto = Object.assign(
       new UpdateInventoryDto(),
@@ -138,7 +139,10 @@ export class InventoryService {
       });
     }
 
-    return this.inventoryRepository.getByFilter(filters, entityManager);
+    return this.inventoryRepository.getByFilter(
+      { ...filters, organizationId: [currentUser.organizationId] },
+      entityManager,
+    );
   }
 
   async deleteInventoryById(
@@ -189,7 +193,10 @@ export class InventoryService {
     entityManager?: EntityManager,
     id?: number,
   ): Promise<IInventoryEntity[]> {
-    if (dto.organizationId !== currentUser.organizationId) {
+    if (
+      dto.organizationId &&
+      dto.organizationId !== currentUser.organizationId
+    ) {
       throw new BadRequestException({
         key: 'organizationId',
         message: 'You can only create inventory item for your organization.',
@@ -203,6 +210,28 @@ export class InventoryService {
         [dto.categoryId],
         entityManager,
       );
+    }
+
+    if (dto.categoryId && dto.name) {
+      const existingInventoryEntityWithSameName =
+        await this.inventoryRepository.getByFilter(
+          {
+            name: [dto.name],
+            categoryId: [dto.categoryId],
+            organizationId: [currentUser.organizationId],
+          },
+          entityManager,
+        );
+      if (
+        !id &&
+        existingInventoryEntityWithSameName &&
+        existingInventoryEntityWithSameName.length > 0
+      ) {
+        throw new BadRequestException({
+          key: 'name',
+          message: `Inventory with name : ${dto.name} already exists for categoryId: ${dto.categoryId}`,
+        });
+      }
     }
 
     let existingInventoryEntity: IInventoryEntity[] = [];

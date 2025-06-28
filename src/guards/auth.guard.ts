@@ -54,7 +54,7 @@ export class AuthGuard implements CanActivate {
 
   private extractTokenFromHeader(request: Request): string | undefined {
     const authHeader = request.headers['authorization'];
-    console.log('authHeader', authHeader);
+    // console.log('authHeader', authHeader);
 
     if (!authHeader) {
       return undefined;

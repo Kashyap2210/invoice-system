@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { CurrencyEnum } from '@src/enums/currency.enum';
-import { IsOptional, IsPositive, IsString } from 'class-validator';
+import { IsEnum, IsOptional, IsPositive, IsString } from 'class-validator';
 import { IRateUpdateDto } from '../interfaces/rate.dto.interface';
 
 export class UpdateRateDto implements IRateUpdateDto {
@@ -11,6 +11,7 @@ export class UpdateRateDto implements IRateUpdateDto {
   })
   @IsOptional()
   @IsString()
+  @IsEnum(CurrencyEnum)
   currency?: CurrencyEnum;
 
   @ApiProperty({

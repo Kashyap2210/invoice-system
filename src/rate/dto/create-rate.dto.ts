@@ -20,12 +20,12 @@ export class CreateRateDto implements IRateCreateDto {
   @IsPositive()
   inventoryId: number;
 
-  @ApiProperty({
-    example: 1,
-    description: 'ID of the organization',
-    required: true,
-  })
-  @IsPositive()
+  // @ApiProperty({
+  //   example: 1,
+  //   description: 'ID of the organization',
+  //   required: true,
+  // })
+  // @IsPositive()
   organizationId: number;
 
   @ApiProperty({

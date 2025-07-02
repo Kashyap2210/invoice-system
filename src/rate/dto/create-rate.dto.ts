@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { CurrencyEnum } from '@src/enums/currency.enum';
-import { IsPositive, IsString } from 'class-validator';
+import { IsEnum, IsPositive, IsString } from 'class-validator';
 import { IRateCreateDto } from '../interfaces/rate.dto.interface';
 
 export class CreateRateDto implements IRateCreateDto {
@@ -10,6 +10,7 @@ export class CreateRateDto implements IRateCreateDto {
     required: true,
   })
   @IsString()
+  @IsEnum(CurrencyEnum)
   currency: CurrencyEnum;
 
   @ApiProperty({
@@ -20,14 +21,6 @@ export class CreateRateDto implements IRateCreateDto {
   @IsPositive()
   inventoryId: number;
 
-  // @ApiProperty({
-  //   example: 1,
-  //   description: 'ID of the organization',
-  //   required: true,
-  // })
-  // @IsPositive()
-  organizationId: number;
-
   @ApiProperty({
     example: 99.99,
     description: 'Rate value',
@@ -37,7 +30,7 @@ export class CreateRateDto implements IRateCreateDto {
   rate: number;
 
   @ApiProperty({
-    example: '2025-06-01',
+    example: '20250601',
     description: 'Start date for the rate',
     required: true,
   })
@@ -45,10 +38,12 @@ export class CreateRateDto implements IRateCreateDto {
   startDate: string;
 
   @ApiProperty({
-    example: '2025-12-31',
+    example: '20251231',
     description: 'End date for the rate',
     required: true,
   })
   @IsString()
   endDate: string;
+
+  organizationId: number;
 }

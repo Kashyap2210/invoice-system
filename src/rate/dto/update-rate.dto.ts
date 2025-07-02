@@ -42,7 +42,7 @@ export class UpdateRateDto implements IRateUpdateDto {
   rate?: number;
 
   @ApiProperty({
-    example: '2025-07-01',
+    example: '20250701',
     description: 'Start date for the rate',
     required: false,
   })
@@ -51,7 +51,7 @@ export class UpdateRateDto implements IRateUpdateDto {
   startDate?: string;
 
   @ApiProperty({
-    example: '2025-12-31',
+    example: '20251231',
     description: 'End date for the rate',
     required: false,
   })

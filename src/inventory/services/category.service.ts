@@ -35,6 +35,9 @@ export class CategoryService {
       { ...dto, createdBy: currentUser.id },
       entityManager,
     );
+
+    categoryInstance.organizationId = currentUser.organizationId;
+
     const categoryEntity = await this.categoryRepository.create(
       categoryInstance,
       entityManager,
@@ -94,7 +97,10 @@ export class CategoryService {
       });
     }
 
-    return this.categoryRepository.getByFilter(filters, entityManager);
+    return this.categoryRepository.getByFilter(
+      { ...filters, organizationId: [currentUser.organizationId] },
+      entityManager,
+    );
   }
 
   async deleteCategoryById(
@@ -132,7 +138,7 @@ export class CategoryService {
       },
       entityManager,
     );
-    if (!id && existingCategory) {
+    if (!id && existingCategory && existingCategory.length > 0) {
       throw new BadRequestException({
         key: 'name',
         message: `Category with name ${categoryName} already exists in your organization.`,
@@ -152,10 +158,10 @@ export class CategoryService {
     return existingCategory;
   }
 
-  async validatePresence(
+  async validatePresence<P>(
     currentUser: IUserEntity,
-    propertName: string,
-    propertyValue: any,
+    propertyName: string,
+    propertyValue: P[],
     entityManager?: EntityManager,
   ): Promise<ICategoryEntity[]> {
     if (!currentUser) {
@@ -166,9 +172,9 @@ export class CategoryService {
     }
 
     return this.categoryRepository.validatePresence(
-      propertName,
-      [propertyValue],
-      propertName,
+      propertyName,
+      propertyValue,
+      propertyName,
       entityManager,
     );
   }

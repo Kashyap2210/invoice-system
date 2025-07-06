@@ -42,7 +42,11 @@ export class AuthGuard implements CanActivate {
 
       request['user'] = user;
     } catch (error) {
-      throw new Error(error);
+      // console.log('error', error);
+      throw new BadRequestException({
+        key: error?.response?.key,
+        message: error?.response?.message,
+      });
     }
 
     return true;
@@ -50,7 +54,7 @@ export class AuthGuard implements CanActivate {
 
   private extractTokenFromHeader(request: Request): string | undefined {
     const authHeader = request.headers['authorization'];
-    console.log('authHeader', authHeader);
+    // console.log('authHeader', authHeader);
 
     if (!authHeader) {
       return undefined;

@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { IInventoryEntity } from '@src/inventory/interfaces/inventory.entity.interface';
 import { InventoryService } from '@src/inventory/services/inventory.service';
 import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
 import { EntityManager } from 'typeorm';
@@ -30,27 +31,7 @@ export class RateService {
     }
 
     // inventory should exists in the organization
-    const [inventoryEntity] = await this.inventoryService.validatePresence(
-      currentUser,
-      'id',
-      dto.inventoryId,
-      entityManager,
-    );
-
-    // rate should not exists for the same furniture in the organizaiton
-    const existingRateEntity = await this.rateRepository.getByFilter(
-      {
-        inventoryId: [dto.inventoryId],
-        organizationId: [dto.organizationId],
-      },
-      entityManager,
-    );
-    if (existingRateEntity && existingRateEntity.length > 0) {
-      throw new BadRequestException({
-        key: 'rate',
-        message: `Rate already exists for inventory with name: '${inventoryEntity.name}' `,
-      });
-    }
+    await this.validateDtoDetails(currentUser, dto, entityManager);
 
     const rateInstance = this.rateRepository.getInstance(
       {
@@ -60,6 +41,7 @@ export class RateService {
       },
       entityManager,
     );
+    rateInstance.organizationId = currentUser.organizationId;
 
     const rateEntity: IRateEntity = await this.rateRepository.create(
       rateInstance,
@@ -82,52 +64,22 @@ export class RateService {
       });
     }
 
-    const [existingRateEntity] = await this.rateRepository.validatePresence(
-      'id',
-      [id],
-      'id',
-      entityManager,
-    );
-
-    const updateEntity: IRateEntity = {
-      ...existingRateEntity,
-      ...dto,
-    };
-
-    // validate inventory(furniture) exists
-    // if inventory is present in dto we validate the new id or else
-    // for exception we get the old inventory entity
-    const inventoryEnitity = await this.inventoryService.validatePresence(
+    const updateEntity: IRateEntity | null = await this.validateDtoDetails(
       currentUser,
-      'id',
-      dto.inventoryId,
+      dto,
       entityManager,
+      id,
     );
-
-    // validate if rate does not already exists for inventoryId
-    const existingRateEntityForInventoryId =
-      await this.rateRepository.getByFilter(
-        {
-          invetoryId: [updateEntity.inventoryId],
-          organizationId: [currentUser.organizationId],
-        },
-        entityManager,
-      );
-
-    if (
-      existingRateEntityForInventoryId &&
-      existingRateEntityForInventoryId.length > 0 &&
-      existingRateEntityForInventoryId[0].id !== id
-    ) {
+    if (!updateEntity) {
       throw new BadRequestException({
-        key: 'rate',
-        message: `Rate already exists for inventory with name: ${inventoryEnitity[0].name}`,
+        key: 'updateEntity',
+        message: 'Updated entity is required for updating the rate entity',
       });
     }
 
     const updatedEntity: IRateEntity = await this.rateRepository.updateById(
       id,
-      { ...existingRateEntity, ...dto, updatedBy: currentUser.id },
+      { ...updateEntity, updatedBy: currentUser.id },
       entityManager,
     );
 
@@ -146,7 +98,10 @@ export class RateService {
       });
     }
 
-    return this.rateRepository.getByFilter(filters, entityManager);
+    return this.rateRepository.getByFilter(
+      { ...filters, organizationId: [currentUser.organizationId] },
+      entityManager,
+    );
   }
 
   async deleteRateById(
@@ -164,5 +119,83 @@ export class RateService {
     await this.rateRepository.validatePresence('id', [id], 'id', entityManager);
 
     return this.rateRepository.deleteById(id, entityManager);
+  }
+
+  private async validateDtoDetails(
+    currentUser: IUserEntity,
+    dto: IRateCreateDto | IRateUpdateDto,
+    entityManager?: EntityManager,
+    id?: number,
+  ): Promise<IRateEntity | null> {
+    if (
+      dto.organizationId &&
+      dto.organizationId !== currentUser.organizationId
+    ) {
+      throw new BadRequestException({
+        key: 'organizationId',
+        message:
+          'Organization id cannot be changed once a rate for an inventory is created.',
+      });
+    }
+
+    let existingRateEntity: IRateEntity[] = [];
+    let updateEntity: IRateEntity | null = null;
+
+    let inventoryEntity: IInventoryEntity[] = [];
+    if (dto.inventoryId) {
+      inventoryEntity = await this.inventoryService.validatePresence(
+        currentUser,
+        'id',
+        dto.inventoryId,
+        entityManager,
+      );
+    }
+
+    if (id) {
+      existingRateEntity = await this.rateRepository.validatePresence(
+        'id',
+        [id],
+        'id',
+        entityManager,
+      );
+      updateEntity = {
+        ...existingRateEntity[0],
+        ...dto,
+      };
+    }
+    // rate should not exists for the same furniture in the organizaiton
+    const existingRateEntityForCreate: IRateEntity[] =
+      await this.rateRepository.getByFilter(
+        {
+          inventoryId: [dto.inventoryId],
+          organizationId: [currentUser.organizationId],
+        },
+        entityManager,
+      );
+    if (
+      !id &&
+      existingRateEntityForCreate &&
+      existingRateEntityForCreate.length > 0
+    ) {
+      throw new BadRequestException({
+        key: 'rate',
+        message: `Rate already exists for inventory with name: '${inventoryEntity[0].name}' `,
+      });
+    }
+
+    if (
+      inventoryEntity &&
+      inventoryEntity.length > 0 &&
+      existingRateEntityForCreate &&
+      existingRateEntityForCreate.length > 0 &&
+      existingRateEntityForCreate[0].id !== id
+    ) {
+      throw new BadRequestException({
+        key: 'rate',
+        message: `Rate already exists for inventory with name: '${inventoryEntity[0].name}' `,
+      });
+    }
+
+    return updateEntity;
   }
 }

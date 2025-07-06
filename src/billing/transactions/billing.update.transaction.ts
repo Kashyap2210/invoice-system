@@ -4,6 +4,7 @@ import { DocumentService } from '@src/document/services/document.service';
 import { SupabaseService } from '@src/document/services/supabase.service';
 import { BaseTransaction } from '@src/helpers/base.transaction';
 import { DataSource, EntityManager } from 'typeorm';
+import { BillingLineItemStatusEnum } from '../enums/billing-line-item-status.enum';
 import { BillingLineItemsActionEnum } from '../enums/billing-line-items-action.enum';
 import { BillingActionEnum } from '../enums/billing.action.enum';
 import { IBillingLineItemEntity } from '../interfaces/billing-line-item.entity.interface';
@@ -120,6 +121,10 @@ export class BillingUpdateTransaction extends BaseTransaction<
         currentUser,
         {
           billId: [id],
+          status: [
+            BillingLineItemStatusEnum.ACTIVE,
+            BillingLineItemStatusEnum.UPDATED,
+          ],
         },
         manager,
       );

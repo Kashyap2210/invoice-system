@@ -28,6 +28,8 @@ export class ClientService {
       { ...dto, createdBy: currentUser.id },
       entityManager,
     );
+
+    clientInstance.organizationId = currentUser.organizationId;
     const clientEntity = await this.clientRepository.create(
       clientInstance,
       entityManager,

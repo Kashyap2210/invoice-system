@@ -1,11 +1,10 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsEmail,
-  IsNumber,
+  IsOptional,
   IsPositive,
   IsString,
   MaxLength,
-  IsOptional,
 } from 'class-validator';
 import { IClientUpdateDto } from '../interfaces/client.dto.interface';
 
@@ -109,5 +108,5 @@ export class ClientUpdateDto implements IClientUpdateDto {
   @MaxLength(128)
   country?: string;
 
-  organizationId?: number | undefined;
+  organizationId?: number;
 }

@@ -17,7 +17,6 @@ export class CategoryRepository extends EntityManagerBaseService<ICategoryEntity
   ): ICategoryEntity {
     const instance = this.getRepository(entityManager).create(dto);
     instance.createdBy = instance.updatedBy = dto.createdBy;
-    console.log('instance', instance);
     return instance;
   }
 

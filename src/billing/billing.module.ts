@@ -7,9 +7,7 @@ import { DocumentService } from '@src/document/services/document.service';
 import { SupabaseService } from '@src/document/services/supabase.service';
 import { InventoryModule } from '@src/inventory/inventory.module';
 import { CategoryRepository } from '@src/inventory/repositories/category.repository';
-import { InventoryRepository } from '@src/inventory/repositories/inventory.repository';
 import { CategoryService } from '@src/inventory/services/category.service';
-import { InventoryService } from '@src/inventory/services/inventory.service';
 import { OrganizationModule } from '@src/organization/organization.module';
 import { OrganizationService } from '@src/organization/organization.service';
 import { OrganizationEntityRepository } from '@src/organization/repositories/organization.repository';
@@ -39,8 +37,6 @@ import { BillingUpdateTransaction } from './transactions/billing.update.transact
     ClientRepository,
     BillingLineItemService,
     BillingLineItemRepository,
-    InventoryService,
-    InventoryRepository,
     CategoryService,
     CategoryRepository,
     UserService,

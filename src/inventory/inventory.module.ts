@@ -1,22 +1,36 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
+import { RateModule } from '@src/rate/rate.module';
+import { UserRepository } from '@src/user/repository/user.repository';
+import { UserService } from '@src/user/service/user.service';
 import { CategoryController } from './controller/category.controller';
 import { InventoryController } from './controller/inventory.controller';
 import { CategoryRepository } from './repositories/category.repository';
 import { InventoryRepository } from './repositories/inventory.repository';
 import { CategoryService } from './services/category.service';
 import { InventoryService } from './services/inventory.service';
-import { UserService } from '@src/user/service/user.service';
-import { UserRepository } from '@src/user/repository/user.repository';
+import { InventoryDeleteTransaction } from './transactions/interfaces/inventory.delete.transaction';
+import { RateService } from '@src/rate/services/rate.service';
+import { RateRepository } from '@src/rate/repositories/rate.repository';
 
 @Module({
+  imports: [forwardRef(() => RateModule)],
   controllers: [InventoryController, CategoryController],
   providers: [
+    InventoryDeleteTransaction,
     InventoryService,
     InventoryRepository,
     CategoryService,
     CategoryRepository,
     UserService,
     UserRepository,
+    RateService,
+    RateRepository,
+  ],
+  exports: [
+    InventoryService,
+    InventoryRepository,
+    CategoryService,
+    CategoryRepository,
   ],
 })
 export class InventoryModule {}

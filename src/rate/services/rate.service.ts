@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  forwardRef,
+  Inject,
+  Injectable,
+} from '@nestjs/common';
 import { IInventoryEntity } from '@src/inventory/interfaces/inventory.entity.interface';
 import { InventoryService } from '@src/inventory/services/inventory.service';
 import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
@@ -15,6 +20,8 @@ import { RateRepository } from '../repositories/rate.repository';
 export class RateService {
   constructor(
     private readonly rateRepository: RateRepository,
+
+    @Inject(forwardRef(() => InventoryService))
     private readonly inventoryService: InventoryService,
   ) {}
 
@@ -104,9 +111,9 @@ export class RateService {
     );
   }
 
-  async deleteRateById(
+  async deleteRateByIds(
     currentUser: IUserEntity,
-    id: number,
+    ids: number[],
     entityManager?: EntityManager,
   ): Promise<boolean> {
     if (!currentUser) {
@@ -116,9 +123,30 @@ export class RateService {
       });
     }
 
-    await this.rateRepository.validatePresence('id', [id], 'id', entityManager);
+    await this.rateRepository.validatePresence('id', ids, 'id', entityManager);
+    return this.rateRepository.deleteMany(ids, entityManager);
+  }
 
-    return this.rateRepository.deleteById(id, entityManager);
+  async deleteRateByFilters(
+    currentUser: IUserEntity,
+    filters: IRateEntityFilterDto,
+    entityManager?: EntityManager,
+  ): Promise<boolean> {
+    if (!currentUser) {
+      throw new BadRequestException({
+        key: 'userId',
+        message: 'User must be logged in to delete rate.',
+      });
+    }
+
+    const existingRateEntities = await this.rateRepository.getByFilter(
+      filters,
+      entityManager,
+    );
+    return this.rateRepository.deleteMany(
+      existingRateEntities.map((entity) => entity.id),
+      entityManager,
+    );
   }
 
   private async validateDtoDetails(

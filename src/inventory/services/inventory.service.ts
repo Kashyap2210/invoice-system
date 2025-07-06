@@ -1,4 +1,11 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  forwardRef,
+  Inject,
+  Injectable,
+} from '@nestjs/common';
+import { IRateEntity } from '@src/rate/interfaces/rate.entity.interface';
+import { RateService } from '@src/rate/services/rate.service';
 import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
 import { EntityManager } from 'typeorm';
 import { UpdateInventoryDto } from '../dto/update-inventory.dto';
@@ -9,6 +16,8 @@ import {
 } from '../interfaces/inventory.dto.interface';
 import { IInventoryEntity } from '../interfaces/inventory.entity.interface';
 import { InventoryRepository } from '../repositories/inventory.repository';
+import { InventoryDeleteTransaction } from '../transactions/interfaces/inventory.delete.transaction';
+import { IInventoryDeleteTransactionInput } from '../transactions/interfaces/inventory.delete.transaction.interface';
 import { CategoryService } from './category.service';
 
 @Injectable()
@@ -16,6 +25,8 @@ export class InventoryService {
   constructor(
     private readonly inventoryRepository: InventoryRepository,
     private readonly categoryService: CategoryService,
+    @Inject(forwardRef(() => InventoryDeleteTransaction))
+    private readonly inventoryDeleteTransaction: InventoryDeleteTransaction,
   ) {}
 
   async createInventory(
@@ -164,7 +175,12 @@ export class InventoryService {
       entityManager,
     );
 
-    return this.inventoryRepository.deleteById(id, entityManager);
+    const data: IInventoryDeleteTransactionInput = {
+      currentUser,
+      id,
+    };
+
+    return this.inventoryDeleteTransaction.run(data);
   }
 
   async validatePresence(

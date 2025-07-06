@@ -87,6 +87,6 @@ export class RateController {
       'Get delete result as a boolean. True if rate is deleted, False if not.',
   })
   deleteRate(@Param('id') id: string, @CurrentUser() currentUser: IUserEntity) {
-    return this.rateService.deleteRateById(currentUser, +id);
+    return this.rateService.deleteRateByIds(currentUser, [+id]);
   }
 }

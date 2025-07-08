@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { EntityManager } from 'typeorm';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import {
@@ -10,6 +10,7 @@ import { OrganizationEntityRepository } from './repositories/organization.reposi
 import { UserService } from '@src/user/service/user.service';
 import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
 import { IOrganizationSearchResponse } from './interfaces/organization.response.interface';
+import { UserRolesEnum } from '@src/user/enum/user.role.enum';
 
 @Injectable()
 export class OrganizationService {
@@ -28,7 +29,7 @@ export class OrganizationService {
     console.log('organizationEntityInstance', organizationEntityInstance);
     // organizationEntityInstance.createdBy = organizationEntityInstance.updatedBy = currentUser.id
     organizationEntityInstance.createdBy =
-      organizationEntityInstance.updatedBy = 1;
+      organizationEntityInstance.updatedBy = 7;
 
     // return this.organizationRepository.create(organizationEntityInstance,currentUser,entityManager);
     return this.organizationRepository.create(
@@ -39,10 +40,25 @@ export class OrganizationService {
 
   async updateById(
     id: number,
+    currentUser: IUserEntity,
     dto: UpdateOrganizationDto,
     entityManager?: EntityManager,
   ): Promise<IOrganizationEntity> {
     console.log(typeof id);
+
+    const propertiesOfDto: string[] = Object.keys(dto);
+    if (
+      propertiesOfDto &&
+      propertiesOfDto.length === 1 &&
+      propertiesOfDto[0] === 'action'
+    ) {
+      if (currentUser.role !== UserRolesEnum.TOAA) {
+        throw new BadRequestException({
+          key: 'role',
+          message: `Only user with role: ${UserRolesEnum.TOAA} can update an organization.`,
+        });
+      }
+    }
 
     const [existingOrganizationEntity] =
       await this.organizationRepository.validatePresence(

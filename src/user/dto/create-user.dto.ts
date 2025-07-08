@@ -2,11 +2,13 @@ import { ApiProperty } from '@nestjs/swagger';
 import {
   IsBoolean,
   IsEmail,
+  IsEnum,
   IsOptional,
   IsPositive,
   IsString,
   MaxLength,
 } from 'class-validator';
+import { UserRolesEnum } from '../enum/user.role.enum';
 import { IUserCreateDto } from '../interfaces/user.dto.interface';
 
 export class CreateUserDto implements IUserCreateDto {
@@ -177,4 +179,12 @@ export class CreateUserDto implements IUserCreateDto {
   })
   @IsBoolean()
   isResponsiblePerson: boolean;
+
+  @ApiProperty({
+    example: UserRolesEnum.STAFF,
+    description: 'Role of the user',
+    required: true,
+  })
+  @IsEnum(UserRolesEnum)
+  role: UserRolesEnum;
 }

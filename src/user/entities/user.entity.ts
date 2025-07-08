@@ -1,6 +1,7 @@
 import { AuditColumnEntity } from '@src/helpers/audit-column.entity';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 import { IUserEntity } from '../interfaces/user.entity.interface';
+import { UserRolesEnum } from '../enum/user.role.enum';
 
 @Entity('user')
 export class UserEntity extends AuditColumnEntity implements IUserEntity {
@@ -150,4 +151,11 @@ export class UserEntity extends AuditColumnEntity implements IUserEntity {
     default: false,
   })
   isResponsiblePerson: boolean;
+
+  @Column({
+    type: 'enum',
+    name: 'role',
+    enum: UserRolesEnum,
+  })
+  role: UserRolesEnum;
 }

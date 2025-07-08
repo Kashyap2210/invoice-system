@@ -192,8 +192,8 @@ export class UserService {
         );
 
       if (
-        existingUserByPanNo &&
         existingUserByPanNo.length > 0 &&
+        existingUserByPanNo &&
         existingUserByPanNo[0].id !== id
       ) {
         throw new BadRequestException({

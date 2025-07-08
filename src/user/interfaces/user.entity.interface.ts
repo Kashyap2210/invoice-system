@@ -1,4 +1,5 @@
 import { IAuditColumnEntity } from '@src/helpers/interfaces/audit-column.entity.interface';
+import { UserRolesEnum } from '../enum/user.role.enum';
 
 export interface IUserEntity extends IAuditColumnEntity {
   id: number;
@@ -21,5 +22,6 @@ export interface IUserEntity extends IAuditColumnEntity {
   aadharUrl?: string;
   panNo: string;
   panUrl?: string;
+  role: UserRolesEnum;
   isResponsiblePerson: boolean;
 }

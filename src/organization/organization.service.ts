@@ -4,6 +4,7 @@ import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import {
   IOrganizationCreateDto,
   IOrganizationEntityFilterDto,
+  IOrganizationUpdateDto,
 } from './interfaces/organization.dtos.interface';
 import { IOrganizationEntity } from './interfaces/organization.entity.interface';
 import { OrganizationEntityRepository } from './repositories/organization.repository';
@@ -11,6 +12,9 @@ import { UserService } from '@src/user/service/user.service';
 import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
 import { IOrganizationSearchResponse } from './interfaces/organization.response.interface';
 import { UserRolesEnum } from '@src/user/enum/user.role.enum';
+import { OrganizationStatusEnum } from './enums/organization.status.enum';
+import { organizationFlow } from './organization.flow';
+import { OrganizationActionEnum } from './enums/organization.action.enum';
 
 @Injectable()
 export class OrganizationService {
@@ -41,25 +45,10 @@ export class OrganizationService {
   async updateById(
     id: number,
     currentUser: IUserEntity,
-    dto: UpdateOrganizationDto,
+    dto: IOrganizationUpdateDto,
     entityManager?: EntityManager,
   ): Promise<IOrganizationEntity> {
     console.log(typeof id);
-
-    const propertiesOfDto: string[] = Object.keys(dto);
-    if (
-      propertiesOfDto &&
-      propertiesOfDto.length === 1 &&
-      propertiesOfDto[0] === 'action'
-    ) {
-      if (currentUser.role !== UserRolesEnum.TOAA) {
-        throw new BadRequestException({
-          key: 'role',
-          message: `Only user with role: ${UserRolesEnum.TOAA} can update an organization.`,
-        });
-      }
-    }
-
     const [existingOrganizationEntity] =
       await this.organizationRepository.validatePresence(
         'id',
@@ -68,12 +57,17 @@ export class OrganizationService {
         entityManager,
       );
 
+    dto = this.getNextStatusForOrganization(dto, currentUser);
+
+    const { action, ...rest } = dto;
     const updateEntity: IOrganizationEntity = {
       ...existingOrganizationEntity,
-      ...dto,
+      ...rest ,
       updatedOn: new Date(),
     };
+    console.log('updateEntity', updateEntity);
 
+    // throw new BadRequestException({ key: 'Error', message: 'Lorem' });
     const updatedEntity = await this.organizationRepository.updateById(
       id,
       updateEntity,
@@ -117,5 +111,32 @@ export class OrganizationService {
     }
 
     return response;
+  }
+
+  getNextStatusForOrganization(
+    dto: IOrganizationUpdateDto,
+    currentUser: IUserEntity,
+  ): IOrganizationUpdateDto {
+    const propertiesOfDto: string[] = Object.keys(dto);
+    if (
+      propertiesOfDto &&
+      propertiesOfDto.length === 1 &&
+      propertiesOfDto[0] === 'action'
+    ) {
+      console.log('currentUser', currentUser);
+      if (currentUser.role !== UserRolesEnum.TOAA) {
+        throw new BadRequestException({
+          key: 'role',
+          message: `Only user with role: ${UserRolesEnum.TOAA} can update an organization.`,
+        });
+      }
+    }
+
+    const nextStatus: OrganizationStatusEnum =
+      organizationFlow[dto.action as OrganizationActionEnum].return();
+
+    dto.status = nextStatus;
+
+    return dto;
   }
 }

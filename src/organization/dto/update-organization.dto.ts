@@ -1,6 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
 import { IOrganizationUpdateDto } from '../interfaces/organization.dtos.interface';
+import { OrganizationStatusEnum } from '../enums/organization.status.enum';
+import { OrganizationActionEnum } from '../enums/organization.action.enum';
 
 export class UpdateOrganizationDto implements IOrganizationUpdateDto {
   @ApiProperty({
@@ -102,4 +104,12 @@ export class UpdateOrganizationDto implements IOrganizationUpdateDto {
   @IsString()
   @MaxLength(128)
   country?: string;
+
+  @IsEnum(OrganizationActionEnum)
+  @ApiProperty({
+    example: OrganizationActionEnum.APPROVE,
+    enum: OrganizationActionEnum,
+    description: 'Action to be performed',
+  })
+  action: OrganizationActionEnum;
 }

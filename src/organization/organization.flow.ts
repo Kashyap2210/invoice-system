@@ -1,13 +1,16 @@
 import { OrganizationActionEnum } from './enums/organization.action.enum';
 import { OrganizationStatusEnum } from './enums/organization.status.enum';
 
-export type IOrganizationFlowConfig = {
+export type IOrganizationFlow = {
   [K in OrganizationActionEnum]: {
     return: () => OrganizationStatusEnum;
   };
 };
 
-export const organizationFlow: IOrganizationFlowConfig = {
+export const organizationFlow = {
+  [OrganizationActionEnum.PENDING]: {
+    return: () => OrganizationStatusEnum.PENDING,
+  },
   [OrganizationActionEnum.APPROVE]: {
     return: () => OrganizationStatusEnum.APPROVED,
   },

@@ -57,12 +57,16 @@ export class OrganizationService {
         entityManager,
       );
 
-    dto = this.getNextStatusForOrganization(dto, currentUser);
+    dto = this.getNextStatusForOrganization(
+      dto,
+      existingOrganizationEntity,
+      currentUser,
+    );
 
     const { action, ...rest } = dto;
     const updateEntity: IOrganizationEntity = {
       ...existingOrganizationEntity,
-      ...rest ,
+      ...rest,
       updatedOn: new Date(),
     };
     console.log('updateEntity', updateEntity);
@@ -115,6 +119,7 @@ export class OrganizationService {
 
   getNextStatusForOrganization(
     dto: IOrganizationUpdateDto,
+    existingOrganizationEntity: IOrganizationEntity,
     currentUser: IUserEntity,
   ): IOrganizationUpdateDto {
     const propertiesOfDto: string[] = Object.keys(dto);
@@ -132,11 +137,28 @@ export class OrganizationService {
       }
     }
 
-    const nextStatus: OrganizationStatusEnum =
-      organizationFlow[dto.action as OrganizationActionEnum].return();
+    const validActionConfig =
+      organizationFlow[
+        existingOrganizationEntity.status as OrganizationStatusEnum
+      ].validActions;
+    if (!validActionConfig) {
+      throw new BadRequestException({
+        key: 'action',
+        message: `No configuration found for action: ${dto.action}`,
+      });
+    }
+    console.log('validActionConfig', validActionConfig);
 
-    dto.status = nextStatus;
+    const nextStatusFromAction = validActionConfig[dto.action];
+    if (!nextStatusFromAction) {
+      throw new BadRequestException({
+        key: 'status',
+        message: `Action ${dto.action} is not allowed for current state.`,
+      });
+    }
+    console.log('nextStatusFromAction', nextStatusFromAction);
 
+    dto.status = nextStatusFromAction.return();
     return dto;
   }
 }

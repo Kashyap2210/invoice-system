@@ -2,25 +2,59 @@ import { OrganizationActionEnum } from './enums/organization.action.enum';
 import { OrganizationStatusEnum } from './enums/organization.status.enum';
 
 export type IOrganizationFlow = {
-  [K in OrganizationActionEnum]: {
-    return: () => OrganizationStatusEnum;
+  [K in OrganizationStatusEnum]: {
+    validActions: {
+      [E in OrganizationActionEnum]?: {
+        return: () => OrganizationStatusEnum;
+      };
+    };
   };
 };
 
-export const organizationFlow = {
-  [OrganizationActionEnum.PENDING]: {
-    return: () => OrganizationStatusEnum.PENDING,
+export const organizationFlow: IOrganizationFlow = {
+  [OrganizationStatusEnum.PENDING]: {
+    validActions: {
+      [OrganizationActionEnum.APPROVE]: {
+        return: () => OrganizationStatusEnum.APPROVED,
+      },
+      [OrganizationActionEnum.REJECT]: {
+        return: () => OrganizationStatusEnum.REJECTED,
+      },
+      [OrganizationActionEnum.SUSPEND]: {
+        return: () => OrganizationStatusEnum.SUSPENDED,
+      },
+      [OrganizationActionEnum.DELETE]: {
+        return: () => OrganizationStatusEnum.DELETED,
+      },
+      [OrganizationActionEnum.PENDING]: {
+        return: () => OrganizationStatusEnum.PENDING,
+      },
+    },
   },
-  [OrganizationActionEnum.APPROVE]: {
-    return: () => OrganizationStatusEnum.APPROVED,
+  [OrganizationStatusEnum.APPROVED]: {
+    validActions: {
+      [OrganizationActionEnum.SUSPEND]: {
+        return: () => OrganizationStatusEnum.SUSPENDED,
+      },
+      [OrganizationActionEnum.DELETE]: {
+        return: () => OrganizationStatusEnum.DELETED,
+      },
+    },
   },
-  [OrganizationActionEnum.REJECT]: {
-    return: () => OrganizationStatusEnum.REJECTED,
+  [OrganizationStatusEnum.SUSPENDED]: {
+    validActions: {
+      [OrganizationActionEnum.APPROVE]: {
+        return: () => OrganizationStatusEnum.APPROVED,
+      },
+      [OrganizationActionEnum.DELETE]: {
+        return: () => OrganizationStatusEnum.DELETED,
+      },
+    },
   },
-  [OrganizationActionEnum.SUSPEND]: {
-    return: () => OrganizationStatusEnum.SUSPENDED,
+  [OrganizationStatusEnum.REJECTED]: {
+    validActions: {},
   },
-  [OrganizationActionEnum.DELETE]: {
-    return: () => OrganizationStatusEnum.DELETED,
+  [OrganizationStatusEnum.DELETED]: {
+    validActions: {},
   },
 };

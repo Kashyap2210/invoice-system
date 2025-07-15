@@ -1,6 +1,5 @@
-import { CurrencyEnum } from '@src/enums/currency.enum';
 import { AuditColumnEntity } from '@src/helpers/audit-column.entity';
-import { IRateEntity } from 'invoice-system-common';
+import { CurrencyEnum, IRateEntity } from 'invoice-system-common';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity('rate')

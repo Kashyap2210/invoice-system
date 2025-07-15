@@ -1,9 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManagerBaseService } from '@src/helpers/entity.base.manager';
 import { EntityManager } from 'typeorm';
-import { IUserCreateDto } from '../interfaces/user.dto.interface';
-import { IUserEntity } from '../interfaces/user.entity.interface';
 import { UserEntity } from '../entities/user.entity';
+import { IUserCreateDto, IUserEntity } from 'invoice-system-common';
 
 @Injectable()
 export class UserRepository extends EntityManagerBaseService<UserEntity> {

@@ -8,8 +8,7 @@ import {
   IsString,
   MaxLength,
 } from 'class-validator';
-import { UserRolesEnum } from '../enum/user.role.enum';
-import { IUserCreateDto } from '../interfaces/user.dto.interface';
+import { IUserCreateDto, UserRolesEnum } from 'invoice-system-common';
 
 export class CreateUserDto implements IUserCreateDto {
   @ApiProperty({

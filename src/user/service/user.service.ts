@@ -1,14 +1,8 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { EntityManager } from 'typeorm';
-import { UserRolesEnum } from '../enum/user.role.enum';
-import {
-  IUserCreateDto,
-  IUserEntityFilterDto,
-  IUserUpdateDto,
-} from '../interfaces/user.dto.interface';
-import { IUserEntity } from '../interfaces/user.entity.interface';
 import { UserRepository } from '../repository/user.repository';
+import { IUserCreateDto, IUserEntity, IUserEntityFilterDto, IUserUpdateDto, UserRolesEnum } from 'invoice-system-common';
 
 @Injectable()
 export class UserService {

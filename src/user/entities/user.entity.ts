@@ -1,7 +1,6 @@
 import { AuditColumnEntity } from '@src/helpers/audit-column.entity';
+import { IUserEntity, UserRolesEnum } from 'invoice-system-common';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
-import { IUserEntity } from '../interfaces/user.entity.interface';
-import { UserRolesEnum } from '../enum/user.role.enum';
 
 @Entity('user')
 export class UserEntity extends AuditColumnEntity implements IUserEntity {

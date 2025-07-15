@@ -2,8 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { EntityManagerBaseService } from "@src/helpers/entity.base.manager";
 import { EntityManager } from "typeorm";
 import { RateEntity } from "../entities/rate.entity";
-import { IRateCreateDto } from "../interfaces/rate.dto.interface";
-import { IRateEntity } from "../interfaces/rate.entity.interface";
+import { IRateCreateDto, IRateEntity } from "invoice-system-common";
 
 @Injectable()
 export class RateRepository extends EntityManagerBaseService<IRateEntity> {

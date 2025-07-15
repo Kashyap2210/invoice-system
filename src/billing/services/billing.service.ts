@@ -4,7 +4,7 @@ import { ClientService } from '@src/client/services/client.service';
 import { TemplateNameEnum } from '@src/document/enums/template.enum';
 import { DocumentService } from '@src/document/services/document.service';
 import { SupabaseService } from '@src/document/services/supabase.service';
-import { OrganizationService } from '@src/organization/organization.service';
+import { OrganizationService } from '@src/organization/service/organization.service';
 import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
 import { format } from 'date-fns';
 import { EntityManager } from 'typeorm';

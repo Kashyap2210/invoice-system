@@ -1,5 +1,7 @@
-import { OrganizationActionEnum } from './enums/organization.action.enum';
-import { OrganizationStatusEnum } from './enums/organization.status.enum';
+import {
+  OrganizationActionEnum,
+  OrganizationStatusEnum,
+} from 'invoice-system-common';
 
 export type IOrganizationFlow = {
   [K in OrganizationStatusEnum]: {

@@ -6,7 +6,7 @@ import {
   IsString,
   MaxLength,
 } from 'class-validator';
-import { IClientUpdateDto } from '../interfaces/client.dto.interface';
+import { IClientUpdateDto } from 'invoice-system-common';
 
 export class ClientUpdateDto implements IClientUpdateDto {
   @ApiPropertyOptional({

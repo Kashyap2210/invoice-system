@@ -15,7 +15,7 @@ import {
 } from '@nestjs/swagger';
 import { CurrentUser } from '@src/decorators/currentUser.decorator';
 import { AuthGuard } from '@src/guards/auth.guard';
-import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
+import { IUserEntity } from 'invoice-system-common';
 import { CreateClientDto } from '../dto/create-client.dto';
 import { SearchClientDto } from '../dto/search-client.dto';
 import { ClientUpdateDto } from '../dto/update-client.dto';

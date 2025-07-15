@@ -1,13 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
 import { EntityManager } from 'typeorm';
-import {
-  IClientCreateDto,
-  IClientEntityFilterDto,
-  IClientUpdateDto,
-} from '../interfaces/client.dto.interface';
-import { IClientEntity } from '../interfaces/client.entity.interface';
 import { ClientRepository } from '../repositories/client.repository';
+import { IClientCreateDto, IClientEntity, IClientEntityFilterDto, IClientUpdateDto, IUserEntity } from 'invoice-system-common';
 
 @Injectable()
 export class ClientService {

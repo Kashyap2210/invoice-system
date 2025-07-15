@@ -6,7 +6,7 @@ import {
   IsString,
   MaxLength,
 } from 'class-validator';
-import { IClientEntityFilterDto } from '../interfaces/client.dto.interface';
+import { IClientEntityFilterDto } from 'invoice-system-common';
 
 export class SearchClientDto implements IClientEntityFilterDto {
   @ApiProperty({

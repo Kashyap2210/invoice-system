@@ -1,7 +1,8 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
-import { IOrganizationEntity } from '../interfaces/organization.entity.interface';
-import { AuditColumnEntity } from '@src/helpers/audit-column.entity';
 import { TemplateNameEnum } from '@src/document/enums/template.enum';
+import { AuditColumnEntity } from '@src/helpers/audit-column.entity';
+import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { OrganizationStatusEnum } from '../enums/organization.status.enum';
+import { IOrganizationEntity } from '../interfaces/organization.entity.interface';
 
 @Entity('organization')
 export class OrganizationEntity
@@ -91,4 +92,12 @@ export class OrganizationEntity
     nullable: true,
   })
   templateName?: TemplateNameEnum;
+
+  @Column({
+    type: 'enum',
+    name: 'status',
+    enum: OrganizationStatusEnum,
+    default: OrganizationStatusEnum.PENDING,
+  })
+  status: OrganizationStatusEnum;
 }

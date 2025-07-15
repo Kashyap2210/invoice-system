@@ -1,11 +1,28 @@
-import { Body, Controller, Param, Patch, Post } from '@nestjs/common';
-import { ApiBody, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { CurrentUser } from '@src/decorators/currentUser.decorator';
+import { AuthGuard } from '@src/guards/auth.guard';
+import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
 import { OrganizationSearchDto as SearchOrganizationDto } from './dto/search-organization.dto';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import { IOrganizationEntity } from './interfaces/organization.entity.interface';
 import { IOrganizationSearchResponse } from './interfaces/organization.response.interface';
 import { OrganizationService } from './organization.service';
+import { Roles, RolesGuard } from '@src/guards/role.guard';
+import { UserRolesEnum } from '@src/user/enum/user.role.enum';
 
 @ApiTags('organization')
 @Controller('organization')
@@ -38,14 +55,24 @@ export class OrganizationController {
     description:
       'Get updated organization entity with type IOrganizationEntity',
   })
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRolesEnum.OWNER, UserRolesEnum.TOAA)
   async update(
     @Param('id') id: string,
     @Body() updateOrganizationDto: UpdateOrganizationDto,
+    @CurrentUser() currentUser: IUserEntity,
   ): Promise<IOrganizationEntity> {
-    return this.organizationService.updateById(+id, updateOrganizationDto);
+    return this.organizationService.updateById(
+      +id,
+      currentUser,
+      updateOrganizationDto,
+    );
   }
 
   @Post('search')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRolesEnum.OWNER, UserRolesEnum.TOAA)
   @ApiBody({
     type: SearchOrganizationDto,
     description:

@@ -6,8 +6,7 @@ import {
   SetMetadata,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { UserRolesEnum } from '@src/user/enum/user.role.enum';
-import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
+import { IUserEntity, UserRolesEnum } from 'invoice-system-common';
 
 @Injectable()
 export class RolesGuard implements CanActivate {

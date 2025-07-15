@@ -1,20 +1,18 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { UserRolesEnum } from '@src/user/enum/user.role.enum';
+import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
+import { UserService } from '@src/user/service/user.service';
 import { EntityManager } from 'typeorm';
-import { UpdateOrganizationDto } from './dto/update-organization.dto';
+import { OrganizationStatusEnum } from './enums/organization.status.enum';
 import {
   IOrganizationCreateDto,
   IOrganizationEntityFilterDto,
   IOrganizationUpdateDto,
 } from './interfaces/organization.dtos.interface';
 import { IOrganizationEntity } from './interfaces/organization.entity.interface';
-import { OrganizationEntityRepository } from './repositories/organization.repository';
-import { UserService } from '@src/user/service/user.service';
-import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
 import { IOrganizationSearchResponse } from './interfaces/organization.response.interface';
-import { UserRolesEnum } from '@src/user/enum/user.role.enum';
-import { OrganizationStatusEnum } from './enums/organization.status.enum';
 import { organizationFlow } from './organization.flow';
-import { OrganizationActionEnum } from './enums/organization.action.enum';
+import { OrganizationEntityRepository } from './repositories/organization.repository';
 
 @Injectable()
 export class OrganizationService {
@@ -30,8 +28,6 @@ export class OrganizationService {
       entityManager,
     );
 
-    console.log('organizationEntityInstance', organizationEntityInstance);
-    // organizationEntityInstance.createdBy = organizationEntityInstance.updatedBy = currentUser.id
     organizationEntityInstance.createdBy =
       organizationEntityInstance.updatedBy = 7;
 
@@ -128,7 +124,6 @@ export class OrganizationService {
       propertiesOfDto.length === 1 &&
       propertiesOfDto[0] === 'action'
     ) {
-      console.log('currentUser', currentUser);
       if (currentUser.role !== UserRolesEnum.TOAA) {
         throw new BadRequestException({
           key: 'role',
@@ -147,7 +142,6 @@ export class OrganizationService {
         message: `No configuration found for action: ${dto.action}`,
       });
     }
-    console.log('validActionConfig', validActionConfig);
 
     const nextStatusFromAction = validActionConfig[dto.action];
     if (!nextStatusFromAction) {
@@ -156,7 +150,6 @@ export class OrganizationService {
         message: `Action ${dto.action} is not allowed for current state.`,
       });
     }
-    console.log('nextStatusFromAction', nextStatusFromAction);
 
     dto.status = nextStatusFromAction.return();
     return dto;

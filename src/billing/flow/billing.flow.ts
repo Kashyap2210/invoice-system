@@ -1,6 +1,8 @@
-import { BillingActionEnum } from '../enums/billing.action.enum';
-import { BillingStatusEnum } from '../enums/billing.status.enum';
-import { IBillingFlow } from '../interfaces/bliiling-flow.type';
+import {
+  BillingActionEnum,
+  BillingStatusEnum,
+  IBillingFlow,
+} from 'invoice-system-common';
 
 const billingFlow: IBillingFlow = {
   [BillingActionEnum.EDIT]: {

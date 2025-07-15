@@ -1,34 +1,21 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { IClientEntity } from '@src/client/interfaces/client.entity.interface';
 import { ClientService } from '@src/client/services/client.service';
-import { TemplateNameEnum } from '@src/document/enums/template.enum';
 import { DocumentService } from '@src/document/services/document.service';
 import { SupabaseService } from '@src/document/services/supabase.service';
 import { OrganizationService } from '@src/organization/service/organization.service';
-import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
 import { format } from 'date-fns';
 import { EntityManager } from 'typeorm';
 import { CreateBillingDto } from '../dto/create-billing.dto';
 import { SearchBillingDto } from '../dto/search-billing.dto';
 import { UpdateBillingDto } from '../dto/update-billing.dto';
-import { BillingActionEnum } from '../enums/billing.action.enum';
-import { BillingStatusEnum } from '../enums/billing.status.enum';
-import { BillingRateTenureEnum } from '../enums/tenure.enum';
 import billingFlow from '../flow/billing.flow';
-import { IBillingLineItemCreateDto } from '../interfaces/billing-line-item.dto.interface';
-import { IBillingLineItemEntity } from '../interfaces/billing-line-item.entity.interface';
-import { IBillingEntity } from '../interfaces/billing.entity.interface';
-import {
-  IBillingResponse,
-  IBillingSearchResponse,
-} from '../interfaces/billing.entity.response';
 import { BillingRepository } from '../repositories/billing.repository';
 import { BillingCreateTransaction } from '../transactions/billing.create.transaction';
 import { BillingUpdateTransaction } from '../transactions/billing.update.transaction';
 import { IBillingCreateTransactionInput } from '../transactions/interface/billing-create.transaction.interface';
 import { IBillingUpdateTransactionInput } from '../transactions/interface/billing-update.transaction.interface';
 import { BillingLineItemService } from './billing-line-item.service';
-import { IOrganizationEntity } from '@src/organization/interfaces/organization.entity.interface';
+import { BillingActionEnum, BillingRateTenureEnum, BillingStatusEnum, IBillingEntity, IBillingLineItemCreateDto, IBillingLineItemEntity, IBillingResponse, IBillingSearchResponse, IClientEntity, IOrganizationEntity, IUserEntity, TemplateNameEnum } from 'invoice-system-common';
 
 @Injectable()
 export class BillingService {

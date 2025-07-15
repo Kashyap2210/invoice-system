@@ -1,7 +1,6 @@
 import { AuditColumnEntity } from '@src/helpers/audit-column.entity';
+import { BillingLineItemStatusEnum, IBillingLineItemEntity } from 'invoice-system-common';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
-import { BillingLineItemStatusEnum } from '../enums/billing-line-item-status.enum';
-import { IBillingLineItemEntity } from '../interfaces/billing-line-item.entity.interface';
 
 @Entity('billing-line-item')
 export class BillingLineItemEntity

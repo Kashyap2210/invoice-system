@@ -5,17 +5,11 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { InventoryService } from '@src/inventory/services/inventory.service';
-import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
 import { EntityManager } from 'typeorm';
 import { CreateBillingLineItemDto } from '../dto/create-billing-line-item.dto';
-import {
-  IBillingLineItemCreateDto,
-  IBillingLineItemFilterDto,
-  IBillingLineItemUpdateDto,
-} from '../interfaces/billing-line-item.dto.interface';
-import { IBillingLineItemEntity } from '../interfaces/billing-line-item.entity.interface';
 import { BillingLineItemRepository } from '../repositories/billing-line-item.repository';
 import { BillingService } from './billing.service';
+import { IBillingLineItemCreateDto, IBillingLineItemEntity, IBillingLineItemFilterDto, IBillingLineItemUpdateDto, IUserEntity } from 'invoice-system-common';
 
 @Injectable()
 export class BillingLineItemService {

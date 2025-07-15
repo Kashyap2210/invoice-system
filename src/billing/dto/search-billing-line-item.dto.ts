@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsArray, IsOptional, IsPositive } from 'class-validator';
-import { IBillingLineItemFilterDto } from '../interfaces/billing-line-item.dto.interface';
+import { IBillingLineItemFilterDto } from 'invoice-system-common';
 
 export class SearchBillingLineItemDto implements IBillingLineItemFilterDto {
   @ApiProperty({

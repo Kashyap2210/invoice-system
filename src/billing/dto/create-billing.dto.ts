@@ -9,9 +9,8 @@ import {
   MaxLength,
   ValidateNested,
 } from 'class-validator';
-import { IBillingCreateDto } from '../interfaces/billing.dto.interface';
+import { BillingRateTenureEnum, IBillingCreateDto } from 'invoice-system-common';
 import { CreateBillingLineItemDto } from './create-billing-line-item.dto';
-import { BillingRateTenureEnum } from '../enums/tenure.enum';
 
 export class CreateBillingDto implements IBillingCreateDto {
   @ApiProperty({

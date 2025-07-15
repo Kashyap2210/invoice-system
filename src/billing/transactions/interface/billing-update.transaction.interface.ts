@@ -1,9 +1,11 @@
 import { UpdateBillingDto } from '@src/billing/dto/update-billing.dto';
-import { IBillingLineItemCreateDto } from '@src/billing/interfaces/billing-line-item.dto.interface';
-import { IBillingLineItemEntity } from '@src/billing/interfaces/billing-line-item.entity.interface';
-import { IBillingEntity } from '@src/billing/interfaces/billing.entity.interface';
-import { IBillingResponse } from '@src/billing/interfaces/billing.entity.response';
-import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
+import {
+  IBillingEntity,
+  IBillingLineItemCreateDto,
+  IBillingLineItemEntity,
+  IBillingResponse,
+  IUserEntity,
+} from 'invoice-system-common';
 
 export interface IBillingUpdateTransactionInput {
   id: number;

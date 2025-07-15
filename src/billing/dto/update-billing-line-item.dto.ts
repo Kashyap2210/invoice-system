@@ -1,7 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsPositive, IsString } from 'class-validator';
-import { BillingLineItemsActionEnum } from '../enums/billing-line-items-action.enum';
-import { IBillingLineItemUpdateDto } from '../interfaces/billing-line-item.dto.interface';
+import {
+  BillingLineItemsActionEnum,
+  IBillingLineItemUpdateDto,
+} from 'invoice-system-common';
 
 export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
   @ApiProperty({

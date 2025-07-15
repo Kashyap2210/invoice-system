@@ -1,5 +1,4 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IBillingEntityFilterDto } from '../interfaces/billing.dto.interface';
 import {
   IsArray,
   IsOptional,
@@ -7,6 +6,7 @@ import {
   IsString,
   MaxLength,
 } from 'class-validator';
+import { IBillingEntityFilterDto } from 'invoice-system-common';
 
 export class SearchBillingDto implements IBillingEntityFilterDto {
   @ApiProperty({

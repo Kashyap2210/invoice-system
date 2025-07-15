@@ -1,21 +1,21 @@
 import {
-    Body,
-    Controller,
-    Delete,
-    Param,
-    Patch,
-    Post,
-    UseGuards,
+  Body,
+  Controller,
+  Delete,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
 } from '@nestjs/common';
 import {
-    ApiBearerAuth,
-    ApiBody,
-    ApiOkResponse,
-    ApiTags,
+  ApiBearerAuth,
+  ApiBody,
+  ApiOkResponse,
+  ApiTags,
 } from '@nestjs/swagger';
 import { CurrentUser } from '@src/decorators/currentUser.decorator';
 import { AuthGuard } from '@src/guards/auth.guard';
-import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
+import { IUserEntity } from 'invoice-system-common';
 import { CreateCategoryDto } from '../dto/create-category.dto';
 import { SearchCategoryDto } from '../dto/search-category.dto';
 import { UpdateCategoryDto } from '../dto/update-category.dto';

@@ -2,8 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { EntityManagerBaseService } from '@src/helpers/entity.base.manager';
 import { EntityManager } from 'typeorm';
 import { InventoryEntity } from '../entities/inventory.entity';
-import { IInventoryCreateDto } from '../interfaces/inventory.dto.interface';
-import { IInventoryEntity } from '../interfaces/inventory.entity.interface';
+import { IInventoryCreateDto, IInventoryEntity } from 'invoice-system-common';
 
 @Injectable()
 export class InventoryRepository extends EntityManagerBaseService<IInventoryEntity> {

@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { ICategoryCreateDto } from "../interfaces/category.dto.interface";
-import { IsNumber, IsOptional, IsPositive, IsString, MaxLength } from "class-validator";
+import { IsOptional, IsString, MaxLength } from "class-validator";
+import { ICategoryCreateDto } from "invoice-system-common";
 
 export class CreateCategoryDto implements ICategoryCreateDto {
   @ApiProperty({

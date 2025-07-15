@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsPositive, IsString, MaxLength } from 'class-validator';
-import { IInventoryCreateDto } from '../interfaces/inventory.dto.interface';
+import { IInventoryCreateDto } from 'invoice-system-common';
 
 export class CreateInventoryDto implements IInventoryCreateDto {
   @ApiProperty({

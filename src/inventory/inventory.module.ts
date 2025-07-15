@@ -1,5 +1,7 @@
 import { forwardRef, Module } from '@nestjs/common';
 import { RateModule } from '@src/rate/rate.module';
+import { RateRepository } from '@src/rate/repositories/rate.repository';
+import { RateService } from '@src/rate/services/rate.service';
 import { UserRepository } from '@src/user/repository/user.repository';
 import { UserService } from '@src/user/service/user.service';
 import { CategoryController } from './controller/category.controller';
@@ -9,8 +11,6 @@ import { InventoryRepository } from './repositories/inventory.repository';
 import { CategoryService } from './services/category.service';
 import { InventoryService } from './services/inventory.service';
 import { InventoryDeleteTransaction } from './transactions/interfaces/inventory.delete.transaction';
-import { RateService } from '@src/rate/services/rate.service';
-import { RateRepository } from '@src/rate/repositories/rate.repository';
 
 @Module({
   imports: [forwardRef(() => RateModule)],

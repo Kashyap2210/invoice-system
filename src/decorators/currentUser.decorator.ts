@@ -1,5 +1,5 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
-import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
+import { IUserEntity } from 'invoice-system-common';
 
 export const CurrentUser = createParamDecorator(
   (data: unknown, ctx: ExecutionContext): IUserEntity => {

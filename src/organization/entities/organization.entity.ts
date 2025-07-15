@@ -1,6 +1,5 @@
-import { TemplateNameEnum } from '@src/document/enums/template.enum';
 import { AuditColumnEntity } from '@src/helpers/audit-column.entity';
-import { IOrganizationEntity, OrganizationStatusEnum } from 'invoice-system-common';
+import { IOrganizationEntity, OrganizationStatusEnum, TemplateNameEnum } from 'invoice-system-common';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity('organization')

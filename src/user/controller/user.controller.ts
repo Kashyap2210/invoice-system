@@ -21,6 +21,8 @@ import { SearchUserDto } from '../dto/search-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
 import { IUserEntity } from '../interfaces/user.entity.interface';
 import { UserService } from '../service/user.service';
+import { Roles, RolesGuard } from '@src/guards/role.guard';
+import { UserRolesEnum } from '../enum/user.role.enum';
 
 @ApiTags('users')
 @Controller('user')
@@ -35,14 +37,17 @@ export class UserController {
   @ApiOkResponse({
     description: 'Get created user entity with type IUserEntity',
   })
+  // @UseGuards(AuthGuard, RolesGuard)
+  // @Roles(UserRolesEnum.OWNER, UserRolesEnum.TOAA)
   @SanitizeResponse(['password'])
   async createUser(@Body() dto: CreateUserDto) {
     return this.userService.create(dto);
   }
 
   @Patch(':id')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRolesEnum.OWNER, UserRolesEnum.TOAA)
   @ApiBearerAuth('access-token')
-  @UseGuards(AuthGuard)
   @ApiBody({
     type: UpdateUserDto,
     description: 'Update user entity with request body of type IUserUpdateDto',
@@ -60,6 +65,8 @@ export class UserController {
   }
 
   @Post('search')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRolesEnum.OWNER, UserRolesEnum.TOAA)
   @ApiBearerAuth('access-token')
   @UseGuards(AuthGuard)
   @ApiBody({
@@ -79,6 +86,8 @@ export class UserController {
   }
 
   @Delete(':id')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRolesEnum.OWNER, UserRolesEnum.TOAA)
   @ApiBearerAuth('access-token')
   @UseGuards(AuthGuard)
   @ApiOkResponse({

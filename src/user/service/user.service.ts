@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { EntityManager } from 'typeorm';
+import { UserRolesEnum } from '../enum/user.role.enum';
 import {
   IUserCreateDto,
   IUserEntityFilterDto,
@@ -13,7 +14,18 @@ import { UserRepository } from '../repository/user.repository';
 export class UserService {
   constructor(private readonly userRepository: UserRepository) {}
 
-  async create(dto: IUserCreateDto, entityManager?: EntityManager) {
+  async create(
+    dto: IUserCreateDto,
+    currentUser?: IUserEntity,
+    entityManager?: EntityManager,
+  ) {
+    if (dto.role === UserRolesEnum.STAFF && !currentUser) {
+      throw new BadRequestException({
+        key: 'currentUser',
+        message: 'Only owner of organization can create a staff member',
+      });
+    }
+
     const existingUserByPhoneNumber: IUserEntity[] =
       await this.userRepository.getByFilter(
         {
@@ -95,6 +107,7 @@ export class UserService {
         message: 'User must be logged in to edit details.',
       });
     }
+
     if (dto.emailId) {
       const existingUserByEmail: IUserEntity[] =
         await this.userRepository.getByFilter(

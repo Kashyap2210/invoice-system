@@ -21,6 +21,8 @@ import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import { IOrganizationEntity } from './interfaces/organization.entity.interface';
 import { IOrganizationSearchResponse } from './interfaces/organization.response.interface';
 import { OrganizationService } from './organization.service';
+import { Roles, RolesGuard } from '@src/guards/role.guard';
+import { UserRolesEnum } from '@src/user/enum/user.role.enum';
 
 @ApiTags('organization')
 @Controller('organization')
@@ -54,7 +56,8 @@ export class OrganizationController {
       'Get updated organization entity with type IOrganizationEntity',
   })
   @ApiBearerAuth('access-token')
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRolesEnum.OWNER, UserRolesEnum.TOAA)
   async update(
     @Param('id') id: string,
     @Body() updateOrganizationDto: UpdateOrganizationDto,
@@ -68,6 +71,8 @@ export class OrganizationController {
   }
 
   @Post('search')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRolesEnum.OWNER, UserRolesEnum.TOAA)
   @ApiBody({
     type: SearchOrganizationDto,
     description:

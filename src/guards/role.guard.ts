@@ -26,7 +26,7 @@ export class RolesGuard implements CanActivate {
 
     // Get allowed roles from route metadata
     const requiredRoles = this.reflector.getAllAndOverride<UserRolesEnum[]>(
-      'roles',
+      ROLES_KEY,
       [context.getHandler(), context.getClass()],
     );
 
@@ -44,6 +44,8 @@ export class RolesGuard implements CanActivate {
   }
 }
 
+export const ROLES_KEY = 'roles';
+
 export const Roles = (...roles: UserRolesEnum[]): MethodDecorator => {
-  return SetMetadata('roles', roles);
+  return SetMetadata(ROLES_KEY, roles);
 };

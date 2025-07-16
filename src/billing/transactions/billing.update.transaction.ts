@@ -1,14 +1,8 @@
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
-import { TemplateNameEnum } from '@src/document/enums/template.enum';
 import { DocumentService } from '@src/document/services/document.service';
 import { SupabaseService } from '@src/document/services/supabase.service';
 import { BaseTransaction } from '@src/helpers/base.transaction';
 import { DataSource, EntityManager } from 'typeorm';
-import { BillingLineItemStatusEnum } from '../enums/billing-line-item-status.enum';
-import { BillingLineItemsActionEnum } from '../enums/billing-line-items-action.enum';
-import { BillingActionEnum } from '../enums/billing.action.enum';
-import { IBillingLineItemEntity } from '../interfaces/billing-line-item.entity.interface';
-import { IBillingEntity } from '../interfaces/billing.entity.interface';
 import { BillingRepository } from '../repositories/billing.repository';
 import { BillingLineItemService } from '../services/billing-line-item.service';
 import { BillingService } from '../services/billing.service';
@@ -16,6 +10,14 @@ import {
   IBillingUpdateTransactionInput,
   IBillingUpdateTransactionOutput,
 } from './interface/billing-update.transaction.interface';
+import {
+  BillingActionEnum,
+  BillingLineItemsActionEnum,
+  BillingLineItemStatusEnum,
+  IBillingEntity,
+  IBillingLineItemEntity,
+  TemplateNameEnum,
+} from 'invoice-system-common';
 
 @Injectable()
 export class BillingUpdateTransaction extends BaseTransaction<

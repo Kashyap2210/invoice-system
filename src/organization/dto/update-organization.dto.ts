@@ -1,8 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
-import { IOrganizationUpdateDto } from '../interfaces/organization.dtos.interface';
-import { OrganizationStatusEnum } from '../enums/organization.status.enum';
-import { OrganizationActionEnum } from '../enums/organization.action.enum';
+import { IOrganizationUpdateDto, OrganizationActionEnum } from 'invoice-system-common';
 
 export class UpdateOrganizationDto implements IOrganizationUpdateDto {
   @ApiProperty({

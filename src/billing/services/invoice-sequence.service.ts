@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
 import { EntityManager } from 'typeorm';
+import { InvoiceSequenceRepository } from '../repositories/invoice-sequence.repository';
 import {
+  IInvoiceSequenceEntity,
   IInvoiceSequenceEntityFilterDto,
   IInvoiceSqeuenceEntityCreateDto,
-} from '../interfaces/invoice-sequence.dto.interface';
-import { IInvoiceSequenceEntity } from '../interfaces/invoice-sequence.entity.interface';
-import { InvoiceSequenceRepository } from '../repositories/invoice-sequence.repository';
+  IUserEntity,
+} from 'invoice-system-common';
 
 @Injectable()
 export class InvoiceSequenceService {

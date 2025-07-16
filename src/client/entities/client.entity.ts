@@ -1,6 +1,6 @@
 import { AuditColumnEntity } from '@src/helpers/audit-column.entity';
+import { IClientEntity } from 'invoice-system-common';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
-import { IClientEntity } from '../interfaces/client.entity.interface';
 
 @Entity('client')
 export class ClientEntity extends AuditColumnEntity implements IClientEntity {

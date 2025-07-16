@@ -1,7 +1,6 @@
-import { CurrencyEnum } from '@src/enums/currency.enum';
 import { AuditColumnEntity } from '@src/helpers/audit-column.entity';
+import { CurrencyEnum, IRateEntity } from 'invoice-system-common';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
-import { IRateEntity } from '../interfaces/rate.entity.interface';
 
 @Entity('rate')
 export class RateEntity extends AuditColumnEntity implements IRateEntity {

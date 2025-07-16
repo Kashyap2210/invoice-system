@@ -4,17 +4,10 @@ import {
   Inject,
   Injectable,
 } from '@nestjs/common';
-import { IInventoryEntity } from '@src/inventory/interfaces/inventory.entity.interface';
 import { InventoryService } from '@src/inventory/services/inventory.service';
-import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
 import { EntityManager } from 'typeorm';
-import {
-  IRateCreateDto,
-  IRateEntityFilterDto,
-  IRateUpdateDto,
-} from '../interfaces/rate.dto.interface';
-import { IRateEntity } from '../interfaces/rate.entity.interface';
 import { RateRepository } from '../repositories/rate.repository';
+import { IInventoryEntity, IRateCreateDto, IRateEntity, IRateEntityFilterDto, IRateUpdateDto, IUserEntity } from 'invoice-system-common';
 
 @Injectable()
 export class RateService {

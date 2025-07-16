@@ -1,18 +1,9 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { UserRolesEnum } from '@src/user/enum/user.role.enum';
-import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
 import { UserService } from '@src/user/service/user.service';
+import { IOrganizationCreateDto, IOrganizationEntity, IOrganizationEntityFilterDto, IOrganizationSearchResponse, IOrganizationUpdateDto, IUserEntity, OrganizationStatusEnum, UserRolesEnum } from 'invoice-system-common';
 import { EntityManager } from 'typeorm';
-import { OrganizationStatusEnum } from './enums/organization.status.enum';
-import {
-  IOrganizationCreateDto,
-  IOrganizationEntityFilterDto,
-  IOrganizationUpdateDto,
-} from './interfaces/organization.dtos.interface';
-import { IOrganizationEntity } from './interfaces/organization.entity.interface';
-import { IOrganizationSearchResponse } from './interfaces/organization.response.interface';
-import { organizationFlow } from './organization.flow';
-import { OrganizationEntityRepository } from './repositories/organization.repository';
+import { organizationFlow } from '../organization.flow';
+import { OrganizationEntityRepository } from '../repositories/organization.repository';
 
 @Injectable()
 export class OrganizationService {

@@ -2,8 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { EntityManagerBaseService } from '@src/helpers/entity.base.manager';
 import { EntityManager } from 'typeorm';
 import { BillingEntity } from '../entities/billing.entity';
-import { IBillingCreateDto } from '../interfaces/billing.dto.interface';
-import { IBillingEntity } from '../interfaces/billing.entity.interface';
+import { IBillingCreateDto, IBillingEntity } from 'invoice-system-common';
 
 @Injectable()
 export class BillingRepository extends EntityManagerBaseService<IBillingEntity> {

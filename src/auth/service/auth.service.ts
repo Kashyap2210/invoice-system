@@ -2,9 +2,8 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UserService } from '@src/user/service/user.service';
 import * as bcrypt from 'bcrypt';
+import { ILoginDto, ILoginResponse } from 'invoice-system-common';
 import { EntityManager } from 'typeorm';
-import { ILoginDto } from '../interfaces/login.dto.interface';
-import { ILoginResponse } from '../interfaces/login.response.interface';
 
 @Injectable()
 export class AuthService {
@@ -24,6 +23,12 @@ export class AuthService {
       undefined,
       entityManager,
     );
+    if (!user) {
+      throw new BadRequestException({
+        key: 'username',
+        message: `User with name: ${dto.username} not found. Please try a valid username.`,
+      });
+    }
 
     const hashedPassword = await bcrypt.compare(dto.password, user.password);
 
@@ -36,10 +41,10 @@ export class AuthService {
 
     const payload = { userId: user.id, username: user.username };
 
-    const { password, ...result } = user;
+    console.log(payload);
     return {
       accessToken: await this.jwtService.signAsync(payload),
-      currentUser: result,
+      currentUser: user,
     };
   }
 }

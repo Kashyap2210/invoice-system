@@ -19,10 +19,9 @@ import { SanitizeResponse } from '@src/helpers/interceptors/password.omit.interc
 import { CreateUserDto } from '../dto/create-user.dto';
 import { SearchUserDto } from '../dto/search-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
-import { IUserEntity } from '../interfaces/user.entity.interface';
 import { UserService } from '../service/user.service';
 import { Roles, RolesGuard } from '@src/guards/role.guard';
-import { UserRolesEnum } from '../enum/user.role.enum';
+import { IUserEntity, UserRolesEnum } from 'invoice-system-common';
 
 @ApiTags('users')
 @Controller('user')

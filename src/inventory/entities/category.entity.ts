@@ -1,6 +1,6 @@
-import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
 import { AuditColumnEntity } from '@src/helpers/audit-column.entity';
-import { ICategoryEntity } from '../interfaces/category.entity.interface';
+import { ICategoryEntity } from 'invoice-system-common';
+import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity('category')
 export class CategoryEntity extends AuditColumnEntity implements ICategoryEntity {

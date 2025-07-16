@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { IsArray, IsOptional, IsPositive } from "class-validator";
-import { IRateEntityFilterDto } from "../interfaces/rate.dto.interface";
+import { IRateEntityFilterDto } from "invoice-system-common";
 
 export class SearchRateDto implements IRateEntityFilterDto {
   @ApiProperty({

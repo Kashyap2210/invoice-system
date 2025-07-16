@@ -1,5 +1,5 @@
+import { IAuditColumnEntity } from 'invoice-system-common';
 import { Column } from 'typeorm';
-import { IAuditColumnEntity } from './interfaces/audit-column.entity.interface';
 
 export class AuditColumnEntity implements IAuditColumnEntity {
   @Column({

@@ -1,13 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
   IsEmail,
-  IsNumber,
   IsOptional,
   IsPositive,
   IsString,
-  MaxLength,
+  MaxLength
 } from 'class-validator';
-import { IClientCreateDto } from '../interfaces/client.dto.interface';
+import { IClientCreateDto } from 'invoice-system-common';
 
 export class CreateClientDto implements IClientCreateDto {
   @ApiProperty({

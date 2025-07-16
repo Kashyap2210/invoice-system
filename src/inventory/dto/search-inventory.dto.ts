@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsArray, IsOptional, IsPositive } from 'class-validator';
-import { IInventoryEntityFilterDto } from '../interfaces/inventory.dto.interface';
+import { IInventoryEntityFilterDto } from 'invoice-system-common';
 
 export class SearchInventoryDto implements IInventoryEntityFilterDto {
   @ApiProperty({

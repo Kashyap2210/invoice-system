@@ -10,8 +10,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { BillingActionEnum } from '../enums/billing.action.enum';
-import { IBillingUpdateDto } from '../interfaces/billing.dto.interface';
+import { BillingActionEnum, IBillingUpdateDto } from 'invoice-system-common';
 import { UpdateBillingLineItemDto } from './update-billing-line-item.dto';
 
 export class UpdateBillingDto implements IBillingUpdateDto {

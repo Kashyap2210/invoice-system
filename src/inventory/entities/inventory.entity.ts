@@ -1,6 +1,6 @@
-import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
 import { AuditColumnEntity } from '@src/helpers/audit-column.entity';
-import { IInventoryEntity } from '../interfaces/inventory.entity.interface';
+import { IInventoryEntity } from 'invoice-system-common';
+import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity('inventory')
 export class InventoryEntity

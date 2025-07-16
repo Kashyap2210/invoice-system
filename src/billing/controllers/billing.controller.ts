@@ -4,7 +4,6 @@ import {
   Param,
   Patch,
   Post,
-  Res,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -15,15 +14,10 @@ import {
 } from '@nestjs/swagger';
 import { CurrentUser } from '@src/decorators/currentUser.decorator';
 import { AuthGuard } from '@src/guards/auth.guard';
-import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
-import { Response } from 'express';
+import { IBillingResponse, IBillingSearchResponse, IUserEntity } from 'invoice-system-common';
 import { CreateBillingDto } from '../dto/create-billing.dto';
 import { SearchBillingDto } from '../dto/search-billing.dto';
 import { UpdateBillingDto } from '../dto/update-billing.dto';
-import {
-  IBillingResponse,
-  IBillingSearchResponse,
-} from '../interfaces/billing.entity.response';
 import { BillingService } from '../services/billing.service';
 
 @ApiTags('billing')

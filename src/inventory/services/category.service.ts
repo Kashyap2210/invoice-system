@@ -1,12 +1,12 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { IUserEntity } from '@src/user/interfaces/user.entity.interface';
-import { EntityManager } from 'typeorm';
 import {
   ICategoryCreateDto,
+  ICategoryEntity,
   ICategoryEntityFilterDto,
   ICategoryUpdateDto,
-} from '../interfaces/category.dto.interface';
-import { ICategoryEntity } from '../interfaces/category.entity.interface';
+  IUserEntity,
+} from 'invoice-system-common';
+import { EntityManager } from 'typeorm';
 import { CategoryRepository } from '../repositories/category.repository';
 
 @Injectable()

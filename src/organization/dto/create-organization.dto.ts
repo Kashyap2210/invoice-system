@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString, MaxLength } from 'class-validator';
-import { IOrganizationCreateDto } from '../interfaces/organization.dtos.interface';
+import { IOrganizationCreateDto } from 'invoice-system-common';
 
 export class CreateOrganizationDto implements IOrganizationCreateDto {
   @ApiProperty({

@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { ICategoryUpdateDto } from '../interfaces/category.dto.interface';
-import { IsOptional, IsPositive, IsString, MaxLength } from 'class-validator';
+import { IsOptional, IsString, MaxLength } from 'class-validator';
+import { ICategoryUpdateDto } from 'invoice-system-common';
 
 export class UpdateCategoryDto implements ICategoryUpdateDto {
   @ApiProperty({

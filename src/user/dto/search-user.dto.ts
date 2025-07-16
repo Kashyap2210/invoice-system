@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsArray, IsOptional, IsPositive } from 'class-validator';
-import { IUserEntityFilterDto } from '../interfaces/user.dto.interface';
+import { IUserEntityFilterDto } from 'invoice-system-common';
 
 export class SearchUserDto implements IUserEntityFilterDto {
   @ApiProperty({

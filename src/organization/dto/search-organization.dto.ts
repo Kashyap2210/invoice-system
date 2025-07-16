@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsArray, IsOptional, IsPositive } from 'class-validator';
-import { IOrganizationEntityFilterDto } from '../interfaces/organization.dtos.interface';
+import { IOrganizationEntityFilterDto } from 'invoice-system-common';
 
 export class OrganizationSearchDto implements IOrganizationEntityFilterDto {
   @ApiProperty({

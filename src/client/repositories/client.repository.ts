@@ -1,9 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManagerBaseService } from '@src/helpers/entity.base.manager';
-import { ClientEntity } from '../entities/client.entity';
-import { IClientEntity } from '../interfaces/client.entity.interface';
-import { IClientCreateDto } from '../interfaces/client.dto.interface';
+import { IClientCreateDto, IClientEntity } from 'invoice-system-common';
 import { EntityManager } from 'typeorm';
+import { ClientEntity } from '../entities/client.entity';
 
 @Injectable()
 export class ClientRepository extends EntityManagerBaseService<IClientEntity> {

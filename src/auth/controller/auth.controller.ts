@@ -15,8 +15,8 @@ import {
 import { AuthGuard } from '@src/guards/auth.guard';
 import { SanitizeResponse } from '@src/helpers/interceptors/password.omit.interceptor';
 import { LoginDto } from '../dto/login.dto';
-import { ILoginResponse } from '../interfaces/login.response.interface';
 import { AuthService } from '../service/auth.service';
+import { ILoginResponse } from 'invoice-system-common';
 
 @ApiTags('auth')
 @Controller('auth')

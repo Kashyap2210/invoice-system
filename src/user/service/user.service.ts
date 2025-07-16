@@ -1,14 +1,14 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { EntityManager } from 'typeorm';
-import { UserRolesEnum } from '../enum/user.role.enum';
+import { UserRepository } from '../repository/user.repository';
 import {
   IUserCreateDto,
+  IUserEntity,
   IUserEntityFilterDto,
   IUserUpdateDto,
-} from '../interfaces/user.dto.interface';
-import { IUserEntity } from '../interfaces/user.entity.interface';
-import { UserRepository } from '../repository/user.repository';
+  UserRolesEnum,
+} from 'invoice-system-common';
 
 @Injectable()
 export class UserService {
@@ -247,6 +247,7 @@ export class UserService {
     //     message: 'User must be logged in to edit details.',
     //   });
     // }
+    console.log('dto 1', dto);
     if (currentUser) {
       return this.userRepository.getByFilter(
         { ...dto, organizationId: [currentUser.organizationId] },

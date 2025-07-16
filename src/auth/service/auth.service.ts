@@ -35,10 +35,9 @@ export class AuthService {
 
     const payload = { userId: user.id, username: user.username };
 
-    const { password, ...result } = user;
     return {
       accessToken: await this.jwtService.signAsync(payload),
-      currentUser: result,
+      currentUser: user,
     };
   }
 }

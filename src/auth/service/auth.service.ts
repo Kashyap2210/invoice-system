@@ -23,6 +23,12 @@ export class AuthService {
       undefined,
       entityManager,
     );
+    if (!user) {
+      throw new BadRequestException({
+        key: 'username',
+        message: `User with name: ${dto.username} not found. Please try a valid username.`,
+      });
+    }
 
     const hashedPassword = await bcrypt.compare(dto.password, user.password);
 
@@ -35,6 +41,7 @@ export class AuthService {
 
     const payload = { userId: user.id, username: user.username };
 
+    console.log(payload);
     return {
       accessToken: await this.jwtService.signAsync(payload),
       currentUser: user,

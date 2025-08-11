@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import { IsEnum, IsOptional, IsPositive, IsString } from 'class-validator';
 import { CurrencyEnum, IRateUpdateDto } from 'invoice-system-common';
 
@@ -31,6 +32,7 @@ export class UpdateRateDto implements IRateUpdateDto {
   @IsPositive()
   organizationId?: number;
 
+  @Type(() => Number)
   @ApiProperty({
     example: 199.99,
     description: 'Rate value',

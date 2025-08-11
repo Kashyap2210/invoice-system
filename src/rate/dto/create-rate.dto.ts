@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import { IsEnum, IsPositive, IsString } from 'class-validator';
 import { CurrencyEnum, IRateCreateDto } from 'invoice-system-common';
 
@@ -20,6 +21,7 @@ export class CreateRateDto implements IRateCreateDto {
   @IsPositive()
   inventoryId: number;
 
+  @Type(() => Number)
   @ApiProperty({
     example: 99.99,
     description: 'Rate value',

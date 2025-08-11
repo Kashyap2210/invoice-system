@@ -1,7 +1,13 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { EntityManager } from 'typeorm';
 import { ClientRepository } from '../repositories/client.repository';
-import { IClientCreateDto, IClientEntity, IClientEntityFilterDto, IClientUpdateDto, IUserEntity } from 'invoice-system-common';
+import {
+  IClientCreateDto,
+  IClientEntity,
+  IClientEntityFilterDto,
+  IClientUpdateDto,
+  IUserEntity,
+} from 'invoice-system-common';
 
 @Injectable()
 export class ClientService {
@@ -68,7 +74,10 @@ export class ClientService {
         message: 'User must be logged in to edit details.',
       });
     }
-    return this.clientRepository.getByFilter(filters, entityManager);
+    return this.clientRepository.getByFilter(
+      { ...filters, organizationId: [currentUser.organizationId] },
+      entityManager,
+    );
   }
 
   async deleteClientById(

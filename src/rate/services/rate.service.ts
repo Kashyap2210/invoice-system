@@ -5,9 +5,16 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { InventoryService } from '@src/inventory/services/inventory.service';
+import {
+  IInventoryEntity,
+  IRateCreateDto,
+  IRateEntity,
+  IRateEntityFilterDto,
+  IRateUpdateDto,
+  IUserEntity,
+} from 'invoice-system-common';
 import { EntityManager } from 'typeorm';
 import { RateRepository } from '../repositories/rate.repository';
-import { IInventoryEntity, IRateCreateDto, IRateEntity, IRateEntityFilterDto, IRateUpdateDto, IUserEntity } from 'invoice-system-common';
 
 @Injectable()
 export class RateService {
@@ -131,6 +138,12 @@ export class RateService {
         message: 'User must be logged in to delete rate.',
       });
     }
+
+    const existingRates = await this.rateRepository.getByFilter(
+      filters,
+      entityManager,
+    );
+    if (existingRates && existingRates.length === 0) return true;
 
     const existingRateEntities = await this.rateRepository.getByFilter(
       filters,

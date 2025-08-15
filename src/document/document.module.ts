@@ -4,5 +4,6 @@ import { SupabaseService } from './services/supabase.service';
 
 @Module({
   providers: [DocumentService, SupabaseService],
+  exports: [DocumentService, SupabaseService],
 })
 export class DocumentModule {}

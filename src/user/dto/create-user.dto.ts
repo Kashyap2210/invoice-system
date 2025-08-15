@@ -1,10 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
   IsEmail,
   IsEnum,
   IsOptional,
-  IsPositive,
   IsString,
   MaxLength,
 } from 'class-validator';
@@ -58,13 +58,13 @@ export class CreateUserDto implements IUserCreateDto {
   @MaxLength(128)
   emailId: string;
 
-  @ApiProperty({
-    type: Number,
-    example: 1,
-    description: 'Organization ID the user belongs to',
-  })
-  @IsPositive()
-  organizationId: number;
+  // @ApiProperty({
+  //   type: Number,
+  //   example: 1,
+  //   description: 'Organization ID the user belongs to',
+  // })
+  // @IsPositive()
+  // organizationId: number;
 
   @ApiProperty({
     type: String,
@@ -131,6 +131,24 @@ export class CreateUserDto implements IUserCreateDto {
   @MaxLength(64)
   zipCode: string;
 
+  @IsOptional()
+  @ApiProperty({
+    type: 'string',
+    format: 'binary',
+    required: false,
+    description: 'Aadhar document file',
+  })
+  aadharFile?: Express.Multer.File;
+
+  @IsOptional()
+  @ApiProperty({
+    type: 'string',
+    format: 'binary',
+    required: false,
+    description: 'PAN document file',
+  })
+  panFile?: Express.Multer.File;
+
   @ApiProperty({
     type: String,
     example: '1234-5678-9012',
@@ -171,6 +189,13 @@ export class CreateUserDto implements IUserCreateDto {
   @MaxLength(512)
   panUrl?: string;
 
+  @Transform(({ value }) => {
+    // this will only work if transform is set to true in main.ts in the GlobalValidationPipes
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+    return Boolean(value);
+  })
   @ApiProperty({
     type: Boolean,
     example: true,

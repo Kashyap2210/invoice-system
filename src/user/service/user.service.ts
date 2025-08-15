@@ -1,7 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { SupabaseService } from '@src/document/services/supabase.service';
 import * as bcrypt from 'bcrypt';
-import { EntityManager } from 'typeorm';
-import { UserRepository } from '../repository/user.repository';
 import {
   IUserCreateDto,
   IUserEntity,
@@ -9,28 +8,82 @@ import {
   IUserUpdateDto,
   UserRolesEnum,
 } from 'invoice-system-common';
+import { EntityManager } from 'typeorm';
+import { UserRepository } from '../repository/user.repository';
 
 @Injectable()
 export class UserService {
-  constructor(private readonly userRepository: UserRepository) {}
+  constructor(
+    private readonly userRepository: UserRepository,
+    private readonly supabaseService: SupabaseService,
+  ) {}
 
   async create(
     dto: IUserCreateDto,
     currentUser?: IUserEntity,
     entityManager?: EntityManager,
   ) {
-    if (dto.role === UserRolesEnum.STAFF && !currentUser) {
-      throw new BadRequestException({
-        key: 'currentUser',
-        message: 'Only owner of organization can create a staff member',
-      });
+    await this.validateUserCreateDtoDetails(dto, currentUser, entityManager);
+
+    dto.password = await bcrypt.hash(dto.password, 10);
+
+    console.log('dto', dto);
+    console.log('typeof', typeof dto.isResponsiblePerson);
+
+    await this.uploadKYCDocs(dto);
+
+    console.log('dto', dto);
+
+    // throw new Error('Error');
+    const userInstance = this.userRepository.getInstance(
+      {
+        ...dto,
+        // createdBy: currentUser ? currentUser.id : 7,
+        createdBy: 7,
+      }, //<-- this will later be currentUser.id
+      entityManager,
+    );
+    userInstance.organizationId = currentUser?.organizationId ?? 1;
+
+    return this.userRepository.create(userInstance, entityManager);
+  }
+
+  private async uploadKYCDocs(dto: IUserCreateDto) {
+    if (dto.aadharFile) {
+      console.log('dto.aadharFile', dto.aadharFile);
+      dto.aadharUrl = await this.supabaseService.uploadKYCDocs(
+        dto.aadharFile.buffer,
+        this.generateKYCFileName(dto.name, 'aadhar'),
+      );
+      delete dto['aadharFile'];
     }
+    if (dto.panFile) {
+      console.log('dto.panFile', dto.panFile);
+      dto.panUrl = await this.supabaseService.uploadKYCDocs(
+        dto.panFile.buffer,
+        this.generateKYCFileName(dto.name, 'pan'),
+      );
+      delete dto['panFile'];
+    }
+  }
+
+  private async validateUserCreateDtoDetails(
+    dto: IUserCreateDto,
+    currentUser: IUserEntity | undefined,
+    entityManager: EntityManager | undefined,
+  ) {
+    // if (dto.role === UserRolesEnum.STAFF && !currentUser ) {
+    //   throw new BadRequestException({
+    //     key: 'currentUser',
+    //     message: 'Only owner of organization can create a staff member',
+    //   });
+    // }
 
     const existingUserByPhoneNumber: IUserEntity[] =
       await this.userRepository.getByFilter(
         {
           contactNo: [dto.contactNo],
-          organizationId: [dto.organizationId], //<-- this will later come from currentUser.organizationId
+          organizationId: [currentUser?.organizationId ?? 1], //<-- this will later come from currentUser.organizationId
         },
         entityManager,
       );
@@ -45,7 +98,7 @@ export class UserService {
       await this.userRepository.getByFilter(
         {
           emailId: [dto.emailId],
-          organizationId: [dto.organizationId], //<-- this will later come from currentUser.organizationId
+          organizationId: [currentUser?.organizationId ?? 1], //<-- this will later come from currentUser.organizationId
         },
         entityManager,
       );
@@ -60,7 +113,7 @@ export class UserService {
       await this.userRepository.getByFilter(
         {
           aadharNo: [dto.aadharNo],
-          organizationId: [dto.organizationId], //<-- this will later come from currentUser.organizationId
+          organizationId: [currentUser?.organizationId ?? 1], //<-- this will later come from currentUser.organizationId
         },
         entityManager,
       );
@@ -75,7 +128,7 @@ export class UserService {
       await this.userRepository.getByFilter(
         {
           panNo: [dto.panNo],
-          organizationId: [dto.organizationId], //<-- this will later come from currentUser.organizationId
+          organizationId: [currentUser?.organizationId ?? 1], //<-- this will later come from currentUser.organizationId
         },
         entityManager,
       );
@@ -85,14 +138,6 @@ export class UserService {
         message: `User with pan number ${dto.panNo} already exists in currentUsers organization.`,
       });
     }
-
-    dto.password = await bcrypt.hash(dto.password, 10);
-
-    const userInstance = this.userRepository.getInstance(
-      { ...dto, createdBy: 1 }, //<-- this will later be currentUser.id
-      entityManager,
-    );
-    return this.userRepository.create(userInstance, entityManager);
   }
 
   async updateUserById(
@@ -270,5 +315,15 @@ export class UserService {
     }
     await this.userRepository.validatePresence('id', [id], 'id', entityManager);
     return this.userRepository.deleteById(id, entityManager);
+  }
+
+  private generateKYCFileName(
+    userName: string,
+    docType: 'aadhar' | 'pan',
+  ): string {
+    const timestamp = Date.now();
+    // Replace spaces with underscores and lowercase to keep it filesystem friendly
+    const safeName = userName.trim().toLowerCase().replace(/\s+/g, '_');
+    return `${timestamp}-${safeName}-${docType}.pdf`;
   }
 }

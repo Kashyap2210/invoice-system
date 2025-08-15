@@ -5,11 +5,14 @@ import {
   Param,
   Patch,
   Post,
+  UploadedFiles,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiBody,
+  ApiConsumes,
   ApiOkResponse,
   ApiTags,
 } from '@nestjs/swagger';
@@ -22,6 +25,7 @@ import { UpdateUserDto } from '../dto/update-user.dto';
 import { UserService } from '../service/user.service';
 import { Roles, RolesGuard } from '@src/guards/role.guard';
 import { IUserEntity, UserRolesEnum } from 'invoice-system-common';
+import { FileFieldsInterceptor } from '@nestjs/platform-express';
 
 @ApiTags('users')
 @Controller('user')
@@ -29,17 +33,28 @@ export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @Post()
+  @ApiConsumes('multipart/form-data') // Important for Swagger
   @ApiBody({
+    description: 'Create user with files for aadhar and pan',
     type: CreateUserDto,
-    description: 'Create user entity with request body of type IUserCreateDto',
   })
-  @ApiOkResponse({
-    description: 'Get created user entity with type IUserEntity',
-  })
-  // @UseGuards(AuthGuard, RolesGuard)
-  // @Roles(UserRolesEnum.OWNER, UserRolesEnum.TOAA)
-  @SanitizeResponse(['password'])
-  async createUser(@Body() dto: CreateUserDto) {
+  @ApiOkResponse({ description: 'Get created user entity' })
+  @UseInterceptors(
+    FileFieldsInterceptor([
+      { name: 'aadharFile', maxCount: 1 },
+      { name: 'panFile', maxCount: 1 },
+    ]),
+  )
+  async createUser(
+    @Body() dto: CreateUserDto,
+    @UploadedFiles()
+    files: {
+      aadharFile?: Express.Multer.File[];
+      panFile?: Express.Multer.File[];
+    },
+  ) {
+    dto.aadharFile = files.aadharFile ? files.aadharFile[0] : undefined;
+    dto.panFile = files.panFile ? files.panFile[0] : undefined;
     return this.userService.create(dto);
   }
 

@@ -5,6 +5,7 @@ import { RateRepository } from '@src/rate/repositories/rate.repository';
 import { RateService } from '@src/rate/services/rate.service';
 import { UserRepository } from '@src/user/repository/user.repository';
 import { UserService } from '@src/user/service/user.service';
+import { UserUpdateTransaction } from '@src/user/transactions/user-update.transaction';
 import { UserCreateTransaction } from '@src/user/transactions/user.create.transaction';
 import { CategoryController } from './controller/category.controller';
 import { InventoryController } from './controller/inventory.controller';
@@ -28,7 +29,7 @@ import { InventoryDeleteTransaction } from './transactions/interfaces/inventory.
     RateService,
     RateRepository,
     SupabaseService,
-    UserCreateTransaction,
+    UserCreateTransaction,UserUpdateTransaction
   ],
   exports: [
     InventoryService,

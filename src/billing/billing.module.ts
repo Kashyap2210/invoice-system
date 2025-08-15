@@ -13,6 +13,7 @@ import { OrganizationEntityRepository } from '@src/organization/repositories/org
 import { OrganizationService } from '@src/organization/service/organization.service';
 import { UserRepository } from '@src/user/repository/user.repository';
 import { UserService } from '@src/user/service/user.service';
+import { UserUpdateTransaction } from '@src/user/transactions/user-update.transaction';
 import { UserCreateTransaction } from '@src/user/transactions/user.create.transaction';
 import { BillingController } from './controllers/billing.controller';
 import { BillingLineItemRepository } from './repositories/billing-line-item.repository';
@@ -46,7 +47,7 @@ import { BillingUpdateTransaction } from './transactions/billing.update.transact
     InvoiceSequenceService,
     InvoiceSequenceRepository,
     SupabaseService,
-    UserCreateTransaction,
+    UserCreateTransaction,UserUpdateTransaction
   ],
 })
 export class BillingModule {}

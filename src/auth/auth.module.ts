@@ -3,6 +3,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { SupabaseService } from '@src/document/services/supabase.service';
 import { UserRepository } from '@src/user/repository/user.repository';
 import { UserService } from '@src/user/service/user.service';
+import { UserUpdateTransaction } from '@src/user/transactions/user-update.transaction';
 import { UserCreateTransaction } from '@src/user/transactions/user.create.transaction';
 import { UserModule } from '@src/user/user.module';
 import { jwtConstants } from './contants/constants';
@@ -24,7 +25,7 @@ import { AuthService } from './service/auth.service';
     UserService,
     UserRepository,
     SupabaseService,
-    UserCreateTransaction,
+    UserCreateTransaction,UserUpdateTransaction
   ],
 })
 export class AuthModule {}

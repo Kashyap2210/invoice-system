@@ -10,6 +10,8 @@ import {
 import { EntityManager } from 'typeorm';
 import { UserRepository } from '../repository/user.repository';
 import { IUserCreateTransactionInputData } from '../transactions/interfaces/user-create-transaction.interface';
+import { IUserUpdateTransactionInputData } from '../transactions/interfaces/user-update-transaction.interface';
+import { UserUpdateTransaction } from '../transactions/user-update.transaction';
 import { UserCreateTransaction } from '../transactions/user.create.transaction';
 
 @Injectable()
@@ -19,6 +21,7 @@ export class UserService {
     private readonly supabaseService: SupabaseService,
 
     private readonly userCreateTransaction: UserCreateTransaction,
+    private readonly userUpdateTransaction: UserUpdateTransaction,
   ) {}
 
   async create(
@@ -266,13 +269,22 @@ export class UserService {
       dto.password = await bcrypt.hash(dto.password, 10);
     }
 
-    const updatedUserEntity: IUserEntity = {
-      ...existingUserEntity,
-      ...dto,
-      updatedOn: new Date(),
-      updatedBy: 1, //<-- this will later come from currentUser.id
+    // const updatedUserEntity: IUserEntity = {
+    //   ...existingUserEntity,
+    //   ...dto,
+    //   updatedOn: new Date(),
+    //   updatedBy: 1, //<-- this will later come from currentUser.id
+    // };
+    // return this.userRepository.updateById(id, updatedUserEntity, entityManager);
+
+    const data: IUserUpdateTransactionInputData = {
+      id,
+      dto,
+      existingUserEntity,
+      currentUser,
     };
-    return this.userRepository.updateById(id, updatedUserEntity, entityManager);
+
+    return this.userUpdateTransaction.run(data);
   }
 
   async getUsersByFilter(

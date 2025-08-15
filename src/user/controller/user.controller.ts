@@ -9,6 +9,7 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
+import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -18,14 +19,13 @@ import {
 } from '@nestjs/swagger';
 import { CurrentUser } from '@src/decorators/currentUser.decorator';
 import { AuthGuard } from '@src/guards/auth.guard';
+import { Roles, RolesGuard } from '@src/guards/role.guard';
 import { SanitizeResponse } from '@src/helpers/interceptors/password.omit.interceptor';
+import { IUserEntity, UserRolesEnum } from 'invoice-system-common';
 import { CreateUserDto } from '../dto/create-user.dto';
 import { SearchUserDto } from '../dto/search-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
 import { UserService } from '../service/user.service';
-import { Roles, RolesGuard } from '@src/guards/role.guard';
-import { IUserEntity, UserRolesEnum } from 'invoice-system-common';
-import { FileFieldsInterceptor } from '@nestjs/platform-express';
 
 @ApiTags('users')
 @Controller('user')
@@ -58,10 +58,8 @@ export class UserController {
     return this.userService.create(dto);
   }
 
-  @Patch(':id')
-  @UseGuards(AuthGuard, RolesGuard)
-  @Roles(UserRolesEnum.OWNER, UserRolesEnum.TOAA)
   @ApiBearerAuth('access-token')
+  @ApiConsumes('multipart/form-data')
   @ApiBody({
     type: UpdateUserDto,
     description: 'Update user entity with request body of type IUserUpdateDto',
@@ -69,12 +67,32 @@ export class UserController {
   @ApiOkResponse({
     description: 'Get updated user entity with type IUserEntity',
   })
+  @UseInterceptors(
+    FileFieldsInterceptor([
+      { name: 'aadharFile', maxCount: 1 },
+      { name: 'panFile', maxCount: 1 },
+    ]),
+  )
+  @Patch(':id')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRolesEnum.OWNER, UserRolesEnum.TOAA)
   @SanitizeResponse(['password'])
   async updateUser(
     @Param('id') id: string,
     @Body() dto: UpdateUserDto,
     @CurrentUser() currentUser: IUserEntity,
+    @UploadedFiles()
+    files: {
+      aadharFile?: Express.Multer.File[];
+      panFile?: Express.Multer.File[];
+    },
   ) {
+    if (dto.aadharFile) {
+      dto.aadharFile = files.aadharFile ? files.aadharFile[0] : undefined;
+    }
+    if (dto.panFile) {
+      dto.panFile = files.panFile ? files.panFile[0] : undefined;
+    }
     return this.userService.updateUserById(currentUser, +id, dto);
   }
 

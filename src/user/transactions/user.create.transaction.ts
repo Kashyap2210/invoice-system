@@ -1,10 +1,14 @@
-import { Inject, forwardRef } from "@nestjs/common";
-import { BaseTransaction } from "@src/helpers/base.transaction";
-import { DataSource, EntityManager } from "typeorm";
-import { UserRepository } from "../repository/user.repository";
-import { UserService } from "../service/user.service";
-import { IUserCreateTransactionInputData, IUserCreateTransactionOutputData } from "./interfaces/user-create-transaction.interface";
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
+import { BaseTransaction } from '@src/helpers/base.transaction';
+import { DataSource, EntityManager } from 'typeorm';
+import { UserRepository } from '../repository/user.repository';
+import { UserService } from '../service/user.service';
+import {
+  IUserCreateTransactionInputData,
+  IUserCreateTransactionOutputData,
+} from './interfaces/user-create-transaction.interface';
 
+@Injectable()
 export class UserCreateTransaction extends BaseTransaction<
   IUserCreateTransactionInputData,
   IUserCreateTransactionOutputData

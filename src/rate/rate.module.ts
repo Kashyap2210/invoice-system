@@ -1,4 +1,5 @@
 import { forwardRef, Module } from '@nestjs/common';
+import { SupabaseService } from '@src/document/services/supabase.service';
 import { InventoryModule } from '@src/inventory/inventory.module';
 import { CategoryRepository } from '@src/inventory/repositories/category.repository';
 import { InventoryRepository } from '@src/inventory/repositories/inventory.repository';
@@ -24,6 +25,7 @@ import { RateService } from './services/rate.service';
     CategoryRepository,
     UserService,
     UserRepository,
+    SupabaseService,
   ],
   exports: [RateService, RateRepository],
 })

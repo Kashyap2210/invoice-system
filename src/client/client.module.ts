@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { SupabaseService } from '@src/document/services/supabase.service';
 import { UserRepository } from '@src/user/repository/user.repository';
 import { UserService } from '@src/user/service/user.service';
 import { UserModule } from '@src/user/user.module';
@@ -9,6 +10,12 @@ import { ClientService } from './services/client.service';
 @Module({
   imports: [UserModule],
   controllers: [ClientController],
-  providers: [ClientService, ClientRepository, UserService, UserRepository],
+  providers: [
+    ClientService,
+    ClientRepository,
+    UserService,
+    SupabaseService,
+    UserRepository,
+  ],
 })
 export class ClientModule {}

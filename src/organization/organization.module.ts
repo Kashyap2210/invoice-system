@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { SupabaseService } from '@src/document/services/supabase.service';
 import { UserRepository } from '@src/user/repository/user.repository';
 import { UserService } from '@src/user/service/user.service';
+import { UserCreateTransaction } from '@src/user/transactions/user.create.transaction';
 import { UserModule } from '@src/user/user.module';
 import { OrganizationController } from './controller/organization.controller';
 import { OrganizationEntity } from './entities/organization.entity';
@@ -18,6 +19,7 @@ import { OrganizationService } from './service/organization.service';
     UserService,
     UserRepository,
     SupabaseService,
+    UserCreateTransaction,
   ],
   exports: [OrganizationEntityRepository],
 })

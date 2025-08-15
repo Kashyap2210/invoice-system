@@ -3,6 +3,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { SupabaseService } from '@src/document/services/supabase.service';
 import { UserRepository } from '@src/user/repository/user.repository';
 import { UserService } from '@src/user/service/user.service';
+import { UserCreateTransaction } from '@src/user/transactions/user.create.transaction';
 import { UserModule } from '@src/user/user.module';
 import { jwtConstants } from './contants/constants';
 import { AuthController } from './controller/auth.controller';
@@ -18,6 +19,12 @@ import { AuthService } from './service/auth.service';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, UserService, UserRepository, SupabaseService],
+  providers: [
+    AuthService,
+    UserService,
+    UserRepository,
+    SupabaseService,
+    UserCreateTransaction,
+  ],
 })
 export class AuthModule {}

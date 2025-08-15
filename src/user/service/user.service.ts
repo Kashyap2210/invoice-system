@@ -6,16 +6,19 @@ import {
   IUserEntity,
   IUserEntityFilterDto,
   IUserUpdateDto,
-  UserRolesEnum,
 } from 'invoice-system-common';
 import { EntityManager } from 'typeorm';
 import { UserRepository } from '../repository/user.repository';
+import { IUserCreateTransactionInputData } from '../transactions/interfaces/user-create-transaction.interface';
+import { UserCreateTransaction } from '../transactions/user.create.transaction';
 
 @Injectable()
 export class UserService {
   constructor(
     private readonly userRepository: UserRepository,
     private readonly supabaseService: SupabaseService,
+
+    private readonly userCreateTransaction: UserCreateTransaction,
   ) {}
 
   async create(
@@ -27,28 +30,18 @@ export class UserService {
 
     dto.password = await bcrypt.hash(dto.password, 10);
 
-    console.log('dto', dto);
-    console.log('typeof', typeof dto.isResponsiblePerson);
-
-    await this.uploadKYCDocs(dto);
-
-    console.log('dto', dto);
-
-    // throw new Error('Error');
-    const userInstance = this.userRepository.getInstance(
-      {
-        ...dto,
-        // createdBy: currentUser ? currentUser.id : 7,
-        createdBy: 7,
-      }, //<-- this will later be currentUser.id
-      entityManager,
-    );
-    userInstance.organizationId = currentUser?.organizationId ?? 1;
-
-    return this.userRepository.create(userInstance, entityManager);
+    const data: IUserCreateTransactionInputData = {
+      dto,
+      currentUser,
+    };
+    return this.userCreateTransaction.run(data);
   }
 
-  private async uploadKYCDocs(dto: IUserCreateDto) {
+  async uploadUserDocs(dto: IUserCreateDto): Promise<IUserCreateDto> {
+    return this.uploadKYCDocs(dto);
+  }
+
+  private async uploadKYCDocs(dto: IUserCreateDto): Promise<IUserCreateDto> {
     if (dto.aadharFile) {
       console.log('dto.aadharFile', dto.aadharFile);
       dto.aadharUrl = await this.supabaseService.uploadKYCDocs(
@@ -65,6 +58,7 @@ export class UserService {
       );
       delete dto['panFile'];
     }
+    return dto;
   }
 
   private async validateUserCreateDtoDetails(

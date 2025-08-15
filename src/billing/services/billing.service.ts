@@ -133,7 +133,7 @@ export class BillingService {
           const urlToDelete = allUrls[0];
           console.log('urlToDelete', urlToDelete);
           console.log("urlToDelete.split('/')[1]", urlToDelete.split('/')[1]);
-          await this.supabaseService.deleteExistingDocument(
+          await this.supabaseService.deleteExistingInvoice(
             urlToDelete.split('/')[1],
           );
         }

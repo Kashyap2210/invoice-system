@@ -126,10 +126,24 @@ export class SupabaseService {
     return signedUrl ?? '';
   }
 
-  async deleteExistingDocument(fileName: string) {
+  async deleteExistingInvoice(fileName: string) {
     const { data, error } = await this.supabase.storage
       .from(this.bucketName)
       .remove([`${this.invoicesFolderName}/${fileName}`]);
+
+    if (error) {
+      console.log('error during file delete', error);
+      throw new BadRequestException({
+        key: `file.error`,
+        message: error.message,
+      });
+    }
+  }
+
+  async deleteExistingKYCDocuments(fileName: string) {
+    const { data, error } = await this.supabase.storage
+      .from(this.bucketName)
+      .remove([`${this.kycDocsFolderName}/${fileName}`]);
 
     if (error) {
       console.log('error during file delete', error);

@@ -102,6 +102,7 @@ export abstract class EntityManagerBaseService<T extends ObjectLiteral> {
 
     // Loop through the filter object to dynamically build the query
     for (const [property, value] of Object.entries(filter)) {
+      if (value === undefined || value === null) continue;
       const normalizedValue = Array.isArray(value) ? value : [value];
 
       if (normalizedValue.length === 0) continue;
@@ -110,6 +111,8 @@ export abstract class EntityManagerBaseService<T extends ObjectLiteral> {
         [property]: normalizedValue,
       });
     }
+
+    console.log('query', query.getQueryAndParameters());
 
     // Execute the query and fetch the results
     const entities = await query.getMany();

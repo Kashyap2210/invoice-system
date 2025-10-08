@@ -33,7 +33,6 @@ export class UserService {
 
     dto.password = await bcrypt.hash(dto.password, 10);
 
-    console.log('user', currentUser);
     const data: IUserCreateTransactionInputData = {
       dto,
       currentUser,

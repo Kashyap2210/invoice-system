@@ -57,6 +57,7 @@ export class UserController {
   ) {
     dto.aadharFile = files.aadharFile ? files.aadharFile[0] : undefined;
     dto.panFile = files.panFile ? files.panFile[0] : undefined;
+
     return this.userService.create(dto, currentUser);
   }
 

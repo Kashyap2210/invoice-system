@@ -32,9 +32,9 @@ export class UserCreateTransaction extends BaseTransaction<
     data: IUserCreateTransactionInputData,
     manager: EntityManager,
   ): Promise<IUserCreateTransactionOutputData> {
-    const { dto, currentUser } = data;
+    let { dto, currentUser } = data;
 
-    await this.userService.uploadUserDocs(dto);
+    dto = await this.userService.uploadUserDocs(dto);
 
     // throw new Error('Error');
     const userInstance = this.userRepository.getInstance(

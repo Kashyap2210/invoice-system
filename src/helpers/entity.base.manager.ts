@@ -112,7 +112,7 @@ export abstract class EntityManagerBaseService<T extends ObjectLiteral> {
       });
     }
 
-    console.log('query', query.getQueryAndParameters());
+    // console.log('query', query.getQueryAndParameters());
 
     // Execute the query and fetch the results
     const entities = await query.getMany();

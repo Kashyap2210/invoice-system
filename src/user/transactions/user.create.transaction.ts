@@ -1,4 +1,9 @@
-import { Inject, Injectable, forwardRef } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  forwardRef,
+} from '@nestjs/common';
 import { BaseTransaction } from '@src/helpers/base.transaction';
 import { DataSource, EntityManager } from 'typeorm';
 import { UserRepository } from '../repository/user.repository';
@@ -31,8 +36,6 @@ export class UserCreateTransaction extends BaseTransaction<
 
     await this.userService.uploadUserDocs(dto);
 
-    console.log('dto', dto);
-
     // throw new Error('Error');
     const userInstance = this.userRepository.getInstance(
       {
@@ -42,7 +45,12 @@ export class UserCreateTransaction extends BaseTransaction<
       },
       manager,
     );
+
     userInstance.organizationId = currentUser?.organizationId ?? 1;
+
+    // console.log('currentUser', currentUser);
+    // console.log('userInstance', userInstance);
+    // throw new BadRequestException({ key: 'error', message: 'error' });
 
     return this.userRepository.create(userInstance, manager);
   }

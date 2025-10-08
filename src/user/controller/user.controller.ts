@@ -32,13 +32,14 @@ import { UserService } from '../service/user.service';
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
-  @Post()
   @ApiConsumes('multipart/form-data') // Important for Swagger
   @ApiBody({
     description: 'Create user with files for aadhar and pan',
     type: CreateUserDto,
   })
   @ApiOkResponse({ description: 'Get created user entity' })
+  @Post()
+  @UseGuards(AuthGuard, RolesGuard)
   @UseInterceptors(
     FileFieldsInterceptor([
       { name: 'aadharFile', maxCount: 1 },
@@ -52,10 +53,11 @@ export class UserController {
       aadharFile?: Express.Multer.File[];
       panFile?: Express.Multer.File[];
     },
+    @CurrentUser() currentUser: IUserEntity,
   ) {
     dto.aadharFile = files.aadharFile ? files.aadharFile[0] : undefined;
     dto.panFile = files.panFile ? files.panFile[0] : undefined;
-    return this.userService.create(dto);
+    return this.userService.create(dto, currentUser);
   }
 
   @ApiBearerAuth('access-token')

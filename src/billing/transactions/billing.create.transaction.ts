@@ -5,6 +5,11 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { BaseTransaction } from '@src/helpers/base.transaction';
+import {
+  IBillingEntity,
+  IBillingLineItemEntity,
+  IInvoiceSequenceEntity,
+} from 'invoice-system-common';
 import { DataSource, EntityManager } from 'typeorm';
 import { BillingRepository } from '../repositories/billing.repository';
 import { BillingService } from '../services/billing.service';
@@ -13,7 +18,6 @@ import {
   IBillingCreateTransactionInput,
   IBillingCreateTransactionOutput as IBillingUpdateTransactionOutput,
 } from './interface/billing-create.transaction.interface';
-import { IBillingEntity, IBillingLineItemEntity, IInvoiceSequenceEntity } from 'invoice-system-common';
 
 @Injectable()
 export class BillingCreateTransaction extends BaseTransaction<

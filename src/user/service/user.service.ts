@@ -332,4 +332,19 @@ export class UserService {
     const safeName = userName.trim().toLowerCase().replace(/\s+/g, '_');
     return `${timestamp}-${safeName}-${docType}.pdf`;
   }
+
+  extractEpochFromKYCUrl(url: string): string | null {
+    try {
+      const match = url.match(/kyc-docs\/(\d+)-/i);
+      return match ? match[1] : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async deleteExistingKYCDocuments(fileNames: string[]): Promise<void> {
+    for (const name of fileNames) {
+      await this.supabaseService.deleteExistingKYCDocuments(name);
+    }
+  }
 }

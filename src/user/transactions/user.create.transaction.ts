@@ -34,24 +34,49 @@ export class UserCreateTransaction extends BaseTransaction<
   ): Promise<IUserCreateTransactionOutputData> {
     let { dto, currentUser } = data;
 
-    dto = await this.userService.uploadUserDocs(dto);
+    let dtoUrls: (string | undefined)[] = [];
 
-    // throw new Error('Error');
-    const userInstance = this.userRepository.getInstance(
-      {
-        ...dto,
-        // createdBy: currentUser ? currentUser.id : 7,
-        createdBy: 7,
-      },
-      manager,
-    );
+    try {
+      dto = await this.userService.uploadUserDocs(dto);
+      dtoUrls = [dto.panUrl, dto.aadharUrl];
+      dtoUrls = dtoUrls.filter((url) => url !== undefined);
+      // throw new Error('Error');
+      const userInstance = this.userRepository.getInstance(
+        {
+          ...dto,
+          // createdBy: currentUser ? currentUser.id : 7,
+          createdBy: 7,
+        },
+        manager,
+      );
 
-    userInstance.organizationId = currentUser?.organizationId ?? 1;
+      userInstance.organizationId = currentUser?.organizationId ?? 1;
 
-    // console.log('currentUser', currentUser);
-    // console.log('userInstance', userInstance);
-    // throw new BadRequestException({ key: 'error', message: 'error' });
+      // console.log('currentUser', currentUser);
+      console.log('userInstance', userInstance);
+      throw new BadRequestException({ key: 'error', message: 'error' });
 
-    return this.userRepository.create(userInstance, manager);
+      return this.userRepository.create(userInstance, manager);
+    } catch (error) {
+      console.log('error', error);
+
+      let fileNamesFromUrl: string[] = dtoUrls
+        .map((url) =>
+          url && url.length > 0
+            ? this.userService.extractEpochFromKYCUrl(url)
+            : null,
+        )
+        .filter((url): url is string => !!url);
+      if (fileNamesFromUrl && fileNamesFromUrl.length > 0) {
+        await this.userService.deleteExistingKYCDocuments(fileNamesFromUrl);
+      }
+
+      throw new BadRequestException({
+        key: error.response?.key ?? 'unknown error',
+        message:
+          error.response?.message ??
+          'Something went wrong in user create transaction.',
+      });
+    }
   }
 }

@@ -12,6 +12,7 @@ import {
   IUserCreateTransactionInputData,
   IUserCreateTransactionOutputData,
 } from './interfaces/user-create-transaction.interface';
+import { IUserCreateDto } from 'invoice-system-common';
 
 @Injectable()
 export class UserCreateTransaction extends BaseTransaction<
@@ -37,7 +38,7 @@ export class UserCreateTransaction extends BaseTransaction<
     let dtoUrls: (string | undefined)[] = [];
 
     try {
-      dto = await this.userService.uploadUserDocs(dto);
+      dto = (await this.userService.uploadUserDocs(dto)) as IUserCreateDto;
       dtoUrls = [dto.panUrl, dto.aadharUrl];
       dtoUrls = dtoUrls.filter((url) => url !== undefined);
       // throw new Error('Error');

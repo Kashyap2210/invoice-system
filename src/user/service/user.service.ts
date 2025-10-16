@@ -40,11 +40,21 @@ export class UserService {
     return this.userCreateTransaction.run(data);
   }
 
-  async uploadUserDocs(dto: IUserCreateDto): Promise<IUserCreateDto> {
+  async uploadUserDocs(
+    dto: IUserCreateDto | IUserUpdateDto,
+  ): Promise<IUserCreateDto | IUserUpdateDto> {
     return this.uploadKYCDocs(dto);
   }
 
-  private async uploadKYCDocs(dto: IUserCreateDto): Promise<IUserCreateDto> {
+  private async uploadKYCDocs(
+    dto: IUserCreateDto | IUserUpdateDto,
+  ): Promise<IUserCreateDto | IUserUpdateDto> {
+    if (!dto.name) {
+      throw new BadRequestException({
+        key: 'name',
+        message: 'User to be updated should have a name property.',
+      });
+    }
     if (dto.aadharFile) {
       console.log('dto.aadharFile', dto.aadharFile);
       dto.aadharUrl = await this.supabaseService.uploadKYCDocs(
@@ -285,6 +295,136 @@ export class UserService {
     };
 
     return this.userUpdateTransaction.run(data);
+  }
+
+  async validateUpdateDtoDetails(
+    currentUser: IUserEntity,
+    id: number,
+    dto: IUserUpdateDto,
+    entityManager?: EntityManager,
+  ): Promise<IUserEntity> {
+    if (!currentUser) {
+      throw new BadRequestException({
+        key: 'userId',
+        message: 'User must be logged in to edit details.',
+      });
+    }
+
+    if (dto.emailId) {
+      const existingUserByEmail: IUserEntity[] =
+        await this.userRepository.getByFilter(
+          {
+            emailId: [dto.emailId],
+            organizationId: [currentUser.organizationId ?? 1], //<-- this will later come from currentUser.organizationId
+          },
+          entityManager,
+        );
+      if (
+        existingUserByEmail &&
+        existingUserByEmail.length > 0 &&
+        existingUserByEmail[0].id !== id
+      ) {
+        throw new BadRequestException({
+          key: 'email',
+          message: `User with email ${dto.emailId} already exists in currentUsers organization.`,
+        });
+      }
+    }
+    if (dto.emailId) {
+      const existingUserByEmail: IUserEntity[] =
+        await this.userRepository.getByFilter(
+          {
+            emailId: [dto.emailId],
+            organizationId: [currentUser.organizationId ?? 1],
+          },
+          entityManager,
+        );
+
+      if (
+        existingUserByEmail &&
+        existingUserByEmail.length > 0 &&
+        existingUserByEmail[0].id !== id
+      ) {
+        throw new BadRequestException({
+          key: 'email',
+          message: `User with email ${dto.emailId} already exists in currentUsers organization.`,
+        });
+      }
+    }
+
+    if (dto.contactNo) {
+      const existingUserByPhoneNumber: IUserEntity[] =
+        await this.userRepository.getByFilter(
+          {
+            contactNo: [dto.contactNo],
+            organizationId: [currentUser.organizationId ?? 1],
+          },
+          entityManager,
+        );
+
+      if (
+        existingUserByPhoneNumber &&
+        existingUserByPhoneNumber.length > 0 &&
+        existingUserByPhoneNumber[0].id !== id
+      ) {
+        throw new BadRequestException({
+          key: 'contactNo',
+          message: `User with contact number ${dto.contactNo} already exists in currentUsers organization.`,
+        });
+      }
+    }
+
+    if (dto.aadharNo) {
+      const existingUserByAadharNumber: IUserEntity[] =
+        await this.userRepository.getByFilter(
+          {
+            aadharNo: [dto.aadharNo],
+            organizationId: [currentUser.organizationId ?? 1],
+          },
+          entityManager,
+        );
+
+      if (
+        existingUserByAadharNumber &&
+        existingUserByAadharNumber.length > 0 &&
+        existingUserByAadharNumber[0].id !== id
+      ) {
+        throw new BadRequestException({
+          key: 'aadharNo',
+          message: `User with aadhar number ${dto.aadharNo} already exists in currentUsers organization.`,
+        });
+      }
+    }
+
+    if (dto.panNo) {
+      const existingUserByPanNo: IUserEntity[] =
+        await this.userRepository.getByFilter(
+          {
+            panNo: [dto.panNo],
+            organizationId: [currentUser.organizationId ?? 1],
+          },
+          entityManager,
+        );
+
+      if (
+        existingUserByPanNo.length > 0 &&
+        existingUserByPanNo &&
+        existingUserByPanNo[0].id !== id
+      ) {
+        throw new BadRequestException({
+          key: 'panNo',
+          message: `User with pan number ${dto.panNo} already exists in currentUsers organization.`,
+        });
+      }
+    }
+
+    const [existingUserEntity] = await this.userRepository.validatePresence(
+      'id',
+      [id],
+      'id',
+      entityManager,
+    );
+    return existingUserEntity;
   }
 
   async getUsersByFilter(

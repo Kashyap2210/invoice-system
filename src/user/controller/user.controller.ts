@@ -61,8 +61,8 @@ export class UserController {
     return this.userService.create(dto, currentUser);
   }
 
-  @ApiBearerAuth('access-token')
   @ApiConsumes('multipart/form-data')
+  @ApiBearerAuth('access-token')
   @ApiBody({
     type: UpdateUserDto,
     description: 'Update user entity with request body of type IUserUpdateDto',

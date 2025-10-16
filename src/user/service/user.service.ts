@@ -335,7 +335,8 @@ export class UserService {
 
   extractEpochFromKYCUrl(url: string): string | null {
     try {
-      const match = url.match(/kyc-docs\/(\d+)-/i);
+      console.log('url', url);
+      const match = url.match(/kyc-docs\/([^?]+)/i);
       return match ? match[1] : null;
     } catch {
       return null;

@@ -53,8 +53,8 @@ export class UserCreateTransaction extends BaseTransaction<
       userInstance.organizationId = currentUser?.organizationId ?? 1;
 
       // console.log('currentUser', currentUser);
-      console.log('userInstance', userInstance);
-      throw new BadRequestException({ key: 'error', message: 'error' });
+      // console.log('userInstance', userInstance);
+      // throw new BadRequestException({ key: 'error', message: 'error' });
 
       return this.userRepository.create(userInstance, manager);
     } catch (error) {
@@ -67,6 +67,7 @@ export class UserCreateTransaction extends BaseTransaction<
             : null,
         )
         .filter((url): url is string => !!url);
+      console.log('fileNamesFromUrl', fileNamesFromUrl);
       if (fileNamesFromUrl && fileNamesFromUrl.length > 0) {
         await this.userService.deleteExistingKYCDocuments(fileNamesFromUrl);
       }

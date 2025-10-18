@@ -1,11 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
   IsBoolean,
   IsEmail,
   IsEnum,
   IsOptional,
   IsString,
-  MaxLength
+  MaxLength,
 } from 'class-validator';
 import { IUserUpdateDto, UserRolesEnum } from 'invoice-system-common';
 
@@ -167,6 +168,7 @@ export class UpdateUserDto implements IUserUpdateDto {
   panUrl?: string;
 
   @ApiProperty({ type: Boolean, example: true, required: false })
+  @Type(() => Boolean)
   @IsOptional()
   @IsBoolean()
   isResponsiblePerson?: boolean;

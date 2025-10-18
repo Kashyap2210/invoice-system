@@ -18,6 +18,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { CurrentUser } from '@src/decorators/currentUser.decorator';
+import { fileMimeTypeFilter } from '@src/filters/file-mime-type.filter';
 import { AuthGuard } from '@src/guards/auth.guard';
 import { Roles, RolesGuard } from '@src/guards/role.guard';
 import { SanitizeResponse } from '@src/helpers/interceptors/password.omit.interceptor';
@@ -41,10 +42,13 @@ export class UserController {
   @Post()
   @UseGuards(AuthGuard, RolesGuard)
   @UseInterceptors(
-    FileFieldsInterceptor([
-      { name: 'aadharFile', maxCount: 1 },
-      { name: 'panFile', maxCount: 1 },
-    ]),
+    FileFieldsInterceptor(
+      [
+        { name: 'aadharFile', maxCount: 1 },
+        { name: 'panFile', maxCount: 1 },
+      ],
+      { fileFilter: fileMimeTypeFilter },
+    ),
   )
   async createUser(
     @Body() dto: CreateUserDto,
@@ -71,10 +75,13 @@ export class UserController {
     description: 'Get updated user entity with type IUserEntity',
   })
   @UseInterceptors(
-    FileFieldsInterceptor([
-      { name: 'aadharFile', maxCount: 1 },
-      { name: 'panFile', maxCount: 1 },
-    ]),
+    FileFieldsInterceptor(
+      [
+        { name: 'aadharFile', maxCount: 1 },
+        { name: 'panFile', maxCount: 1 },
+      ],
+      { fileFilter: fileMimeTypeFilter },
+    ),
   )
   @Patch(':id')
   @UseGuards(AuthGuard, RolesGuard)
@@ -90,12 +97,9 @@ export class UserController {
       panFile?: Express.Multer.File[];
     },
   ) {
-    if (dto.aadharFile) {
-      dto.aadharFile = files.aadharFile ? files.aadharFile[0] : undefined;
-    }
-    if (dto.panFile) {
-      dto.panFile = files.panFile ? files.panFile[0] : undefined;
-    }
+    dto.aadharFile = files.aadharFile ? files.aadharFile[0] : undefined;
+    dto.panFile = files.panFile ? files.panFile[0] : undefined;
+
     return this.userService.updateUserById(currentUser, +id, dto);
   }
 

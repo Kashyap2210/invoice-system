@@ -1,9 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
   IsBoolean,
   IsEmail,
   IsEnum,
-  IsNumber,
   IsOptional,
   IsString,
   MaxLength,
@@ -54,10 +54,28 @@ export class UpdateUserDto implements IUserUpdateDto {
   @MaxLength(128)
   emailId?: string;
 
-  @ApiProperty({ type: Number, example: 1, required: false })
+  // @ApiProperty({ type: Number, example: 1, required: false })
+  // @IsOptional()
+  // @IsNumber()
+  // organizationId?: number;
+
   @IsOptional()
-  @IsNumber()
-  organizationId?: number;
+  @ApiProperty({
+    type: 'string',
+    format: 'binary',
+    required: false,
+    description: 'Aadhar document file',
+  })
+  aadharFile?: Express.Multer.File;
+
+  @IsOptional()
+  @ApiProperty({
+    type: 'string',
+    format: 'binary',
+    required: false,
+    description: 'PAN document file',
+  })
+  panFile?: Express.Multer.File;
 
   @ApiProperty({ type: String, example: 'Jane Doe', required: false })
   @IsOptional()
@@ -150,6 +168,7 @@ export class UpdateUserDto implements IUserUpdateDto {
   panUrl?: string;
 
   @ApiProperty({ type: Boolean, example: true, required: false })
+  @Type(() => Boolean)
   @IsOptional()
   @IsBoolean()
   isResponsiblePerson?: boolean;

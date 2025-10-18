@@ -15,7 +15,20 @@ import { BillingUpdateTransaction } from '../transactions/billing.update.transac
 import { IBillingCreateTransactionInput } from '../transactions/interface/billing-create.transaction.interface';
 import { IBillingUpdateTransactionInput } from '../transactions/interface/billing-update.transaction.interface';
 import { BillingLineItemService } from './billing-line-item.service';
-import { BillingActionEnum, BillingRateTenureEnum, BillingStatusEnum, IBillingEntity, IBillingLineItemCreateDto, IBillingLineItemEntity, IBillingResponse, IBillingSearchResponse, IClientEntity, IOrganizationEntity, IUserEntity, TemplateNameEnum } from 'invoice-system-common';
+import {
+  BillingActionEnum,
+  BillingRateTenureEnum,
+  BillingStatusEnum,
+  IBillingEntity,
+  IBillingLineItemCreateDto,
+  IBillingLineItemEntity,
+  IBillingResponse,
+  IBillingSearchResponse,
+  IClientEntity,
+  IOrganizationEntity,
+  IUserEntity,
+  TemplateNameEnum,
+} from 'invoice-system-common';
 
 @Injectable()
 export class BillingService {
@@ -120,7 +133,7 @@ export class BillingService {
           const urlToDelete = allUrls[0];
           console.log('urlToDelete', urlToDelete);
           console.log("urlToDelete.split('/')[1]", urlToDelete.split('/')[1]);
-          await this.supabaseService.deleteExistingDocument(
+          await this.supabaseService.deleteExistingInvoice(
             urlToDelete.split('/')[1],
           );
         }

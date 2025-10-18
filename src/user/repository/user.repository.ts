@@ -1,8 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManagerBaseService } from '@src/helpers/entity.base.manager';
+import {
+  IUserCreateDto,
+  IUserEntity,
+  IUserUpdateDto,
+} from 'invoice-system-common';
 import { EntityManager } from 'typeorm';
 import { UserEntity } from '../entities/user.entity';
-import { IUserCreateDto, IUserEntity } from 'invoice-system-common';
 
 @Injectable()
 export class UserRepository extends EntityManagerBaseService<UserEntity> {
@@ -11,11 +15,11 @@ export class UserRepository extends EntityManagerBaseService<UserEntity> {
   }
 
   getInstance(
-    dto: IUserCreateDto & {createdBy: number},
+    dto: IUserCreateDto & { createdBy: number },
     entityManager?: EntityManager,
   ): IUserEntity {
     const instance = this.getRepository(entityManager).create(dto);
-    instance.createdBy = instance.updatedBy = dto.createdBy
+    instance.createdBy = instance.updatedBy = dto.createdBy;
     console.log('instance', instance);
     return instance;
   }
@@ -29,10 +33,10 @@ export class UserRepository extends EntityManagerBaseService<UserEntity> {
 
   async updateById(
     id: number,
-    updateEntity: IUserEntity,
+    dto: IUserUpdateDto & { updatedBy: number },
     entityManager?: EntityManager,
   ): Promise<IUserEntity> {
-    await this.getRepository(entityManager).update(id, updateEntity);
+    await this.getRepository(entityManager).update(id, dto);
     const updatedEntity = await this.getByFilter({ id: [id] }, entityManager);
 
     return updatedEntity[0];

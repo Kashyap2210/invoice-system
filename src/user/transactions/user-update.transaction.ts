@@ -12,7 +12,6 @@ import {
   IUserUpdateTransactionInputData,
   IUserUpdateTransactionOutputData,
 } from './interfaces/user-update-transaction.interface';
-import { error } from 'console';
 
 @Injectable()
 export class UserUpdateTransaction extends BaseTransaction<
@@ -55,23 +54,22 @@ export class UserUpdateTransaction extends BaseTransaction<
         manager,
       );
 
+      const oldUrlFileNames: string[] = [];
       if (kycDocsUrls.length > 0) {
-        const fileNames: string[] = [];
         for (const url of kycDocsUrls) {
           const validFileName = this.userService.extractEpochFromKYCUrl(url);
-          if (validFileName) fileNames.push(validFileName);
+          if (validFileName) oldUrlFileNames.push(validFileName);
         }
       }
 
-      console.log('updatedUser', updatedUser);
-      throw new Error('error');
+      // throw new Error('error');
+      await this.userService.deleteExistingKYCDocuments(oldUrlFileNames);
 
       return updatedUser;
     } catch (error) {
       console.log('Error during user update');
 
       if (newKycDocsUrls.length > 0) {
-        console.log('newKycDocsUrls', newKycDocsUrls);
         const newlyUploadedFiles: string[] = [];
 
         for (const file of newKycDocsUrls) {

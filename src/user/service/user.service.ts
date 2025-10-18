@@ -484,8 +484,10 @@ export class UserService {
   }
 
   async deleteExistingKYCDocuments(fileNames: string[]): Promise<void> {
-    for (const name of fileNames) {
-      await this.supabaseService.deleteExistingKYCDocuments(name);
+    if (fileNames.length > 0) {
+      for (const name of fileNames) {
+        await this.supabaseService.deleteExistingKYCDocuments(name);
+      }
     }
   }
 }

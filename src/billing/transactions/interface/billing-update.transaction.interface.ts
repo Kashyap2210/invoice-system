@@ -4,6 +4,7 @@ import {
   IBillingLineItemCreateDto,
   IBillingLineItemEntity,
   IBillingResponse,
+  IClientEntity,
   IUserEntity,
 } from 'invoice-system-common';
 
@@ -15,6 +16,7 @@ export interface IBillingUpdateTransactionInput {
   billingLineItemsToCreate: IBillingLineItemCreateDto[];
   billingLineItemsToUpdate: IBillingLineItemEntity[];
   // billingLineItemsIdEntityMap: Map<number, IBillingLineItemEntity>;
+  clientEntity: IClientEntity;
 }
 
 export interface IBillingUpdateTransactionOutput extends IBillingResponse {}

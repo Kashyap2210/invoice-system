@@ -4,17 +4,6 @@ import { DocumentService } from '@src/document/services/document.service';
 import { SupabaseService } from '@src/document/services/supabase.service';
 import { OrganizationService } from '@src/organization/service/organization.service';
 import { format } from 'date-fns';
-import { EntityManager } from 'typeorm';
-import { CreateBillingDto } from '../dto/create-billing.dto';
-import { SearchBillingDto } from '../dto/search-billing.dto';
-import { UpdateBillingDto } from '../dto/update-billing.dto';
-import billingFlow from '../flow/billing.flow';
-import { BillingRepository } from '../repositories/billing.repository';
-import { BillingCreateTransaction } from '../transactions/billing.create.transaction';
-import { BillingUpdateTransaction } from '../transactions/billing.update.transaction';
-import { IBillingCreateTransactionInput } from '../transactions/interface/billing-create.transaction.interface';
-import { IBillingUpdateTransactionInput } from '../transactions/interface/billing-update.transaction.interface';
-import { BillingLineItemService } from './billing-line-item.service';
 import {
   BillingActionEnum,
   BillingRateTenureEnum,
@@ -29,6 +18,17 @@ import {
   IUserEntity,
   TemplateNameEnum,
 } from 'invoice-system-common';
+import { EntityManager } from 'typeorm';
+import { CreateBillingDto } from '../dto/create-billing.dto';
+import { SearchBillingDto } from '../dto/search-billing.dto';
+import { UpdateBillingDto } from '../dto/update-billing.dto';
+import billingFlow from '../flow/billing.flow';
+import { BillingRepository } from '../repositories/billing.repository';
+import { BillingCreateTransaction } from '../transactions/billing.create.transaction';
+import { BillingUpdateTransaction } from '../transactions/billing.update.transaction';
+import { IBillingCreateTransactionInput } from '../transactions/interface/billing-create.transaction.interface';
+import { IBillingUpdateTransactionInput } from '../transactions/interface/billing-update.transaction.interface';
+import { BillingLineItemService } from './billing-line-item.service';
 
 @Injectable()
 export class BillingService {
@@ -55,7 +55,11 @@ export class BillingService {
       });
     }
 
-    // await this.validateCreateDto(currentUser, dto, entityManager);
+    const clientEntity = await this.validateCreateDto(
+      currentUser,
+      dto,
+      entityManager,
+    );
 
     const completeDto: CreateBillingDto = {
       ...dto,
@@ -72,6 +76,7 @@ export class BillingService {
     const data: IBillingCreateTransactionInput = {
       currentUser,
       dto: completeDto,
+      clientEntity,
     };
 
     return this.billingCreateTransaction.run(data);
@@ -106,13 +111,13 @@ export class BillingService {
     console.log('dto', dto);
 
     //validate update dto details
-    const { lineItemsToCreate, lineItemsToUpdate } =
+    const { lineItemsToCreate, lineItemsToUpdate, clientEntity } =
       await this.validateUpdateDtoDetails(
         dto,
         existingBilling,
         currentUser,
-        entityManager,
         id,
+        entityManager,
       );
 
     const data: IBillingUpdateTransactionInput = {
@@ -122,6 +127,7 @@ export class BillingService {
       currentEntity: existingBilling,
       billingLineItemsToCreate: lineItemsToCreate,
       billingLineItemsToUpdate: lineItemsToUpdate,
+      clientEntity,
     };
     try {
       const billingUpdateTransactionResponse =
@@ -234,12 +240,14 @@ export class BillingService {
   async prepareTemplateData(
     billingEntity: IBillingEntity,
     billingLineItems: IBillingLineItemEntity[],
+    clientEntity: IClientEntity,
+    // ): Promise<string> {
   ) {
     console.log('template data is prepared');
     const templateDataForInvoice = {
       billNo: billingEntity.invoiceNo,
       date: format(new Date(), 'dd-MM-yyyy'),
-      clientName: 'Advy Chemical Pvt. Ltd',
+      clientName: clientEntity.name,
       totalAmount: billingEntity.totalAmount,
       tenureUnit: billingEntity.billingRateTenure,
     };
@@ -280,7 +288,7 @@ export class BillingService {
   private async validateCreateDto(
     currentUser: IUserEntity,
     dto: CreateBillingDto,
-    entityManager: EntityManager | undefined,
+    entityManager?: EntityManager,
   ) {
     const [existingClientEntity]: IClientEntity[] =
       await this.clientService.validatePresence(
@@ -331,39 +339,40 @@ export class BillingService {
         message: `Sum of individaul billing line - items not equal to the total billing amount before discount.`,
       });
     }
+
+    return existingClientEntity;
   }
 
   private async validateUpdateDtoDetails(
     dto: UpdateBillingDto,
     existingBilling: IBillingEntity,
     currentUser: IUserEntity,
-    entityManager: EntityManager | undefined,
     id: number,
+    entityManager?: EntityManager,
   ) {
-    // if (dto.invoiceNo && dto.invoiceNo !== existingBilling.invoiceNo) {
-    //   throw new BadRequestException({
-    //     key: 'invoiceNo',
-    //     message: 'Invoice number once punched in cannot be changed.',
-    //   });
-    // }
+    if (dto.invoiceNo && dto.invoiceNo !== existingBilling.invoiceNo) {
+      throw new BadRequestException({
+        key: 'invoiceNo',
+        message: 'Invoice number once punched in cannot be changed.',
+      });
+    }
 
-    // // validate clientIds
-    // if (dto.clientId) {
-    //   await this.clientService.validatePresence(
-    //     currentUser,
-    //     'id',
-    //     [dto.clientId],
-    //     entityManager,
-    //   );
-    // }
-    // if (dto.referenceClientId) {
-    //   await this.clientService.validatePresence(
-    //     currentUser,
-    //     'id',
-    //     [dto.referenceClientId],
-    //     entityManager,
-    //   );
-    // }
+    // validate clientIds
+    let clientId: number = dto.clientId ?? existingBilling.clientId;
+    const clientEntity = await this.clientService.validatePresence(
+      currentUser,
+      'id',
+      [clientId],
+      entityManager,
+    );
+    if (dto.referenceClientId) {
+      await this.clientService.validatePresence(
+        currentUser,
+        'id',
+        [dto.referenceClientId],
+        entityManager,
+      );
+    }
 
     const existingBillingLineItemEntity =
       await this.billingLineItemService.searchBillingLineItems(
@@ -406,33 +415,34 @@ export class BillingService {
       }
     }
 
-    // if (dto.totalAmount) {
-    //   // ✅ Total amount validation
-    //   const totalAmountFromUpdatedItems = updatedLineItems.reduce(
-    //     (sum, item) => {
-    //       return sum + (item.rateAmount ?? 0) * (item.quantity ?? 0);
-    //     },
-    //     0,
-    //   );
-    //   const totalAmountFromItemsToCreate = lineItemsToCreate.reduce(
-    //     (sum, item) => {
-    //       return sum + (item.rateAmount ?? 0) * (item.quantity ?? 0);
-    //     },
-    //     0,
-    //   );
+    if (dto.totalAmount) {
+      // ✅ Total amount validation
+      const totalAmountFromUpdatedItems = updatedLineItems.reduce(
+        (sum, item) => {
+          return sum + (item.rateAmount ?? 0) * (item.quantity ?? 0);
+        },
+        0,
+      );
+      const totalAmountFromItemsToCreate = lineItemsToCreate.reduce(
+        (sum, item) => {
+          return sum + (item.rateAmount ?? 0) * (item.quantity ?? 0);
+        },
+        0,
+      );
 
-    //   const total = totalAmountFromUpdatedItems + totalAmountFromItemsToCreate;
+      const total = totalAmountFromUpdatedItems + totalAmountFromItemsToCreate;
 
-    //   if (Math.round(total * 100) !== Math.round(dto.totalAmount * 100)) {
-    //     throw new BadRequestException({
-    //       key: 'totalAmount',
-    //       message: `Total amount (${total}) does not match billing total (${dto.totalAmount}).`,
-    //     });
-    //   }
-    // }
+      if (Math.round(total * 100) !== Math.round(dto.totalAmount * 100)) {
+        throw new BadRequestException({
+          key: 'totalAmount',
+          message: `Total amount (${total}) does not match billing total (${dto.totalAmount}).`,
+        });
+      }
+    }
     return {
       lineItemsToCreate: lineItemsToCreate,
       lineItemsToUpdate: updatedLineItems,
+      clientEntity: clientEntity[0],
     };
   }
 
@@ -487,12 +497,14 @@ export class BillingService {
     billingEntity: IBillingEntity,
     billingLineItems: IBillingLineItemEntity[],
     invoiceName: string,
+    clientEntity: IClientEntity,
     entityManager?: EntityManager,
   ): Promise<string> {
     // prepare the templateData
     const templateData = await this.prepareTemplateData(
       billingEntity,
       billingLineItems,
+      clientEntity,
     );
 
     // give the template name from organization entity

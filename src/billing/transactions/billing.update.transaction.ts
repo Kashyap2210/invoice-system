@@ -47,6 +47,7 @@ export class BillingUpdateTransaction extends BaseTransaction<
       currentEntity,
       billingLineItemsToCreate,
       billingLineItemsToUpdate,
+      clientEntity,
     } = data;
 
     const updatedBillingLineItems: IBillingLineItemEntity[] = [];
@@ -134,6 +135,7 @@ export class BillingUpdateTransaction extends BaseTransaction<
     const templateData = await this.billingService.prepareTemplateData(
       updatedBilling,
       allBillingLineItems,
+      clientEntity,
     );
     const templateName: string = TemplateNameEnum.ROYAL_STEEL_FURNITURE;
 

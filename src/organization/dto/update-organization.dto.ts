@@ -1,6 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
-import { IOrganizationUpdateDto, OrganizationActionEnum } from 'invoice-system-common';
+import {
+  IOrganizationUpdateDto,
+  OrganizationActionEnum,
+} from 'invoice-system-common';
 
 export class UpdateOrganizationDto implements IOrganizationUpdateDto {
   @ApiProperty({
@@ -110,4 +113,40 @@ export class UpdateOrganizationDto implements IOrganizationUpdateDto {
     description: 'Action to be performed',
   })
   action: OrganizationActionEnum;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(512)
+  @ApiProperty({
+    type: String,
+    maxLength: 512,
+    required: false,
+    name: 'accountNumber',
+    example: '1654987qd4a6sda98',
+  })
+  accountNumber?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(512)
+  @ApiProperty({
+    type: String,
+    maxLength: 512,
+    required: false,
+    name: 'ifscCode',
+    example: 'HDFC001234',
+  })
+  ifscCode?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(512)
+  @ApiProperty({
+    type: String,
+    maxLength: 512,
+    required: false,
+    name: 'gstNumber',
+    example: '1654987qd4a6sda98',
+  })
+  gstNumber?: string;
 }

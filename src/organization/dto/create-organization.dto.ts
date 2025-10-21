@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, MaxLength } from 'class-validator';
+import { IsOptional, IsString, MaxLength } from 'class-validator';
 import { IOrganizationCreateDto } from 'invoice-system-common';
 
 export class CreateOrganizationDto implements IOrganizationCreateDto {
@@ -88,4 +88,38 @@ export class CreateOrganizationDto implements IOrganizationCreateDto {
   @MaxLength(128)
   @ApiProperty({ example: 'USA', description: 'Country', required: true })
   country: string;
+
+  @IsString()
+  @MaxLength(512)
+  @ApiProperty({
+    type: String,
+    maxLength: 512,
+    required: false,
+    name: 'accountNumber',
+    example: '1654987qd4a6sda98',
+  })
+  accountNumber: string;
+
+  @IsString()
+  @MaxLength(512)
+  @ApiProperty({
+    type: String,
+    maxLength: 512,
+    required: false,
+    name: 'ifscCode',
+    example: 'HDFC001234',
+  })
+  ifscCode?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(512)
+  @ApiProperty({
+    type: String,
+    maxLength: 512,
+    required: false,
+    name: 'gstNumber',
+    example: '1654987qd4a6sda98',
+  })
+  gstNumber?: string;
 }

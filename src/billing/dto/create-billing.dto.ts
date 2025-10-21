@@ -93,6 +93,18 @@ export class CreateBillingDto implements IBillingCreateDtoV2 {
     type: String,
     maxLength: 512,
     required: false,
+    name: 'ifscCode',
+    example: '1654987qd4a6sda98',
+  })
+  ifscCode?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(512)
+  @ApiProperty({
+    type: String,
+    maxLength: 512,
+    required: false,
     name: 'gstNumber',
     example: '1654987qd4a6sda98',
   })

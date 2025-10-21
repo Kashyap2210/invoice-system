@@ -24,6 +24,7 @@ import { SearchBillingDto } from '../dto/search-billing.dto';
 import { UpdateBillingDto } from '../dto/update-billing.dto';
 import billingFlow from '../flow/billing.flow';
 import { BillingRepository } from '../repositories/billing.repository';
+import { IRoyalSteelFurnitureInvoicePDFTemplateData } from '../template/interfaces/royal-steel-furniture.template.interface';
 import { BillingCreateTransaction } from '../transactions/billing.create.transaction';
 import { BillingUpdateTransaction } from '../transactions/billing.update.transaction';
 import { IBillingCreateTransactionInput } from '../transactions/interface/billing-create.transaction.interface';
@@ -61,6 +62,11 @@ export class BillingService {
       entityManager,
     );
 
+    const organizationEntity = await this.getCurrentUserOrgDetails(
+      currentUser,
+      entityManager,
+    );
+
     const completeDto: CreateBillingDto = {
       ...dto,
       organizationId: currentUser.organizationId,
@@ -77,6 +83,7 @@ export class BillingService {
       currentUser,
       dto: completeDto,
       clientEntity,
+      organizationEntity,
     };
 
     return this.billingCreateTransaction.run(data);
@@ -120,6 +127,11 @@ export class BillingService {
         entityManager,
       );
 
+    const organizationEntity = await this.getCurrentUserOrgDetails(
+      currentUser,
+      entityManager,
+    );
+
     const data: IBillingUpdateTransactionInput = {
       id,
       currentUser,
@@ -128,6 +140,7 @@ export class BillingService {
       billingLineItemsToCreate: lineItemsToCreate,
       billingLineItemsToUpdate: lineItemsToUpdate,
       clientEntity,
+      organizationEntity,
     };
     try {
       const billingUpdateTransactionResponse =
@@ -241,15 +254,19 @@ export class BillingService {
     billingEntity: IBillingEntity,
     billingLineItems: IBillingLineItemEntity[],
     clientEntity: IClientEntity,
+    organization: IOrganizationEntity,
     // ): Promise<string> {
-  ) {
+  ): Promise<IRoyalSteelFurnitureInvoicePDFTemplateData> {
     console.log('template data is prepared');
-    const templateDataForInvoice = {
+    const templateDataForInvoice: IRoyalSteelFurnitureInvoicePDFTemplateData = {
       billNo: billingEntity.invoiceNo,
       date: format(new Date(), 'dd-MM-yyyy'),
       clientName: clientEntity.name,
       totalAmount: billingEntity.totalAmount,
       tenureUnit: billingEntity.billingRateTenure,
+      accountNo: organization.accountNumber,
+      ifscCode: organization.ifscCode,
+      gstNo: organization.gstNumber,
     };
 
     const lineItemsSummary = billingLineItems.map((item) => ({
@@ -501,11 +518,6 @@ export class BillingService {
     entityManager?: EntityManager,
   ): Promise<string> {
     // prepare the templateData
-    const templateData = await this.prepareTemplateData(
-      billingEntity,
-      billingLineItems,
-      clientEntity,
-    );
 
     // give the template name from organization entity
     const [currentUsersOrganization]: IOrganizationEntity[] =
@@ -521,6 +533,13 @@ export class BillingService {
         message: `Organization with id: ${currentUser.organizationId} does not exists please verify the details.`,
       });
     }
+
+    const templateData = await this.prepareTemplateData(
+      billingEntity,
+      billingLineItems,
+      clientEntity,
+      currentUsersOrganization,
+    );
 
     console.log('currentUsersOrganization', currentUsersOrganization);
     const templateName: TemplateNameEnum | undefined =
@@ -545,5 +564,24 @@ export class BillingService {
       invoiceName,
     );
     return uploadedFileUrl;
+  }
+
+  async getCurrentUserOrgDetails(
+    currentUser: IUserEntity,
+    entityManager?: EntityManager,
+  ): Promise<IOrganizationEntity> {
+    const [organizationEntity] = await this.organizationService.search(
+      {
+        id: [currentUser.organizationId],
+      },
+      entityManager,
+    );
+    if (!organizationEntity) {
+      throw new BadRequestException({
+        key: 'organization.id',
+        message: `Organization with id:${currentUser.organizationId} not found.`,
+      });
+    }
+    return organizationEntity;
   }
 }

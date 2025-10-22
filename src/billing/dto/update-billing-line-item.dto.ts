@@ -1,30 +1,32 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsPositive, IsString } from 'class-validator';
+import { IsEnum, IsOptional, IsPositive, IsString } from 'class-validator';
 import {
   BillingLineItemsActionEnum,
   IBillingLineItemUpdateDto,
 } from 'invoice-system-common';
 
 export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
+  @IsOptional()
   @ApiProperty({
     example: 1,
     description: 'id',
     type: Number,
-    required: true,
+    required: false,
     name: 'id',
   })
   @IsPositive()
-  id: number;
+  id?: number;
 
+  @IsOptional()
   @ApiProperty({
     example: 1,
     description: 'Bill ID',
     type: Number,
-    required: true,
+    required: false,
     name: 'billId',
   })
   @IsPositive()
-  billId: number;
+  billId?: number;
 
   // @ApiProperty({
   //   example: 1,
@@ -34,38 +36,42 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
   //   name: 'clientId',
   // })
   // @IsPositive()
-  clientId: number;
+  clientId?: number;
 
+  @IsOptional()
   @ApiProperty({
     example: 5,
     description: 'Inventory ID',
     type: Number,
-    required: true,
+    required: false,
     name: 'inventoryId',
   })
   @IsPositive()
-  inventoryId: number;
+  inventoryId?: number;
 
+  @IsOptional()
   @ApiProperty({
     example: 2,
     description: 'Rate ID',
     type: Number,
-    required: true,
+    required: false,
     name: 'rateId',
   })
   @IsPositive()
-  rateId: number;
+  rateId?: number;
 
+  @IsOptional()
   @ApiProperty({
     example: 100.5,
     description: 'Rate amount',
     type: Number,
-    required: true,
+    required: false,
     name: 'rateAmount',
   })
   @IsPositive()
-  rateAmount: number;
+  rateAmount?: number;
 
+  @IsOptional()
   @ApiProperty({
     name: 'description',
     type: String,
@@ -73,47 +79,51 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
     maxLength: 512,
   })
   @IsString()
-  description: string;
+  description?: string;
 
+  @IsOptional()
   @ApiProperty({
     example: 3,
     description: 'Quantity',
     type: Number,
-    required: true,
+    required: false,
     name: 'quantity',
   })
   @IsPositive()
-  quantity: number;
+  quantity?: number;
 
+  @IsOptional()
   @ApiProperty({
     example: 300.5,
     description: 'Total amount',
     type: Number,
-    required: true,
+    required: false,
     name: 'totalAmount',
   })
   @IsPositive()
-  totalAmount: number;
+  totalAmount?: number;
 
+  @IsOptional()
   @ApiProperty({
     example: '20250601',
     description: 'Start date',
     type: String,
-    required: true,
+    required: false,
     name: 'startDate',
   })
   @IsString()
-  startDate: string;
+  startDate?: string;
 
+  @IsOptional()
   @ApiProperty({
     example: '20250630',
     description: 'End date',
     type: String,
-    required: true,
+    required: false,
     name: 'endDate',
   })
   @IsString()
-  endDate: string;
+  endDate?: string;
 
   @IsEnum(BillingLineItemsActionEnum)
   @ApiProperty({
@@ -123,6 +133,7 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
   })
   action: BillingLineItemsActionEnum;
 
+  @IsOptional()
   @ApiProperty({
     example: 2,
     description: 'Tenure Value',
@@ -130,7 +141,7 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
     name: 'tenureValue',
   })
   @IsPositive()
-  tenureValue: number;
+  tenureValue?: number;
 
   normalizedTenureInDays: number;
 }

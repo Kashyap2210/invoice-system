@@ -43,10 +43,9 @@ export class UpdateBillingDto implements IBillingUpdateDto {
   @MaxLength(128)
   referenceClientId?: number;
 
-  @ApiProperty({ example: '10000.00', description: 'Total amount' })
   @IsOptional()
-  @IsString()
-  @MaxLength(64)
+  @ApiProperty({ example: 10000, description: 'Total amount' })
+  @IsPositive()
   totalAmount?: number;
 
   @IsOptional()

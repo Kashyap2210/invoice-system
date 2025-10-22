@@ -110,12 +110,12 @@ export class BillingService {
         entityManager,
       );
 
-    console.log(
-      "billingFlow['action']",
-      billingFlow[dto.action as BillingActionEnum].return(),
-    );
+    // console.log(
+    //   "billingFlow['action']",
+    //   billingFlow[dto.action as BillingActionEnum].return(),
+    // );
     dto['status'] = billingFlow[dto.action as BillingActionEnum].return();
-    console.log('dto', dto);
+    // console.log('dto', dto);
 
     //validate update dto details
     const { lineItemsToCreate, lineItemsToUpdate, clientEntity } =
@@ -150,8 +150,8 @@ export class BillingService {
           billingUpdateTransactionResponse.billingEntity.invoiceUrl?.split(',');
         if (allUrls && allUrls.length > 1) {
           const urlToDelete = allUrls[0];
-          console.log('urlToDelete', urlToDelete);
-          console.log("urlToDelete.split('/')[1]", urlToDelete.split('/')[1]);
+          // console.log('urlToDelete', urlToDelete);
+          // console.log("urlToDelete.split('/')[1]", urlToDelete.split('/')[1]);
           await this.supabaseService.deleteExistingInvoice(
             urlToDelete.split('/')[1],
           );
@@ -257,7 +257,7 @@ export class BillingService {
     organization: IOrganizationEntity,
     // ): Promise<string> {
   ): Promise<IRoyalSteelFurnitureInvoicePDFTemplateData> {
-    console.log('template data is prepared');
+    // console.log('template data is prepared');
     const templateDataForInvoice: IRoyalSteelFurnitureInvoicePDFTemplateData = {
       billNo: billingEntity.invoiceNo,
       date: format(new Date(), 'dd-MM-yyyy'),
@@ -406,28 +406,47 @@ export class BillingService {
       existingBillingLineItemsIdEntityMap.set(item.id, item);
     }
 
+    console.log('dto.lineItems', dto.lineItems);
+
     const updatedLineItems: IBillingLineItemEntity[] = [];
     const lineItemsToCreate: IBillingLineItemCreateDto[] = [];
     if (dto.lineItems && dto.lineItems.length > 0) {
       for (const item of dto.lineItems) {
-        if (item.id && existingBillingLineItemsIdEntityMap.has(item.id)) {
-          const existingLineItem = existingBillingLineItemsIdEntityMap.get(
-            item.id,
-          );
-          if (!existingLineItem) {
+        // if (item.action !== BillingLineItemsActionEnum.UNCHANGE) {
+        if (item.id) {
+          if (existingBillingLineItemsIdEntityMap.has(item.id)) {
+            console.log('item', item);
+            const existingLineItem = existingBillingLineItemsIdEntityMap.get(
+              item.id,
+            );
+            if (!existingLineItem) {
+              throw new BadRequestException({
+                key: 'lineItem',
+                message: `Line item with id: ${item.id} not found.`,
+              });
+            }
+            const updatedLineItem: IBillingLineItemEntity = {
+              ...existingLineItem,
+              ...item,
+            };
+            updatedLineItems.push(updatedLineItem);
+          }
+        } else {
+          console.log('Code is coming here');
+          // New line item
+          if (!item.tenureValue) {
             throw new BadRequestException({
-              key: 'lineItem',
-              message: `Line item with id: ${item.id} not found.`,
+              key: 'tenureValue',
+              message: `All billing line-items should have tenure values.`,
             });
           }
-          const updatedLineItem: IBillingLineItemEntity = {
-            ...existingLineItem,
+          lineItemsToCreate.push({
             ...item,
-          };
-          updatedLineItems.push(updatedLineItem);
-        } else {
-          // New line item
-          lineItemsToCreate.push(item as IBillingLineItemCreateDto);
+            normalizedTenureInDays:
+              existingBilling.billingRateTenure === BillingRateTenureEnum.DAILY
+                ? item.tenureValue
+                : item.tenureValue * 30,
+          } as IBillingLineItemCreateDto);
         }
       }
     }
@@ -456,6 +475,7 @@ export class BillingService {
         });
       }
     }
+
     return {
       lineItemsToCreate: lineItemsToCreate,
       lineItemsToUpdate: updatedLineItems,

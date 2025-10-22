@@ -9,7 +9,13 @@ import { EntityManager } from 'typeorm';
 import { CreateBillingLineItemDto } from '../dto/create-billing-line-item.dto';
 import { BillingLineItemRepository } from '../repositories/billing-line-item.repository';
 import { BillingService } from './billing.service';
-import { IBillingLineItemCreateDto, IBillingLineItemEntity, IBillingLineItemFilterDto, IBillingLineItemUpdateDto, IUserEntity } from 'invoice-system-common';
+import {
+  IBillingLineItemCreateDto,
+  IBillingLineItemEntity,
+  IBillingLineItemFilterDto,
+  IBillingLineItemUpdateDto,
+  IUserEntity,
+} from 'invoice-system-common';
 
 @Injectable()
 export class BillingLineItemService {
@@ -34,14 +40,17 @@ export class BillingLineItemService {
       });
     }
 
+    console.log(1.1);
+
     // validate dto details
-    // await this.validateLineItemCreateDtoDetails(
-    //   currentUser,
-    //   dto,
-    //   billingId,
-    //   clientId,
-    //   entityManager,
-    // );
+    await this.validateLineItemCreateDtoDetails(
+      currentUser,
+      dto,
+      billingId,
+      clientId,
+      entityManager,
+    );
+    console.log(1.2);
 
     const instances = dto.map((lineItem) =>
       this.billingLineItemRepository.getInstance(
@@ -49,9 +58,15 @@ export class BillingLineItemService {
         entityManager,
       ),
     );
-    console.log('line item instances', instances);
+    console.log(1.3);
 
-    return this.billingLineItemRepository.createBulk(instances, entityManager);
+    const entity = await this.billingLineItemRepository.createBulk(
+      instances,
+      entityManager,
+    );
+
+    console.log(1.4);
+    return entity;
   }
 
   async updateBillingLineItem(
@@ -76,18 +91,18 @@ export class BillingLineItemService {
         'id',
         entityManager,
       );
+    console.log('dto-lorem', dto);
 
-    // // validate updateDto details
-    // await this.validateUpdateDtoDetails(
-    //   dto,
-    //   existingEntity,
-    //   currentUser,
-    //   billingId,
-    //   clientId,
-    //   entityManager,
-    // );
+    // validate updateDto details
+    await this.validateUpdateDtoDetails(
+      dto,
+      existingEntity,
+      currentUser,
+      billingId,
+      clientId,
+      entityManager,
+    );
 
-    console.log('dto', dto);
     // const { action, ...rest } = dto;
     const updateEntityFromDto: IBillingLineItemEntity = {
       ...existingEntity,
@@ -106,24 +121,17 @@ export class BillingLineItemService {
     dto: IBillingLineItemUpdateDto,
     existingEntity: IBillingLineItemEntity,
     currentUser: IUserEntity,
-    billingId,
-    clientId,
-    entityManager: EntityManager | undefined,
+    billingId: number,
+    clientId: number,
+    entityManager?: EntityManager,
   ) {
-    const updateDto = Object.assign(new CreateBillingLineItemDto(), {
-      billId: dto.billId ?? existingEntity.billId,
-      // clientId: dto.clientId ?? existingEntity.clientId,
-      inventoryId: dto.inventoryId ?? existingEntity.inventoryId,
-      rateId: dto.rateId ?? existingEntity.rateId,
-      rateAmount: dto.rateAmount ?? existingEntity.rateAmount,
-      quantity: dto.quantity ?? existingEntity.quantity,
-      totalAmount: dto.totalAmount ?? existingEntity.totalAmount,
-      startDate: dto.startDate ?? existingEntity.startDate,
-      endDate: dto.endDate ?? existingEntity.endDate,
-    });
+    const updateDto: IBillingLineItemEntity = {
+      ...existingEntity,
+      ...dto,
+    };
 
     // send it to validate details and check if already exists along with id
-    await this.validateLineItemCreateDtoDetails(
+    await this.validateLineItemUpdateDtoDetails(
       currentUser,
       [updateDto],
       billingId,
@@ -131,13 +139,15 @@ export class BillingLineItemService {
       entityManager,
     );
 
-    // when a user is updating a line item a bill is already present in the db so we need to validate billId
-    await this.billingservice.validatePresence(
-      currentUser,
-      'id',
-      [updateDto.billId],
-      entityManager,
-    );
+    // // when a user is updating a line item a bill is already present in the db so we need to validate billId
+    // console.log('updateDto', updateDto);
+    // console.log('updateDto.billId', updateDto.billId);
+    // await this.billingservice.validatePresence(
+    //   currentUser,
+    //   'id',
+    //   [updateDto.billId],
+    //   entityManager,
+    // );
   }
 
   async searchBillingLineItems(
@@ -211,14 +221,51 @@ export class BillingLineItemService {
       const lineItemEntity: IBillingLineItemEntity[] =
         await this.billingLineItemRepository.getByFilter(
           {
-            billingId: [billingId],
+            billId: [billingId],
             // no validtion for billing id as line-item is created from billing create transaction and at this point billing entity is not committed to the db
-            clientId: [clientId],
             inventoryId: [item.inventoryId],
           },
           entityManager,
         );
       if (lineItemEntity && lineItemEntity.length > 0) {
+        throw new BadRequestException({
+          key: 'lineItemEntity',
+          message: `Line item for inventory with id: ${item.inventoryId} already exists for billing: ${billingId} for clientId: ${clientId}. Please modify existing line-item`,
+        });
+      }
+    }
+  }
+
+  private async validateLineItemUpdateDtoDetails(
+    currentUser: IUserEntity,
+    dto: IBillingLineItemEntity[],
+    billingId: number,
+    clientId: number,
+    entityManager?: EntityManager,
+  ): Promise<void> {
+    await this.inventoryService.validatePresence(
+      currentUser,
+      'id',
+      dto.map((lineItem) => lineItem.inventoryId),
+      entityManager,
+    );
+
+    // validate line-item should not exists for same credentials
+    for (const item of dto) {
+      const lineItemEntity: IBillingLineItemEntity[] =
+        await this.billingLineItemRepository.getByFilter(
+          {
+            billId: [billingId],
+            // no validtion for billing id as line-item is created from billing create transaction and at this point billing entity is not committed to the db
+            inventoryId: [item.inventoryId],
+          },
+          entityManager,
+        );
+      if (
+        lineItemEntity &&
+        lineItemEntity.length > 0 &&
+        lineItemEntity[0].id !== item.id
+      ) {
         throw new BadRequestException({
           key: 'lineItemEntity',
           message: `Line item for inventory with id: ${item.inventoryId} already exists for billing: ${billingId} for clientId: ${clientId}. Please modify existing line-item`,

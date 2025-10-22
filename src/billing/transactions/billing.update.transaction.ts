@@ -96,7 +96,6 @@ export class BillingUpdateTransaction extends BaseTransaction<
     }
 
     for (const item of billingLineItemsToUpdate) {
-      console.log('item', item);
       const updatedEntity =
         await this.billingLineItemService.updateBillingLineItem(
           currentUser,
@@ -114,10 +113,18 @@ export class BillingUpdateTransaction extends BaseTransaction<
 
     // line items are updated from above
     const { lineItems, action, ...rest } = dto;
-
     const updatedBilling = await this.billingRepository.updateById(
       id,
-      { ...currentEntity, ...rest, updatedBy: currentUser.id },
+      {
+        ...currentEntity,
+        ...rest,
+        netBillingAmount:
+          rest.totalAmount ??
+          currentEntity.totalAmount -
+            (rest.discount * (rest.totalAmount ?? currentEntity.totalAmount)) /
+              100,
+        updatedBy: currentUser.id,
+      },
       manager,
     );
     const allBillingLineItems: IBillingLineItemEntity[] =

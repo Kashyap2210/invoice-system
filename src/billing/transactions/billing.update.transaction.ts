@@ -2,14 +2,6 @@ import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { DocumentService } from '@src/document/services/document.service';
 import { SupabaseService } from '@src/document/services/supabase.service';
 import { BaseTransaction } from '@src/helpers/base.transaction';
-import { DataSource, EntityManager } from 'typeorm';
-import { BillingRepository } from '../repositories/billing.repository';
-import { BillingLineItemService } from '../services/billing-line-item.service';
-import { BillingService } from '../services/billing.service';
-import {
-  IBillingUpdateTransactionInput,
-  IBillingUpdateTransactionOutput,
-} from './interface/billing-update.transaction.interface';
 import {
   BillingActionEnum,
   BillingLineItemsActionEnum,
@@ -18,6 +10,14 @@ import {
   IBillingLineItemEntity,
   TemplateNameEnum,
 } from 'invoice-system-common';
+import { DataSource, EntityManager } from 'typeorm';
+import { BillingRepository } from '../repositories/billing.repository';
+import { BillingLineItemService } from '../services/billing-line-item.service';
+import { BillingService } from '../services/billing.service';
+import {
+  IBillingUpdateTransactionInput,
+  IBillingUpdateTransactionOutput,
+} from './interface/billing-update.transaction.interface';
 
 @Injectable()
 export class BillingUpdateTransaction extends BaseTransaction<
@@ -50,6 +50,9 @@ export class BillingUpdateTransaction extends BaseTransaction<
       clientEntity,
       organizationEntity,
     } = data;
+
+    // this is the file i have to delete
+    const currentEntityInvoiceFileName = currentEntity.invoiceUrl?.split('/');
 
     const updatedBillingLineItems: IBillingLineItemEntity[] = [];
 
@@ -113,20 +116,43 @@ export class BillingUpdateTransaction extends BaseTransaction<
 
     // line items are updated from above
     const { lineItems, action, ...rest } = dto;
-    const updatedBilling = await this.billingRepository.updateById(
-      id,
-      {
-        ...currentEntity,
-        ...rest,
-        netBillingAmount:
-          rest.totalAmount ??
-          currentEntity.totalAmount -
-            (rest.discount * (rest.totalAmount ?? currentEntity.totalAmount)) /
-              100,
-        updatedBy: currentUser.id,
-      },
-      manager,
-    );
+
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const invoiceName = `invoice-${currentEntity.invoiceNo}-${timestamp}.pdf`;
+
+    let updatedBilling = {} as IBillingEntity;
+    const dtoKeys = Object.keys(rest).filter((key) => dto[key] !== undefined);
+    if (dtoKeys.length === 1 && rest.status) {
+      updatedBilling = await this.billingRepository.updateById(
+        id,
+        {
+          ...rest,
+          updatedBy: currentUser.id,
+          invoiceNo: currentEntity.invoiceNo,
+          invoiceUrl: `invoices/${invoiceName}`,
+        },
+        manager,
+      );
+    } else {
+      updatedBilling = await this.billingRepository.updateById(
+        id,
+        {
+          ...currentEntity,
+          ...rest,
+          invoiceNo: currentEntity.invoiceNo,
+          netBillingAmount:
+            rest.totalAmount ??
+            currentEntity.totalAmount -
+              (rest.discount *
+                (rest.totalAmount ?? currentEntity.totalAmount)) /
+                100,
+          invoiceUrl: `invoices/${invoiceName}`,
+          updatedBy: currentUser.id,
+        },
+        manager,
+      );
+    }
+
     const allBillingLineItems: IBillingLineItemEntity[] =
       await this.billingLineItemService.searchBillingLineItems(
         currentUser,
@@ -154,22 +180,23 @@ export class BillingUpdateTransaction extends BaseTransaction<
         templateName,
       );
 
-    const invoiceName = `invoice-${updatedBilling.invoiceNo}.pdf`;
-
     // upload the document and return a signed copy
     const uploadedFileUrl: string = await this.supabaseService.uploadInvoice(
       buffer,
       invoiceName,
     );
 
-    // updatedBilling.invoiceUrl = uploadedFileUrl;
-    updatedBilling.invoiceUrl = [
-      ...(updatedBilling.invoiceUrl?.split(',') ?? []),
-      uploadedFileUrl,
-    ].join(',');
+    if (
+      currentEntityInvoiceFileName &&
+      currentEntityInvoiceFileName.length > 0
+    ) {
+      await this.supabaseService.deleteExistingInvoice(
+        currentEntityInvoiceFileName[1],
+      );
+    }
 
     return {
-      billingEntity: updatedBilling,
+      billingEntity: { ...updatedBilling, invoiceUrl: uploadedFileUrl },
       billingLineItems: allBillingLineItems,
     };
   }

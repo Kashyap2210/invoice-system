@@ -10,7 +10,11 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { BillingActionEnum, IBillingUpdateDto } from 'invoice-system-common';
+import {
+  BillingActionEnum,
+  BillingStatusEnum,
+  IBillingUpdateDto,
+} from 'invoice-system-common';
 import { UpdateBillingLineItemDto } from './update-billing-line-item.dto';
 
 export class UpdateBillingDto implements IBillingUpdateDto {
@@ -105,4 +109,6 @@ export class UpdateBillingDto implements IBillingUpdateDto {
     example: '1654987qd4a6sda98',
   })
   gstNumber?: string;
+
+  status?: BillingStatusEnum;
 }

@@ -1,5 +1,9 @@
 import { AuditColumnEntity } from '@src/helpers/audit-column.entity';
-import { IOrganizationEntity, OrganizationStatusEnum, TemplateNameEnum } from 'invoice-system-common';
+import {
+  IOrganizationEntity,
+  OrganizationStatusEnum,
+  TemplateNameEnum,
+} from 'invoice-system-common';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity('organization')
@@ -98,4 +102,28 @@ export class OrganizationEntity
     default: OrganizationStatusEnum.PENDING,
   })
   status: OrganizationStatusEnum;
+
+  @Column({
+    name: 'account_no',
+    type: 'varchar',
+    length: 512,
+    nullable: true,
+  })
+  accountNumber: string;
+
+  @Column({
+    name: 'ifsc_code',
+    type: 'varchar',
+    length: 512,
+    nullable: true,
+  })
+  ifscCode: string;
+
+  @Column({
+    name: 'gst_number',
+    type: 'varchar',
+    length: 512,
+    nullable: true,
+  })
+  gstNumber?: string;
 }

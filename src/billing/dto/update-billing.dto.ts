@@ -10,7 +10,11 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { BillingActionEnum, IBillingUpdateDto } from 'invoice-system-common';
+import {
+  BillingActionEnum,
+  BillingStatusEnum,
+  IBillingUpdateDto,
+} from 'invoice-system-common';
 import { UpdateBillingLineItemDto } from './update-billing-line-item.dto';
 
 export class UpdateBillingDto implements IBillingUpdateDto {
@@ -43,10 +47,9 @@ export class UpdateBillingDto implements IBillingUpdateDto {
   @MaxLength(128)
   referenceClientId?: number;
 
-  @ApiProperty({ example: '10000.00', description: 'Total amount' })
   @IsOptional()
-  @IsString()
-  @MaxLength(64)
+  @ApiProperty({ example: 10000, description: 'Total amount' })
+  @IsPositive()
   totalAmount?: number;
 
   @IsOptional()
@@ -90,8 +93,22 @@ export class UpdateBillingDto implements IBillingUpdateDto {
     type: String,
     maxLength: 512,
     required: false,
+    name: 'ifscCode',
+    example: '1654987qd4a6sda98',
+  })
+  ifscCode?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(512)
+  @ApiProperty({
+    type: String,
+    maxLength: 512,
+    required: false,
     name: 'gstNumber',
     example: '1654987qd4a6sda98',
   })
   gstNumber?: string;
+
+  status?: BillingStatusEnum;
 }

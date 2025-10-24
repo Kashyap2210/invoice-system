@@ -14,10 +14,6 @@ import {
 } from '@nestjs/swagger';
 import { CurrentUser } from '@src/decorators/currentUser.decorator';
 import { AuthGuard } from '@src/guards/auth.guard';
-import { CreateOrganizationDto } from '../dto/create-organization.dto';
-import { OrganizationSearchDto as SearchOrganizationDto } from '../dto/search-organization.dto';
-import { UpdateOrganizationDto } from '../dto/update-organization.dto';
-import { OrganizationService } from '../service/organization.service';
 import { Roles, RolesGuard } from '@src/guards/role.guard';
 import {
   IOrganizationEntity,
@@ -25,6 +21,10 @@ import {
   IUserEntity,
   UserRolesEnum,
 } from 'invoice-system-common';
+import { CreateOrganizationDto } from '../dto/create-organization.dto';
+import { OrganizationSearchDto as SearchOrganizationDto } from '../dto/search-organization.dto';
+import { UpdateOrganizationDto } from '../dto/update-organization.dto';
+import { OrganizationService } from '../service/organization.service';
 
 @ApiTags('organization')
 @Controller('organization')

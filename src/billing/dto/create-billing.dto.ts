@@ -9,10 +9,13 @@ import {
   MaxLength,
   ValidateNested,
 } from 'class-validator';
-import { BillingRateTenureEnum, IBillingCreateDto } from 'invoice-system-common';
+import {
+  BillingRateTenureEnum,
+  IBillingCreateDtoV2,
+} from 'invoice-system-common';
 import { CreateBillingLineItemDto } from './create-billing-line-item.dto';
 
-export class CreateBillingDto implements IBillingCreateDto {
+export class CreateBillingDto implements IBillingCreateDtoV2 {
   @ApiProperty({
     example: '20250601',
     description: 'Start date of the billing period',
@@ -82,6 +85,18 @@ export class CreateBillingDto implements IBillingCreateDto {
     example: '1654987qd4a6sda98',
   })
   accountNumber?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(512)
+  @ApiProperty({
+    type: String,
+    maxLength: 512,
+    required: false,
+    name: 'ifscCode',
+    example: '1654987qd4a6sda98',
+  })
+  ifscCode?: string;
 
   @IsOptional()
   @IsString()

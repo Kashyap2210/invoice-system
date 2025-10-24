@@ -1,5 +1,9 @@
 import { AuditColumnEntity } from '@src/helpers/audit-column.entity';
-import { BillingRateTenureEnum, BillingStatusEnum, IBillingEntity } from 'invoice-system-common';
+import {
+  BillingRateTenureEnum,
+  BillingStatusEnum,
+  IBillingEntity,
+} from 'invoice-system-common';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity('billing')
@@ -86,6 +90,14 @@ export class BillingEntity extends AuditColumnEntity implements IBillingEntity {
     nullable: true,
   })
   accountNumber?: string;
+
+  @Column({
+    name: 'ifsc_code',
+    type: 'varchar',
+    length: 512,
+    nullable: true,
+  })
+  ifscCode: string;
 
   @Column({
     name: 'gst_number',

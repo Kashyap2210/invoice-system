@@ -1,9 +1,16 @@
 import { CreateBillingDto } from '@src/billing/dto/create-billing.dto';
-import { IBillingResponse, IUserEntity } from 'invoice-system-common';
+import {
+  IBillingResponse,
+  IClientEntity,
+  IOrganizationEntity,
+  IUserEntity,
+} from 'invoice-system-common';
 
 export interface IBillingCreateTransactionInput {
   currentUser: IUserEntity;
   dto: CreateBillingDto;
+  clientEntity: IClientEntity;
+  organizationEntity: IOrganizationEntity;
 }
 
 export interface IBillingCreateTransactionOutput extends IBillingResponse {}

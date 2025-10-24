@@ -195,7 +195,7 @@ export class InventoryService {
     }
     return this.inventoryRepository.validatePresence(
       propertName,
-      [propertyValue],
+      Array.isArray(propertyValue) ? propertyValue : [propertyValue],
       propertName,
       entityManager,
     );

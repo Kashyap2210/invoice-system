@@ -19,7 +19,7 @@ export class CreateBillingLineItemDto implements IBillingLineItemCreateDto {
   //   name: 'clientId',
   // })
   // @IsPositive()
-  clientId: number;
+  // clientId: number;
 
   @ApiProperty({
     example: 5,

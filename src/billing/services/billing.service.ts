@@ -4,17 +4,6 @@ import { DocumentService } from '@src/document/services/document.service';
 import { SupabaseService } from '@src/document/services/supabase.service';
 import { OrganizationService } from '@src/organization/service/organization.service';
 import { format } from 'date-fns';
-import { EntityManager } from 'typeorm';
-import { CreateBillingDto } from '../dto/create-billing.dto';
-import { SearchBillingDto } from '../dto/search-billing.dto';
-import { UpdateBillingDto } from '../dto/update-billing.dto';
-import billingFlow from '../flow/billing.flow';
-import { BillingRepository } from '../repositories/billing.repository';
-import { BillingCreateTransaction } from '../transactions/billing.create.transaction';
-import { BillingUpdateTransaction } from '../transactions/billing.update.transaction';
-import { IBillingCreateTransactionInput } from '../transactions/interface/billing-create.transaction.interface';
-import { IBillingUpdateTransactionInput } from '../transactions/interface/billing-update.transaction.interface';
-import { BillingLineItemService } from './billing-line-item.service';
 import {
   BillingActionEnum,
   BillingRateTenureEnum,
@@ -29,6 +18,18 @@ import {
   IUserEntity,
   TemplateNameEnum,
 } from 'invoice-system-common';
+import { EntityManager } from 'typeorm';
+import { CreateBillingDto } from '../dto/create-billing.dto';
+import { SearchBillingDto } from '../dto/search-billing.dto';
+import { UpdateBillingDto } from '../dto/update-billing.dto';
+import billingFlow from '../flow/billing.flow';
+import { BillingRepository } from '../repositories/billing.repository';
+import { IRoyalSteelFurnitureInvoicePDFTemplateData } from '../template/interfaces/royal-steel-furniture.template.interface';
+import { BillingCreateTransaction } from '../transactions/billing.create.transaction';
+import { BillingUpdateTransaction } from '../transactions/billing.update.transaction';
+import { IBillingCreateTransactionInput } from '../transactions/interface/billing-create.transaction.interface';
+import { IBillingUpdateTransactionInput } from '../transactions/interface/billing-update.transaction.interface';
+import { BillingLineItemService } from './billing-line-item.service';
 
 @Injectable()
 export class BillingService {
@@ -55,7 +56,16 @@ export class BillingService {
       });
     }
 
-    // await this.validateCreateDto(currentUser, dto, entityManager);
+    const clientEntity = await this.validateCreateDto(
+      currentUser,
+      dto,
+      entityManager,
+    );
+
+    const organizationEntity = await this.getCurrentUserOrgDetails(
+      currentUser,
+      entityManager,
+    );
 
     const completeDto: CreateBillingDto = {
       ...dto,
@@ -72,6 +82,8 @@ export class BillingService {
     const data: IBillingCreateTransactionInput = {
       currentUser,
       dto: completeDto,
+      clientEntity,
+      organizationEntity,
     };
 
     return this.billingCreateTransaction.run(data);
@@ -98,22 +110,27 @@ export class BillingService {
         entityManager,
       );
 
-    console.log(
-      "billingFlow['action']",
-      billingFlow[dto.action as BillingActionEnum].return(),
-    );
+    // console.log(
+    //   "billingFlow['action']",
+    //   billingFlow[dto.action as BillingActionEnum].return(),
+    // );
     dto['status'] = billingFlow[dto.action as BillingActionEnum].return();
-    console.log('dto', dto);
+    // console.log('dto', dto);
 
     //validate update dto details
-    const { lineItemsToCreate, lineItemsToUpdate } =
+    const { lineItemsToCreate, lineItemsToUpdate, clientEntity } =
       await this.validateUpdateDtoDetails(
         dto,
         existingBilling,
         currentUser,
-        entityManager,
         id,
+        entityManager,
       );
+
+    const organizationEntity = await this.getCurrentUserOrgDetails(
+      currentUser,
+      entityManager,
+    );
 
     const data: IBillingUpdateTransactionInput = {
       id,
@@ -122,6 +139,8 @@ export class BillingService {
       currentEntity: existingBilling,
       billingLineItemsToCreate: lineItemsToCreate,
       billingLineItemsToUpdate: lineItemsToUpdate,
+      clientEntity,
+      organizationEntity,
     };
     try {
       const billingUpdateTransactionResponse =
@@ -131,8 +150,8 @@ export class BillingService {
           billingUpdateTransactionResponse.billingEntity.invoiceUrl?.split(',');
         if (allUrls && allUrls.length > 1) {
           const urlToDelete = allUrls[0];
-          console.log('urlToDelete', urlToDelete);
-          console.log("urlToDelete.split('/')[1]", urlToDelete.split('/')[1]);
+          // console.log('urlToDelete', urlToDelete);
+          // console.log("urlToDelete.split('/')[1]", urlToDelete.split('/')[1]);
           await this.supabaseService.deleteExistingInvoice(
             urlToDelete.split('/')[1],
           );
@@ -234,14 +253,25 @@ export class BillingService {
   async prepareTemplateData(
     billingEntity: IBillingEntity,
     billingLineItems: IBillingLineItemEntity[],
-  ) {
-    console.log('template data is prepared');
-    const templateDataForInvoice = {
+    clientEntity: IClientEntity,
+    organization: IOrganizationEntity,
+    // ): Promise<string> {
+  ): Promise<IRoyalSteelFurnitureInvoicePDFTemplateData> {
+    // console.log('template data is prepared');
+    const templateDataForInvoice: IRoyalSteelFurnitureInvoicePDFTemplateData = {
       billNo: billingEntity.invoiceNo,
       date: format(new Date(), 'dd-MM-yyyy'),
-      clientName: 'Advy Chemical Pvt. Ltd',
+      clientName: clientEntity.name,
       totalAmount: billingEntity.totalAmount,
       tenureUnit: billingEntity.billingRateTenure,
+      accountNo: organization.accountNumber,
+      ifscCode: organization.ifscCode,
+      gstNo: organization.gstNumber,
+      discount: billingEntity.discount > 0 ? billingEntity.discount : 0,
+      netBillingAmount:
+        billingEntity.discount > 0
+          ? billingEntity.netBillingAmount
+          : billingEntity.totalAmount,
     };
 
     const lineItemsSummary = billingLineItems.map((item) => ({
@@ -280,7 +310,7 @@ export class BillingService {
   private async validateCreateDto(
     currentUser: IUserEntity,
     dto: CreateBillingDto,
-    entityManager: EntityManager | undefined,
+    entityManager?: EntityManager,
   ) {
     const [existingClientEntity]: IClientEntity[] =
       await this.clientService.validatePresence(
@@ -331,39 +361,40 @@ export class BillingService {
         message: `Sum of individaul billing line - items not equal to the total billing amount before discount.`,
       });
     }
+
+    return existingClientEntity;
   }
 
   private async validateUpdateDtoDetails(
     dto: UpdateBillingDto,
     existingBilling: IBillingEntity,
     currentUser: IUserEntity,
-    entityManager: EntityManager | undefined,
     id: number,
+    entityManager?: EntityManager,
   ) {
-    // if (dto.invoiceNo && dto.invoiceNo !== existingBilling.invoiceNo) {
-    //   throw new BadRequestException({
-    //     key: 'invoiceNo',
-    //     message: 'Invoice number once punched in cannot be changed.',
-    //   });
-    // }
+    if (dto.invoiceNo && dto.invoiceNo !== existingBilling.invoiceNo) {
+      throw new BadRequestException({
+        key: 'invoiceNo',
+        message: 'Invoice number once punched in cannot be changed.',
+      });
+    }
 
-    // // validate clientIds
-    // if (dto.clientId) {
-    //   await this.clientService.validatePresence(
-    //     currentUser,
-    //     'id',
-    //     [dto.clientId],
-    //     entityManager,
-    //   );
-    // }
-    // if (dto.referenceClientId) {
-    //   await this.clientService.validatePresence(
-    //     currentUser,
-    //     'id',
-    //     [dto.referenceClientId],
-    //     entityManager,
-    //   );
-    // }
+    // validate clientIds
+    let clientId: number = dto.clientId ?? existingBilling.clientId;
+    const clientEntity = await this.clientService.validatePresence(
+      currentUser,
+      'id',
+      [clientId],
+      entityManager,
+    );
+    if (dto.referenceClientId) {
+      await this.clientService.validatePresence(
+        currentUser,
+        'id',
+        [dto.referenceClientId],
+        entityManager,
+      );
+    }
 
     const existingBillingLineItemEntity =
       await this.billingLineItemService.searchBillingLineItems(
@@ -380,59 +411,80 @@ export class BillingService {
       existingBillingLineItemsIdEntityMap.set(item.id, item);
     }
 
+    console.log('dto.lineItems', dto.lineItems);
+
     const updatedLineItems: IBillingLineItemEntity[] = [];
     const lineItemsToCreate: IBillingLineItemCreateDto[] = [];
     if (dto.lineItems && dto.lineItems.length > 0) {
       for (const item of dto.lineItems) {
-        if (item.id && existingBillingLineItemsIdEntityMap.has(item.id)) {
-          const existingLineItem = existingBillingLineItemsIdEntityMap.get(
-            item.id,
-          );
-          if (!existingLineItem) {
+        // if (item.action !== BillingLineItemsActionEnum.UNCHANGE) {
+        if (item.id) {
+          if (existingBillingLineItemsIdEntityMap.has(item.id)) {
+            console.log('item', item);
+            const existingLineItem = existingBillingLineItemsIdEntityMap.get(
+              item.id,
+            );
+            if (!existingLineItem) {
+              throw new BadRequestException({
+                key: 'lineItem',
+                message: `Line item with id: ${item.id} not found.`,
+              });
+            }
+            const updatedLineItem: IBillingLineItemEntity = {
+              ...existingLineItem,
+              ...item,
+            };
+            updatedLineItems.push(updatedLineItem);
+          }
+        } else {
+          console.log('Code is coming here');
+          // New line item
+          if (!item.tenureValue) {
             throw new BadRequestException({
-              key: 'lineItem',
-              message: `Line item with id: ${item.id} not found.`,
+              key: 'tenureValue',
+              message: `All billing line-items should have tenure values.`,
             });
           }
-          const updatedLineItem: IBillingLineItemEntity = {
-            ...existingLineItem,
+          lineItemsToCreate.push({
             ...item,
-          };
-          updatedLineItems.push(updatedLineItem);
-        } else {
-          // New line item
-          lineItemsToCreate.push(item as IBillingLineItemCreateDto);
+            normalizedTenureInDays:
+              existingBilling.billingRateTenure === BillingRateTenureEnum.DAILY
+                ? item.tenureValue
+                : item.tenureValue * 30,
+          } as IBillingLineItemCreateDto);
         }
       }
     }
 
-    // if (dto.totalAmount) {
-    //   // ✅ Total amount validation
-    //   const totalAmountFromUpdatedItems = updatedLineItems.reduce(
-    //     (sum, item) => {
-    //       return sum + (item.rateAmount ?? 0) * (item.quantity ?? 0);
-    //     },
-    //     0,
-    //   );
-    //   const totalAmountFromItemsToCreate = lineItemsToCreate.reduce(
-    //     (sum, item) => {
-    //       return sum + (item.rateAmount ?? 0) * (item.quantity ?? 0);
-    //     },
-    //     0,
-    //   );
+    if (dto.totalAmount) {
+      // ✅ Total amount validation
+      const totalAmountFromUpdatedItems = updatedLineItems.reduce(
+        (sum, item) => {
+          return sum + (item.rateAmount ?? 0) * (item.quantity ?? 0);
+        },
+        0,
+      );
+      const totalAmountFromItemsToCreate = lineItemsToCreate.reduce(
+        (sum, item) => {
+          return sum + (item.rateAmount ?? 0) * (item.quantity ?? 0);
+        },
+        0,
+      );
 
-    //   const total = totalAmountFromUpdatedItems + totalAmountFromItemsToCreate;
+      const total = totalAmountFromUpdatedItems + totalAmountFromItemsToCreate;
 
-    //   if (Math.round(total * 100) !== Math.round(dto.totalAmount * 100)) {
-    //     throw new BadRequestException({
-    //       key: 'totalAmount',
-    //       message: `Total amount (${total}) does not match billing total (${dto.totalAmount}).`,
-    //     });
-    //   }
-    // }
+      if (Math.round(total * 100) !== Math.round(dto.totalAmount * 100)) {
+        throw new BadRequestException({
+          key: 'totalAmount',
+          message: `Total amount (${total}) does not match billing total (${dto.totalAmount}).`,
+        });
+      }
+    }
+
     return {
       lineItemsToCreate: lineItemsToCreate,
       lineItemsToUpdate: updatedLineItems,
+      clientEntity: clientEntity[0],
     };
   }
 
@@ -487,13 +539,10 @@ export class BillingService {
     billingEntity: IBillingEntity,
     billingLineItems: IBillingLineItemEntity[],
     invoiceName: string,
+    clientEntity: IClientEntity,
     entityManager?: EntityManager,
   ): Promise<string> {
     // prepare the templateData
-    const templateData = await this.prepareTemplateData(
-      billingEntity,
-      billingLineItems,
-    );
 
     // give the template name from organization entity
     const [currentUsersOrganization]: IOrganizationEntity[] =
@@ -509,6 +558,13 @@ export class BillingService {
         message: `Organization with id: ${currentUser.organizationId} does not exists please verify the details.`,
       });
     }
+
+    const templateData = await this.prepareTemplateData(
+      billingEntity,
+      billingLineItems,
+      clientEntity,
+      currentUsersOrganization,
+    );
 
     console.log('currentUsersOrganization', currentUsersOrganization);
     const templateName: TemplateNameEnum | undefined =
@@ -533,5 +589,24 @@ export class BillingService {
       invoiceName,
     );
     return uploadedFileUrl;
+  }
+
+  async getCurrentUserOrgDetails(
+    currentUser: IUserEntity,
+    entityManager?: EntityManager,
+  ): Promise<IOrganizationEntity> {
+    const [organizationEntity] = await this.organizationService.search(
+      {
+        id: [currentUser.organizationId],
+      },
+      entityManager,
+    );
+    if (!organizationEntity) {
+      throw new BadRequestException({
+        key: 'organization.id',
+        message: `Organization with id:${currentUser.organizationId} not found.`,
+      });
+    }
+    return organizationEntity;
   }
 }

@@ -39,7 +39,7 @@ export class BillingCreateTransaction extends BaseTransaction<
     data: IBillingCreateTransactionInput,
     manager: EntityManager,
   ): Promise<IBillingUpdateTransactionOutput> {
-    const { currentUser, dto } = data;
+    const { currentUser, dto, clientEntity, organizationEntity } = data;
     const { lineItems, ...billingDto } = dto;
 
     // create the invoice sequence entity
@@ -58,7 +58,13 @@ export class BillingCreateTransaction extends BaseTransaction<
 
     // create the billing instance
     const billingInstance = this.billingRepository.getInstance(
-      { ...billingDto, createdBy: currentUser.id },
+      {
+        ...billingDto,
+        createdBy: currentUser.id,
+        accountNumber: organizationEntity.accountNumber,
+        ifscCode: organizationEntity.ifscCode,
+        gstNumber: organizationEntity.gstNumber,
+      },
       manager,
     );
 
@@ -93,6 +99,7 @@ export class BillingCreateTransaction extends BaseTransaction<
       billingEntity,
       billingLineItems,
       invoiceName,
+      clientEntity,
     );
 
     billingEntity.invoiceUrl = uploadedFileUrl;

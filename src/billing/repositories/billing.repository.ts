@@ -1,8 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManagerBaseService } from '@src/helpers/entity.base.manager';
+import {
+  IBillingCreateDto,
+  IBillingEntity,
+  IEntityUpdateDto,
+} from 'invoice-system-common';
 import { EntityManager } from 'typeorm';
 import { BillingEntity } from '../entities/billing.entity';
-import { IBillingCreateDto, IBillingEntity } from 'invoice-system-common';
 
 @Injectable()
 export class BillingRepository extends EntityManagerBaseService<IBillingEntity> {
@@ -29,7 +33,7 @@ export class BillingRepository extends EntityManagerBaseService<IBillingEntity> 
 
   async updateById(
     id: number,
-    updateEntity: IBillingEntity,
+    updateEntity: IEntityUpdateDto<IBillingEntity> & { updatedBy: number },
     entityManager?: EntityManager,
   ): Promise<IBillingEntity> {
     await this.getRepository(entityManager).update(id, updateEntity);

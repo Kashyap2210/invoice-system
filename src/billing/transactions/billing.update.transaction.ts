@@ -134,18 +134,16 @@ export class BillingUpdateTransaction extends BaseTransaction<
         manager,
       );
     } else {
+      const totalAmount = rest.totalAmount ?? currentEntity.totalAmount;
+      const discount = rest.discount ?? currentEntity.discount ?? 0;
+
       updatedBilling = await this.billingRepository.updateById(
         id,
         {
           ...currentEntity,
           ...rest,
           invoiceNo: currentEntity.invoiceNo,
-          netBillingAmount:
-            rest.totalAmount ??
-            currentEntity.totalAmount -
-              (rest.discount *
-                (rest.totalAmount ?? currentEntity.totalAmount)) /
-                100,
+          netBillingAmount: totalAmount - (totalAmount * discount) / 100,
           invoiceUrl: `invoices/${invoiceName}`,
           updatedBy: currentUser.id,
         },

@@ -15,4 +15,6 @@ export interface IRoyalSteelFurnitureInvoicePDFTemplateData {
   accountNo: string;
   ifscCode: string;
   gstNo?: string;
+  discount?: number;
+  netBillingAmount?: number;
 }

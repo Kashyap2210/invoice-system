@@ -267,6 +267,11 @@ export class BillingService {
       accountNo: organization.accountNumber,
       ifscCode: organization.ifscCode,
       gstNo: organization.gstNumber,
+      discount: billingEntity.discount > 0 ? billingEntity.discount : 0,
+      netBillingAmount:
+        billingEntity.discount > 0
+          ? billingEntity.netBillingAmount
+          : billingEntity.totalAmount,
     };
 
     const lineItemsSummary = billingLineItems.map((item) => ({

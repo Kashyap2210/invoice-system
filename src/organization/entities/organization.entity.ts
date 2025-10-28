@@ -56,6 +56,7 @@ export class OrganizationEntity
     name: 'temp_password',
     type: 'varchar',
     length: 256,
+    nullable: true,
   })
   tempPassword?: string | null;
 

@@ -43,7 +43,7 @@ export class AuthService {
         accessToken,
       };
     }
-    const organziationEntity = await this.organizationService.getByFilter(
+    const organziationEntity = await this.organizationService.search(
       {
         email: [dto.username],
       },

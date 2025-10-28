@@ -40,7 +40,6 @@ export class UserController {
   })
   @ApiOkResponse({ description: 'Get created user entity' })
   @Post()
-  @UseGuards(AuthGuard, RolesGuard)
   @UseInterceptors(
     FileFieldsInterceptor(
       [
@@ -57,7 +56,7 @@ export class UserController {
       aadharFile?: Express.Multer.File[];
       panFile?: Express.Multer.File[];
     },
-    @CurrentUser() currentUser: IUserEntity,
+    @CurrentUser() currentUser?: IUserEntity,
   ) {
     dto.aadharFile = files.aadharFile ? files.aadharFile[0] : undefined;
     dto.panFile = files.panFile ? files.panFile[0] : undefined;

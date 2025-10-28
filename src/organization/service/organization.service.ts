@@ -27,13 +27,12 @@ export class OrganizationService {
     entityManager?: EntityManager,
   ): Promise<IOrganizationEntity> {
     dto.address = JSON.stringify(dto.address);
+    if (dto.tempPassword)
+      dto.tempPassword = await bcrypt.hash(dto.tempPassword, 10);
     const organizationEntityInstance = this.organizationRepository.getInstance(
       dto,
       entityManager,
     );
-
-    if (dto.tempPassword)
-      dto.tempPassword = await bcrypt.hash(dto.tempPassword, 10);
 
     organizationEntityInstance.createdBy =
       organizationEntityInstance.updatedBy = 7;

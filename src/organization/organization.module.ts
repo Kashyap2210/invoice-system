@@ -20,7 +20,8 @@ import { OrganizationService } from './service/organization.service';
     UserService,
     UserRepository,
     SupabaseService,
-    UserCreateTransaction,UserUpdateTransaction
+    UserCreateTransaction,
+    UserUpdateTransaction,
   ],
   exports: [OrganizationEntityRepository],
 })

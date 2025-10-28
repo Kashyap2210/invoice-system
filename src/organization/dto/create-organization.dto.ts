@@ -48,6 +48,17 @@ export class CreateOrganizationDto implements IOrganizationCreateDto {
   })
   email: string;
 
+  @ApiProperty({
+    description: 'Password for the organization account',
+    type: String,
+    name: 'tempPassword',
+    example: 'P@ssw0rd123',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  tempPassword?: string;
+
   @IsString()
   @MaxLength(512)
   @ApiProperty({

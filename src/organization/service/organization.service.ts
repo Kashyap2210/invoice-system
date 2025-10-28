@@ -13,6 +13,7 @@ import {
 import { EntityManager } from 'typeorm';
 import { organizationFlow } from '../organization.flow';
 import { OrganizationEntityRepository } from '../repositories/organization.repository';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class OrganizationService {
@@ -21,12 +22,18 @@ export class OrganizationService {
     private readonly userService: UserService,
   ) {}
 
-  create(dto: IOrganizationCreateDto, entityManager?: EntityManager) {
+  async create(
+    dto: IOrganizationCreateDto,
+    entityManager?: EntityManager,
+  ): Promise<IOrganizationEntity> {
     dto.address = JSON.stringify(dto.address);
     const organizationEntityInstance = this.organizationRepository.getInstance(
       dto,
       entityManager,
     );
+
+    if (dto.tempPassword)
+      dto.tempPassword = await bcrypt.hash(dto.tempPassword, 10);
 
     organizationEntityInstance.createdBy =
       organizationEntityInstance.updatedBy = 7;
@@ -67,6 +74,10 @@ export class OrganizationService {
     };
     console.log('updateEntity', updateEntity);
 
+    if (dto.status === OrganizationStatusEnum.APPROVED) {
+      updateEntity.tempPassword = null;
+    }
+
     // throw new BadRequestException({ key: 'Error', message: 'Lorem' });
     const updatedEntity = await this.organizationRepository.updateById(
       id,
@@ -81,8 +92,10 @@ export class OrganizationService {
     filterDto: IOrganizationEntityFilterDto,
     entityManager?: EntityManager,
   ): Promise<IOrganizationSearchResponse[]> {
-    const orgEntity: IOrganizationEntity[] =
-      await this.organizationRepository.getByFilter(filterDto, entityManager);
+    const orgEntity: IOrganizationEntity[] = await this.getByFilter(
+      filterDto,
+      entityManager,
+    );
 
     const allUsersOfOrgEntities = await this.userService.getUsersByFilter(
       {
@@ -153,5 +166,14 @@ export class OrganizationService {
 
     dto.status = nextStatusFromAction.return();
     return dto;
+  }
+
+  async getByFilter(
+    filterDto: IOrganizationEntityFilterDto,
+    entityManager?: EntityManager,
+  ): Promise<IOrganizationEntity[]> {
+    const orgEntity: IOrganizationEntity[] =
+      await this.organizationRepository.getByFilter(filterDto, entityManager);
+    return orgEntity;
   }
 }

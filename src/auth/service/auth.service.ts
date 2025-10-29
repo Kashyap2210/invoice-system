@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { OrganizationService } from '@src/organization/service/organization.service';
 import { UserService } from '@src/user/service/user.service';
 import * as bcrypt from 'bcrypt';
 import { ILoginDto, ILoginResponse } from 'invoice-system-common';
@@ -10,12 +11,15 @@ export class AuthService {
   constructor(
     private readonly userService: UserService,
     private readonly jwtService: JwtService,
+    private readonly organizationService: OrganizationService,
   ) {}
 
   async signIn(
     dto: ILoginDto,
     entityManager?: EntityManager,
   ): Promise<ILoginResponse> {
+    const response = {} as ILoginResponse;
+    console.log('loginDto', dto);
     const [user] = await this.userService.getUsersByFilter(
       {
         username: [dto.username],
@@ -23,28 +27,58 @@ export class AuthService {
       undefined,
       entityManager,
     );
-    if (!user) {
+    console.log('user', user);
+    if (user) {
+      const hashedPassword = await bcrypt.compare(dto.password, user.password);
+
+      if (!hashedPassword) {
+        throw new BadRequestException({
+          key: 'password',
+          message: 'Invalid password.',
+        });
+      }
+      const payload = { userId: user.id, username: user.username };
+      const accessToken = await this.jwtService.signAsync(payload);
+
+      return {
+        currentUser: user,
+        accessToken,
+      };
+    }
+    const organziationEntity = await this.organizationService.search(
+      {
+        email: [dto.username],
+      },
+      entityManager,
+    );
+
+    if (organziationEntity && organziationEntity.length === 0) {
       throw new BadRequestException({
-        key: 'username',
-        message: `User with name: ${dto.username} not found. Please try a valid username.`,
+        key: 'organziationEntity',
+        message: `No organization found for email: ${dto.username}`,
       });
     }
+    response.organizationDetails = organziationEntity[0];
 
-    const hashedPassword = await bcrypt.compare(dto.password, user.password);
+    const organization = organziationEntity[0];
 
-    if (!hashedPassword) {
-      throw new BadRequestException({
-        key: 'password',
-        message: 'Invalid password.',
-      });
+    if (organization.tempPassword) {
+      const isOrgPasswordValid = await bcrypt.compare(
+        dto.password,
+        organization.tempPassword,
+      );
+
+      if (!isOrgPasswordValid) {
+        throw new BadRequestException({
+          key: 'password',
+          message: 'Invalid organization password.',
+        });
+      }
     }
 
-    const payload = { userId: user.id, username: user.username };
-
-    console.log(payload);
     return {
-      accessToken: await this.jwtService.signAsync(payload),
-      currentUser: user,
+      organizationDetails: organization,
+      accessToken: '', // or omit this property
     };
   }
 }

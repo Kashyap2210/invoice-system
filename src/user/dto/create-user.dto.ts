@@ -1,10 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Transform, Type } from 'class-transformer';
+import { Transform } from 'class-transformer';
 import {
   IsBoolean,
   IsEmail,
   IsEnum,
   IsOptional,
+  IsPositive,
   IsString,
   MaxLength,
 } from 'class-validator';
@@ -32,7 +33,7 @@ export class CreateUserDto implements IUserCreateDto {
 
   @IsString()
   @ApiProperty({
-    description: 'Password for the user account',
+    description: 'Password for the u  ser account',
     type: String,
     name: 'password',
     example: 'P@ssw0rd123',
@@ -211,4 +212,12 @@ export class CreateUserDto implements IUserCreateDto {
   })
   @IsEnum(UserRolesEnum)
   role: UserRolesEnum;
+
+  @ApiProperty({
+    example: 1,
+    description: 'ID of the inventory item',
+    required: true,
+  })
+  @IsPositive()
+  organizationId: number;
 }

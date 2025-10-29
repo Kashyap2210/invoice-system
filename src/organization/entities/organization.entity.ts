@@ -53,6 +53,14 @@ export class OrganizationEntity
   email: string;
 
   @Column({
+    name: 'temp_password',
+    type: 'varchar',
+    length: 256,
+    nullable: true,
+  })
+  tempPassword?: string | null;
+
+  @Column({
     name: 'address',
     type: 'varchar',
     length: 512,

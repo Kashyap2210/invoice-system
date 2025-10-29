@@ -40,7 +40,6 @@ export class UserController {
   })
   @ApiOkResponse({ description: 'Get created user entity' })
   @Post()
-  @UseGuards(AuthGuard, RolesGuard)
   @UseInterceptors(
     FileFieldsInterceptor(
       [
@@ -57,7 +56,7 @@ export class UserController {
       aadharFile?: Express.Multer.File[];
       panFile?: Express.Multer.File[];
     },
-    @CurrentUser() currentUser: IUserEntity,
+    @CurrentUser() currentUser?: IUserEntity,
   ) {
     dto.aadharFile = files.aadharFile ? files.aadharFile[0] : undefined;
     dto.panFile = files.panFile ? files.panFile[0] : undefined;
@@ -117,11 +116,8 @@ export class UserController {
     description: 'Get searched user entity with type IUserEntity',
   })
   @SanitizeResponse(['password'])
-  async searchUsers(
-    @Body() dto: SearchUserDto,
-    @CurrentUser() currentUser: IUserEntity,
-  ) {
-    return this.userService.getUsersByFilter(dto, currentUser);
+  async searchUsers(@Body() dto: SearchUserDto) {
+    return this.userService.getUsersByFilter(dto);
   }
 
   @Delete(':id')

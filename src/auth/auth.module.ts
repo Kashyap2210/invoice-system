@@ -9,6 +9,8 @@ import { UserModule } from '@src/user/user.module';
 import { jwtConstants } from './contants/constants';
 import { AuthController } from './controller/auth.controller';
 import { AuthService } from './service/auth.service';
+import { OrganizationModule } from '@src/organization/organization.module';
+import { OrganizationService } from '@src/organization/service/organization.service';
 
 @Module({
   imports: [
@@ -18,6 +20,7 @@ import { AuthService } from './service/auth.service';
       secret: jwtConstants.secret,
       signOptions: { expiresIn: '24h' },
     }),
+    OrganizationModule,
   ],
   controllers: [AuthController],
   providers: [
@@ -25,7 +28,9 @@ import { AuthService } from './service/auth.service';
     UserService,
     UserRepository,
     SupabaseService,
-    UserCreateTransaction,UserUpdateTransaction
+    UserCreateTransaction,
+    UserUpdateTransaction,
+    OrganizationService,
   ],
 })
 export class AuthModule {}

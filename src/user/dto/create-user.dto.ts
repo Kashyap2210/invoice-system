@@ -5,6 +5,7 @@ import {
   IsEmail,
   IsEnum,
   IsOptional,
+  IsPositive,
   IsString,
   MaxLength,
 } from 'class-validator';
@@ -211,4 +212,12 @@ export class CreateUserDto implements IUserCreateDto {
   })
   @IsEnum(UserRolesEnum)
   role: UserRolesEnum;
+
+  @ApiProperty({
+    example: 1,
+    description: 'ID of the inventory item',
+    required: true,
+  })
+  @IsPositive()
+  organizationId: number;
 }

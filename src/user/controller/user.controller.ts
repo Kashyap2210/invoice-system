@@ -116,11 +116,8 @@ export class UserController {
     description: 'Get searched user entity with type IUserEntity',
   })
   @SanitizeResponse(['password'])
-  async searchUsers(
-    @Body() dto: SearchUserDto,
-    @CurrentUser() currentUser: IUserEntity,
-  ) {
-    return this.userService.getUsersByFilter(dto, currentUser);
+  async searchUsers(@Body() dto: SearchUserDto) {
+    return this.userService.getUsersByFilter(dto);
   }
 
   @Delete(':id')

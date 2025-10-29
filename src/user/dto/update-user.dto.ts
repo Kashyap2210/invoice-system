@@ -182,6 +182,7 @@ export class UpdateUserDto implements IUserUpdateDto {
   @IsEnum(UserRolesEnum)
   role?: UserRolesEnum;
 
+  @Type(() => Number)
   @ApiProperty({
     example: 1,
     description: 'ID of the inventory item',

@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
   IsEmail,
@@ -218,6 +218,7 @@ export class CreateUserDto implements IUserCreateDto {
     description: 'ID of the inventory item',
     required: true,
   })
+  @Type(() => Number)
   @IsPositive()
   organizationId: number;
 }

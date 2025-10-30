@@ -21,9 +21,14 @@ import { UserEntity } from '@src/user/entities/user.entity';
         host: configService.get<string>('DBHOST'),
         port: 3306,
         // username: configService.get<string>('DBUSERNAME'),
-        username: 'root',
-        password: 'sweetlordV12!',
-        database: 'invoice-system',
+        username: configService.get<string>('DBUSERNAME'),
+        password: configService.get<string>('DBPASSWORD'),
+        database: configService.get<string>('DBNAME'),
+        ssl:
+          process.env.NODE_ENV === 'production'
+            ? { rejectUnauthorized: false }
+            : false,
+
         entities: [
           OrganizationEntity,
           ClientEntity,
@@ -35,7 +40,7 @@ import { UserEntity } from '@src/user/entities/user.entity';
           BillingLineItemEntity,
           InvoiceSequenceEntity,
         ],
-        synchronize: true,
+        synchronize: process.env.NODE_ENV === 'production' ? false : true,
         // logging: true,
       }),
       inject: [ConfigService],

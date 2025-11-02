@@ -20,7 +20,7 @@ export class BillingRepository extends EntityManagerBaseService<IBillingEntity> 
   ): IBillingEntity {
     const instance = this.getRepository(entityManager).create(dto);
     instance.createdBy = instance.updatedBy = dto.createdBy;
-    console.log('instance', instance);
+    // console.log('instance', instance);
     return instance;
   }
 

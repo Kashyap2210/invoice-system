@@ -20,7 +20,6 @@ export class UserRepository extends EntityManagerBaseService<UserEntity> {
   ): IUserEntity {
     const instance = this.getRepository(entityManager).create(dto);
     instance.createdBy = instance.updatedBy = dto.createdBy;
-    console.log('instance', instance);
     return instance;
   }
 

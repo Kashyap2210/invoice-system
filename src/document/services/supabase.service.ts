@@ -53,7 +53,7 @@ export class SupabaseService {
   }
 
   async uploadInvoice(buffer: Buffer, fileName: string): Promise<string> {
-    console.log('Uploading file:', fileName);
+    // console.log('Uploading file:', fileName);
 
     const { data: uploadData, error: uploadError } = await this.supabase.storage
       .from(this.bucketName)
@@ -67,7 +67,7 @@ export class SupabaseService {
       throw uploadError;
     }
 
-    console.log('Upload success:', uploadData);
+    // console.log('Upload success:', uploadData);
 
     const { data: signedUrlData, error: urlError } = await this.supabase.storage
       // .from('invoice-system/invoices')
@@ -79,12 +79,12 @@ export class SupabaseService {
       throw urlError;
     }
 
-    console.log('Signed URL:', signedUrlData?.signedUrl);
+    // console.log('Signed URL:', signedUrlData?.signedUrl);
     return signedUrlData.signedUrl;
   }
 
   async uploadKYCDocs(buffer: Buffer, fileName: string): Promise<string> {
-    console.log('Uploading file:', fileName);
+    // console.log('Uploading file:', fileName);
 
     const { data: uploadData, error: uploadError } = await this.supabase.storage
       .from(this.bucketName)
@@ -98,7 +98,7 @@ export class SupabaseService {
       throw uploadError;
     }
 
-    console.log('Upload success:', uploadData);
+    // console.log('Upload success:', uploadData);
 
     const { data: signedUrlData, error: urlError } = await this.supabase.storage
       // .from('invoice-system/invoices')

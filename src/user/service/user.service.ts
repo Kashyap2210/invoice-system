@@ -35,7 +35,6 @@ export class UserService {
 
     const data: IUserCreateTransactionInputData = {
       dto,
-      currentUser,
     };
     return this.userCreateTransaction.run(data);
   }
@@ -56,7 +55,7 @@ export class UserService {
       });
     }
     if (dto.aadharFile) {
-      console.log('dto.aadharFile', dto.aadharFile);
+      // console.log('dto.aadharFile', dto.aadharFile);
       dto.aadharUrl = await this.supabaseService.uploadKYCDocs(
         dto.aadharFile.buffer,
         this.generateKYCFileName(dto.name, 'aadhar'),
@@ -64,7 +63,7 @@ export class UserService {
       delete dto['aadharFile'];
     }
     if (dto.panFile) {
-      console.log('dto.panFile', dto.panFile);
+      // console.log('dto.panFile', dto.panFile);
       dto.panUrl = await this.supabaseService.uploadKYCDocs(
         dto.panFile.buffer,
         this.generateKYCFileName(dto.name, 'pan'),
@@ -438,7 +437,6 @@ export class UserService {
     //     message: 'User must be logged in to edit details.',
     //   });
     // }
-    console.log('dto 1', dto);
     if (currentUser) {
       return this.userRepository.getByFilter(
         { ...dto, organizationId: [currentUser.organizationId] },
@@ -475,7 +473,6 @@ export class UserService {
 
   extractEpochFromKYCUrl(url: string): string | null {
     try {
-      console.log('url', url);
       const match = url.match(/kyc-docs\/([^?]+)/i);
       return match ? match[1] : null;
     } catch {

@@ -19,7 +19,7 @@ export class AuthService {
     entityManager?: EntityManager,
   ): Promise<ILoginResponse> {
     const response = {} as ILoginResponse;
-    console.log('loginDto', dto);
+    // console.log('loginDto', dto);
     const [user] = await this.userService.getUsersByFilter(
       {
         username: [dto.username],
@@ -27,7 +27,7 @@ export class AuthService {
       undefined,
       entityManager,
     );
-    console.log('user', user);
+    // console.log('user', user);
     if (user) {
       const hashedPassword = await bcrypt.compare(dto.password, user.password);
 

@@ -16,7 +16,6 @@ export class RateRepository extends EntityManagerBaseService<IRateEntity> {
   ): IRateEntity {
     const instance = this.getRepository(entityManager).create(dto);
     instance.createdBy = instance.updatedBy = dto.createdBy;
-    console.log('instance', instance);
     return instance;
   }
 

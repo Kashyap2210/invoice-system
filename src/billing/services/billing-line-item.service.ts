@@ -40,8 +40,6 @@ export class BillingLineItemService {
       });
     }
 
-    console.log(1.1);
-
     // validate dto details
     await this.validateLineItemCreateDtoDetails(
       currentUser,
@@ -50,7 +48,6 @@ export class BillingLineItemService {
       clientId,
       entityManager,
     );
-    console.log(1.2);
 
     const instances = dto.map((lineItem) =>
       this.billingLineItemRepository.getInstance(
@@ -58,14 +55,12 @@ export class BillingLineItemService {
         entityManager,
       ),
     );
-    console.log(1.3);
 
     const entity = await this.billingLineItemRepository.createBulk(
       instances,
       entityManager,
     );
 
-    console.log(1.4);
     return entity;
   }
 
@@ -91,7 +86,6 @@ export class BillingLineItemService {
         'id',
         entityManager,
       );
-    console.log('dto-lorem', dto);
 
     // validate updateDto details
     await this.validateUpdateDtoDetails(

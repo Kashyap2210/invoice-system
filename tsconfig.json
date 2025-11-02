@@ -6,7 +6,7 @@
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "allowSyntheticDefaultImports": true,
-    "target": "ES2023",
+    "target": "ES2020",
     "sourceMap": true,
     "outDir": "./dist",
     "baseUrl": "./",
@@ -19,9 +19,10 @@
     "noFallthroughCasesInSwitch": false,
     "typeRoots": ["./node_modules/@types", "./@types"],
     "paths": {
-      "blog-common": ["node_modules/blog-common"],
+      "blog-common": ["node_modules/invoice-system-common"],
       "@src/*": ["src/*"]
     }
   },
-  "include": ["src/**/*", "@types/**/*", "data-source.ts"]
+  "include": ["src/**/*", "@types/**/*", "data-source.ts"],
+  "exclude": ["node_modules", "dist"]
 }

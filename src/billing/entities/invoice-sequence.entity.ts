@@ -1,4 +1,4 @@
-import { AuditColumnEntity } from '@src/helpers/audit-column.entity';
+import { AuditColumnEntity } from '../../helpers/audit-column.entity';
 import { IInvoiceSequenceEntity } from 'invoice-system-common';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 

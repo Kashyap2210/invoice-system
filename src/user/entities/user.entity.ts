@@ -1,4 +1,4 @@
-import { AuditColumnEntity } from '@src/helpers/audit-column.entity';
+import { AuditColumnEntity } from '../../helpers/audit-column.entity';
 import { IUserEntity, UserRolesEnum } from 'invoice-system-common';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
@@ -14,6 +14,7 @@ export class UserEntity extends AuditColumnEntity implements IUserEntity {
     name: 'name',
     type: 'varchar',
     length: 256,
+    nullable: true,
   })
   name: string;
 

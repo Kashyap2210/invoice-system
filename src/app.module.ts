@@ -13,6 +13,7 @@ import { UserModule } from './user/user.module';
 import { ConfigModule } from '@nestjs/config';
 
 console.log('process.env.NODE_ENV', process.env.NODE_ENV);
+// console.log({ envFilePath: `.${process.env.NODE_ENV}.env` });
 
 @Module({
   imports: [

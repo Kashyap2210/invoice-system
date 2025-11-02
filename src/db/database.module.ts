@@ -16,33 +16,76 @@ import { UserEntity } from '@src/user/entities/user.entity';
   imports: [
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule], // make sure to import ConfigModule here
-      useFactory: async (configService: ConfigService) => ({
-        type: 'mysql',
-        host: configService.get<string>('DBHOST'),
-        port: 3306,
-        // username: configService.get<string>('DBUSERNAME'),
-        username: configService.get<string>('DBUSERNAME'),
-        password: configService.get<string>('DBPASSWORD'),
-        database: configService.get<string>('DBNAME'),
-        ssl:
-          process.env.NODE_ENV === 'production'
-            ? { rejectUnauthorized: false }
-            : false,
+      // useFactory: async (configService: ConfigService) => ({
+      //   type: 'mysql',
+      //   host: configService.get<string>('DBHOST'),
+      //   port: 3306,
+      //   // username: configService.get<string>('DBUSERNAME'),
+      //   username: configService.get<string>('DBUSERNAME'),
+      //   password: configService.get<string>('DBPASSWORD'),
+      //   database: configService.get<string>('DBNAME'),
+      //   ssl:
+      //     process.env.NODE_ENV === 'production'
+      //       ? { rejectUnauthorized: false }
+      //       : false,
 
-        entities: [
-          OrganizationEntity,
-          ClientEntity,
-          UserEntity,
-          InventoryEntity,
-          CategoryEntity,
-          RateEntity,
-          BillingEntity,
-          BillingLineItemEntity,
-          InvoiceSequenceEntity,
-        ],
-        synchronize: process.env.NODE_ENV === 'production' ? false : true,
-        // logging: true,
-      }),
+      //   entities: [
+      //     OrganizationEntity,
+      //     ClientEntity,
+      //     UserEntity,
+      //     InventoryEntity,
+      //     CategoryEntity,
+      //     RateEntity,
+      //     BillingEntity,
+      //     BillingLineItemEntity,
+      //     InvoiceSequenceEntity,
+      //   ],
+      //   synchronize: process.env.NODE_ENV !== 'production',
+      //   migrationsRun: process.env.NODE_ENV === 'production',
+      //   // logging: true,
+      // }),
+      useFactory: async (configService: ConfigService) => {
+        const host = configService.get<string>('DBHOST');
+        const username = configService.get<string>('DBUSERNAME');
+        const password = configService.get<string>('DBPASSWORD');
+        const database = configService.get<string>('DBNAME');
+
+        console.log('🧩 DATABASE CONFIG');
+        console.log({
+          host,
+          username,
+          password: password ? '***hidden***' : undefined,
+          database,
+        });
+        console.log('NODE_ENV:', process.env.NODE_ENV);
+
+        return {
+          type: 'mysql',
+          host,
+          port: 3306,
+          username,
+          password,
+          database,
+          ssl:
+            process.env.NODE_ENV === 'production'
+              ? { rejectUnauthorized: false }
+              : false,
+          entities: [
+            OrganizationEntity,
+            ClientEntity,
+            UserEntity,
+            InventoryEntity,
+            CategoryEntity,
+            RateEntity,
+            BillingEntity,
+            BillingLineItemEntity,
+            InvoiceSequenceEntity,
+          ],
+          synchronize: false,
+          migrationsRun: process.env.NODE_ENV === 'production',
+          // logging: true,
+        };
+      },
       inject: [ConfigService],
     }),
   ],

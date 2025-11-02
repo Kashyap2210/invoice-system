@@ -411,7 +411,6 @@ export class BillingService {
       existingBillingLineItemsIdEntityMap.set(item.id, item);
     }
 
-
     const updatedLineItems: IBillingLineItemEntity[] = [];
     const lineItemsToCreate: IBillingLineItemCreateDto[] = [];
     if (dto.lineItems && dto.lineItems.length > 0) {
@@ -563,7 +562,7 @@ export class BillingService {
       currentUsersOrganization,
     );
 
-    console.log('currentUsersOrganization', currentUsersOrganization);
+    // console.log('currentUsersOrganization', currentUsersOrganization);
     const templateName: TemplateNameEnum | undefined =
       currentUsersOrganization.templateName;
     if (!templateName) {

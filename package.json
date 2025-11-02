@@ -6,7 +6,7 @@
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && npm run copy:templates",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
     "start:dev": "cross-env NODE_ENV=development nest start --watch",
@@ -22,7 +22,8 @@
     "migration:generate": "npm run build && npx typeorm migration:generate ./src/migrations/%npm_config_name% -d dist/data-source.js",
     "migration:run": "npm run build && npx typeorm migration:run -d dist/data-source.js",
     "migration:revert": "npm run build && npx typeorm migration:revert -d dist/data-source.js",
-    "link:start": "npm link invoice-system-common && npm run start:dev"
+    "link:start": "npm link invoice-system-common && npm run start:dev",
+    "copy:templates": "mkdir -p dist/src/document/templates && cp src/document/templates/*.html dist/src/document/templates/"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

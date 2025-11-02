@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Royal Steel Furniture Invoice</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        padding: 40px;
+        font-size: 14px;
+        color: #000;
+      }
+      h1,
+      h3,
+      h4,
+      h5 {
+        margin: 5px 0;
+      }
+      .header,
+      .footer {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+      .info {
+        margin: 10px 0;
+      }
+      .bill-info {
+        display: flex;
+        justify-content: space-between;
+        margin: 20px 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 16px;
+      }
+      th,
+      td {
+        border: 1px solid #000;
+        padding: 8px;
+        text-align: center;
+      }
+      th {
+        background-color: #f0f0f0;
+      }
+      .totals {
+        font-weight: bold;
+        background-color: #f9f9f9;
+      }
+      .signatures {
+        margin-top: 50px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .signatures p {
+        margin-top: 40px;
+        border-top: 1px solid #000;
+        width: 200px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>ROYAL STEEL FURNITURE</h1>
+      <h3>
+        2/11, Vinod Premji Patel House, Orlem, Malad West, Mumbai - 400064
+      </h3>
+      <h5>Contact: 8767828184 | Alt: 9321983105</h5>
+      <h5>Email: vsshah9999@gmail.com</h5>
+      <div
+        style="
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 16px;
+        "
+      >
+        <h5>Account No.: {{accountNo}}</h5>
+        {{#if gstNo}}
+        <h5>GST No.: {{gstNo}}</h5>
+        {{/if}}
+      </div>
+    </div>
+
+    <div class="bill-info">
+      <div><h4>Bill No: {{billNo}}</h4></div>
+      <div><h4>Date: {{date}}</h4></div>
+    </div>
+
+    <div class="info">
+      <h3>Client Name: Advy Chemical Pvt. Ltd</h3>
+    </div>
+
+    <div class="info">
+      <p>*All rates and tenure are calculated {{tenureUnit}}</p>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Quantity</th>
+          <th>Description</th>
+          <th>Rate</th>
+          <th>Tenure</th>
+          <th>Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each lineItemsSummary}}
+        <tr>
+          <td>{{quantity}}</td>
+          <td>{{description}}</td>
+          <td>{{rate}}</td>
+          <td>{{tenure}}</td>
+          <td>{{amount}}</td>
+        </tr>
+        {{/each}}
+        <tr class="totals">
+          <td colspan="4">Total</td>
+          <td>{{totalAmount}}</td>
+        </tr>
+        <tr class="totals">
+          <td colspan="4">Discount</td>
+          <td>{{discount}}</td>
+        </tr>
+        <tr class="totals">
+          <td colspan="4">Net Total Amount After Discount</td>
+          <td>{{netBillingAmount}}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="signatures">
+      <p>Customer Sign</p>
+      <p>ROYAL STEEL FURNITURE</p>
+    </div>
+
+    <div class="footer">
+      <h4>Thank you for your business!</h4>
+    </div>
+  </body>
+</html>

@@ -49,20 +49,12 @@ import { UserEntity } from '@src/user/entities/user.entity';
         const username = configService.get<string>('DBUSERNAME');
         const password = configService.get<string>('DBPASSWORD');
         const database = configService.get<string>('DBNAME');
-
-        console.log('🧩 DATABASE CONFIG');
-        console.log({
-          host,
-          username,
-          password: password ? '***hidden***' : undefined,
-          database,
-        });
-        console.log('NODE_ENV:', process.env.NODE_ENV);
+        const port = configService.get<string>('DBPORT');
 
         return {
           type: 'mysql',
           host,
-          port: 3306,
+          port: Number(port),
           username,
           password,
           database,

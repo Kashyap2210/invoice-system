@@ -14,7 +14,6 @@ export class UserEntity extends AuditColumnEntity implements IUserEntity {
     name: 'name',
     type: 'varchar',
     length: 256,
-    nullable: true,
   })
   name: string;
 

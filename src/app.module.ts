@@ -12,10 +12,13 @@ import { RateModule } from './rate/rate.module';
 import { UserModule } from './user/user.module';
 import { ConfigModule } from '@nestjs/config';
 
+// console.log('process.env.NODE_ENV', process.env.NODE_ENV);
+// console.log({ envFilePath: `.${process.env.NODE_ENV}.env` });
+
 @Module({
   imports: [
     ConfigModule.forRoot({
-      envFilePath: '.dev.env',
+      envFilePath: `.${process.env.NODE_ENV}.env`,
       isGlobal: true,
     }),
     ClientModule,

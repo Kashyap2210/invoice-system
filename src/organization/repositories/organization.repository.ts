@@ -15,7 +15,6 @@ export class OrganizationEntityRepository extends EntityManagerBaseService<Organ
     entityManager?: EntityManager,
   ): IOrganizationEntity {
     const instance = this.getRepository(entityManager).create(dto);
-    console.log('instance', instance);
     return instance;
   }
 

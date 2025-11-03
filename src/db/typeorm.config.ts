@@ -9,11 +9,11 @@ export default class TypeOrmConfig {
   static getOrmConfig(configService: ConfigService): TypeOrmModuleOptions {
     return {
       type: 'mysql',
-      host: 'localhost',
-      port: 3306,
-      username: 'root',
-      password: 'sweetlordV12!',
-      database: 'invoice-system',
+      host: configService.get<string>('DBHOST'),
+      port: Number(configService.get<string>('DBPORT')),
+      username: configService.get<string>('DBUSERNAME'),
+      password: configService.get<string>('DBPASSWORD'),
+      database: configService.get<string>('DBNAME'),
       entities: [OrganizationEntity],
       migrations: ['src/migration/**/*.ts'],
       // synchronize: true,

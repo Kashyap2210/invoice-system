@@ -1,5 +1,9 @@
-import 'dotenv/config';
+import * as dotenv from 'dotenv';
 import { DataSource } from 'typeorm';
+
+// Load correct env file based on NODE_ENV
+const envFile = `.${process.env.NODE_ENV || 'development'}.env`;
+dotenv.config({ path: envFile });
 
 export const AppDataSource = new DataSource({
   type: 'mysql',
@@ -8,7 +12,7 @@ export const AppDataSource = new DataSource({
   username: process.env.DBUSERNAME,
   password: process.env.DBPASSWORD,
   database: process.env.DBNAME,
-  entities: ['src/**/*.entity.ts'],
-  migrations: ['src/migrations/*.ts'],
-  synchronize: true,
+  entities: ['dist/**/*.entity.js'],
+  migrations: ['dist/migrations/*.js'],
+  synchronize: false,
 });

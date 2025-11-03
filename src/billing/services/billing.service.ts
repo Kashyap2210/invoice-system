@@ -411,8 +411,6 @@ export class BillingService {
       existingBillingLineItemsIdEntityMap.set(item.id, item);
     }
 
-    console.log('dto.lineItems', dto.lineItems);
-
     const updatedLineItems: IBillingLineItemEntity[] = [];
     const lineItemsToCreate: IBillingLineItemCreateDto[] = [];
     if (dto.lineItems && dto.lineItems.length > 0) {
@@ -420,7 +418,6 @@ export class BillingService {
         // if (item.action !== BillingLineItemsActionEnum.UNCHANGE) {
         if (item.id) {
           if (existingBillingLineItemsIdEntityMap.has(item.id)) {
-            console.log('item', item);
             const existingLineItem = existingBillingLineItemsIdEntityMap.get(
               item.id,
             );
@@ -437,7 +434,6 @@ export class BillingService {
             updatedLineItems.push(updatedLineItem);
           }
         } else {
-          console.log('Code is coming here');
           // New line item
           if (!item.tenureValue) {
             throw new BadRequestException({
@@ -566,7 +562,7 @@ export class BillingService {
       currentUsersOrganization,
     );
 
-    console.log('currentUsersOrganization', currentUsersOrganization);
+    // console.log('currentUsersOrganization', currentUsersOrganization);
     const templateName: TemplateNameEnum | undefined =
       currentUsersOrganization.templateName;
     if (!templateName) {

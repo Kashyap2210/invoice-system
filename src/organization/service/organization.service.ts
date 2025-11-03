@@ -50,7 +50,6 @@ export class OrganizationService {
     dto: IOrganizationUpdateDto,
     entityManager?: EntityManager,
   ): Promise<IOrganizationEntity> {
-    console.log(typeof id);
     const [existingOrganizationEntity] =
       await this.organizationRepository.validatePresence(
         'id',
@@ -71,7 +70,6 @@ export class OrganizationService {
       ...rest,
       updatedOn: new Date(),
     };
-    console.log('updateEntity', updateEntity);
 
     if (dto.status === OrganizationStatusEnum.APPROVED) {
       updateEntity.tempPassword = null;

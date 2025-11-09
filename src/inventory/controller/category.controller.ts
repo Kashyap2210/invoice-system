@@ -15,7 +15,7 @@ import {
 } from '@nestjs/swagger';
 import { CurrentUser } from '@src/decorators/currentUser.decorator';
 import { AuthGuard } from '@src/guards/auth.guard';
-import { IUserEntity } from 'invoice-system-common';
+import { ICategoryEntity, IUserEntity } from 'invoice-system-common';
 import { CreateCategoryDto } from '../dto/create-category.dto';
 import { SearchCategoryDto } from '../dto/search-category.dto';
 import { UpdateCategoryDto } from '../dto/update-category.dto';
@@ -40,7 +40,7 @@ export class CategoryController {
   createCategory(
     @Body() createCategoryDto: CreateCategoryDto,
     @CurrentUser() currentUser: IUserEntity,
-  ) {
+  ): Promise<ICategoryEntity> {
     return this.categoryService.createCategoryEntity(
       currentUser,
       createCategoryDto,
@@ -62,7 +62,7 @@ export class CategoryController {
     @Param('id') id: string,
     @Body() updateCategoryDto: UpdateCategoryDto,
     @CurrentUser() currentUser: IUserEntity,
-  ) {
+  ): Promise<ICategoryEntity> {
     return this.categoryService.updateCategory(
       currentUser,
       +id,
@@ -85,7 +85,7 @@ export class CategoryController {
   searchCategory(
     @Body() searchDto: SearchCategoryDto,
     @CurrentUser() currentUser: IUserEntity,
-  ) {
+  ): Promise<ICategoryEntity[]> {
     return this.categoryService.getByFilter(currentUser, searchDto);
   }
 
@@ -98,7 +98,7 @@ export class CategoryController {
   deleteCategory(
     @Param('id') id: string,
     @CurrentUser() currentUser: IUserEntity,
-  ) {
+  ): Promise<boolean> {
     return this.categoryService.deleteCategoryById(currentUser, +id);
   }
 }

@@ -15,7 +15,7 @@ import {
 } from '@nestjs/swagger';
 import { CurrentUser } from '@src/decorators/currentUser.decorator';
 import { AuthGuard } from '@src/guards/auth.guard';
-import { IUserEntity } from 'invoice-system-common';
+import { IClientEntity, IUserEntity } from 'invoice-system-common';
 import { CreateClientDto } from '../dto/create-client.dto';
 import { SearchClientDto } from '../dto/search-client.dto';
 import { ClientUpdateDto } from '../dto/update-client.dto';
@@ -40,7 +40,7 @@ export class ClientController {
   createClient(
     @Body() createClientDto: CreateClientDto,
     @CurrentUser() currentUser: IUserEntity,
-  ) {
+  ): Promise<IClientEntity> {
     return this.clientService.createClientEntity(currentUser, createClientDto);
   }
 
@@ -59,7 +59,7 @@ export class ClientController {
     @Param('id') id: string,
     @Body() updateClientDto: ClientUpdateDto,
     @CurrentUser() currentUser: IUserEntity,
-  ) {
+  ): Promise<IClientEntity> {
     return this.clientService.updateClientById(
       currentUser,
       +id,
@@ -81,7 +81,7 @@ export class ClientController {
   async searchClient(
     @Body() searchDto: SearchClientDto,
     @CurrentUser() currentUser: IUserEntity,
-  ) {
+  ): Promise<IClientEntity[]> {
     return this.clientService.searchByFilter(currentUser, searchDto);
   }
 
@@ -92,7 +92,10 @@ export class ClientController {
     description:
       'Get delete result as a boolean.True if client is deleted, False if not.',
   })
-  remove(@Param('id') id: string, @CurrentUser() currentUser: IUserEntity) {
+  remove(
+    @Param('id') id: string,
+    @CurrentUser() currentUser: IUserEntity,
+  ): Promise<boolean> {
     return this.clientService.deleteClientById(currentUser, +id);
   }
 }

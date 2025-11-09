@@ -15,7 +15,7 @@ import {
 } from '@nestjs/swagger';
 import { CurrentUser } from '@src/decorators/currentUser.decorator';
 import { AuthGuard } from '@src/guards/auth.guard';
-import { IUserEntity } from 'invoice-system-common';
+import { IInventoryEntity, IUserEntity } from 'invoice-system-common';
 import { CreateInventoryDto } from '../dto/create-inventory.dto';
 import { SearchInventoryDto } from '../dto/search-inventory.dto';
 import { UpdateInventoryDto } from '../dto/update-inventory.dto';
@@ -39,7 +39,7 @@ export class InventoryController {
   create(
     @Body() createInventoryDto: CreateInventoryDto,
     @CurrentUser() currentUser: IUserEntity,
-  ) {
+  ): Promise<IInventoryEntity> {
     return this.inventoryService.createInventory(
       currentUser,
       createInventoryDto,
@@ -60,7 +60,7 @@ export class InventoryController {
     @Param('id') id: string,
     @Body() updateInventoryDto: UpdateInventoryDto,
     @CurrentUser() currentUser: IUserEntity,
-  ) {
+  ): Promise<IInventoryEntity> {
     return this.inventoryService.updateInventoryById(
       currentUser,
       +id,
@@ -81,7 +81,7 @@ export class InventoryController {
   search(
     @Body() filterDto: SearchInventoryDto,
     @CurrentUser() currentUser: IUserEntity,
-  ) {
+  ): Promise<IInventoryEntity[]> {
     return this.inventoryService.getInventoryByFilter(currentUser, filterDto);
   }
 
@@ -91,7 +91,10 @@ export class InventoryController {
   @ApiOkResponse({
     description: 'Returns true if inventory item was deleted',
   })
-  remove(@Param('id') id: string, @CurrentUser() currentUser: IUserEntity) {
+  remove(
+    @Param('id') id: string,
+    @CurrentUser() currentUser: IUserEntity,
+  ): Promise<boolean> {
     return this.inventoryService.deleteInventoryById(currentUser, +id);
   }
 }

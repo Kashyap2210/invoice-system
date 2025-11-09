@@ -57,7 +57,7 @@ export class UserController {
       panFile?: Express.Multer.File[];
     },
     @CurrentUser() currentUser?: IUserEntity,
-  ) {
+  ): Promise<IUserEntity> {
     dto.aadharFile = files.aadharFile ? files.aadharFile[0] : undefined;
     dto.panFile = files.panFile ? files.panFile[0] : undefined;
 
@@ -95,7 +95,7 @@ export class UserController {
       aadharFile?: Express.Multer.File[];
       panFile?: Express.Multer.File[];
     },
-  ) {
+  ): Promise<IUserEntity> {
     dto.aadharFile = files.aadharFile ? files.aadharFile[0] : undefined;
     dto.panFile = files.panFile ? files.panFile[0] : undefined;
 
@@ -116,7 +116,7 @@ export class UserController {
     description: 'Get searched user entity with type IUserEntity',
   })
   @SanitizeResponse(['password'])
-  async searchUsers(@Body() dto: SearchUserDto) {
+  async searchUsers(@Body() dto: SearchUserDto): Promise<IUserEntity[]> {
     return this.userService.getUsersByFilter(dto);
   }
 
@@ -132,7 +132,7 @@ export class UserController {
   async deleteUser(
     @Param('id') id: string,
     @CurrentUser() currentUser: IUserEntity,
-  ) {
+  ): Promise<boolean> {
     return this.userService.deleteUser(currentUser, +id);
   }
 }

@@ -40,7 +40,7 @@ export class CategoryController {
   createCategory(
     @Body() createCategoryDto: CreateCategoryDto,
     @CurrentUser() currentUser: IUserEntity,
-  ) {
+  ): Promise<ICategoryEntity> {
     return this.categoryService.createCategoryEntity(
       currentUser,
       createCategoryDto,
@@ -85,7 +85,7 @@ export class CategoryController {
   searchCategory(
     @Body() searchDto: SearchCategoryDto,
     @CurrentUser() currentUser: IUserEntity,
-  ) {
+  ): Promise<ICategoryEntity[]> {
     return this.categoryService.getByFilter(currentUser, searchDto);
   }
 
@@ -98,7 +98,7 @@ export class CategoryController {
   deleteCategory(
     @Param('id') id: string,
     @CurrentUser() currentUser: IUserEntity,
-  ) {
+  ): Promise<boolean> {
     return this.categoryService.deleteCategoryById(currentUser, +id);
   }
 }

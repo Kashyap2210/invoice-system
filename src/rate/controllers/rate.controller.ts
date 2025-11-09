@@ -15,7 +15,7 @@ import {
 } from '@nestjs/swagger';
 import { CurrentUser } from '@src/decorators/currentUser.decorator';
 import { AuthGuard } from '@src/guards/auth.guard';
-import { IUserEntity } from 'invoice-system-common';
+import { IRateEntity, IUserEntity } from 'invoice-system-common';
 import { CreateRateDto } from '../dto/create-rate.dto';
 import { SearchRateDto } from '../dto/search-rate.dto';
 import { UpdateRateDto } from '../dto/update-rate.dto';
@@ -39,7 +39,7 @@ export class RateController {
   createRate(
     @Body() createRateDto: CreateRateDto,
     @CurrentUser() currentUser: IUserEntity,
-  ) {
+  ): Promise<IRateEntity> {
     return this.rateService.createRateEntity(currentUser, createRateDto);
   }
 
@@ -57,7 +57,7 @@ export class RateController {
     @Param('id') id: string,
     @Body() updateRateDto: UpdateRateDto,
     @CurrentUser() currentUser: IUserEntity,
-  ) {
+  ): Promise<IRateEntity> {
     return this.rateService.updateRateById(currentUser, +id, updateRateDto);
   }
 
@@ -75,7 +75,7 @@ export class RateController {
   searchRates(
     @Body() searchDto: SearchRateDto,
     @CurrentUser() currentUser: IUserEntity,
-  ) {
+  ): Promise<IRateEntity[]> {
     return this.rateService.searchByFilter(currentUser, searchDto);
   }
 
@@ -86,7 +86,10 @@ export class RateController {
     description:
       'Get delete result as a boolean. True if rate is deleted, False if not.',
   })
-  deleteRate(@Param('id') id: string, @CurrentUser() currentUser: IUserEntity) {
+  deleteRate(
+    @Param('id') id: string,
+    @CurrentUser() currentUser: IUserEntity,
+  ): Promise<boolean> {
     return this.rateService.deleteRateByIds(currentUser, [+id]);
   }
 }

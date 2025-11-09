@@ -39,7 +39,7 @@ export class InventoryController {
   create(
     @Body() createInventoryDto: CreateInventoryDto,
     @CurrentUser() currentUser: IUserEntity,
-  ) {
+  ): Promise<IInventoryEntity> {
     return this.inventoryService.createInventory(
       currentUser,
       createInventoryDto,
@@ -81,7 +81,7 @@ export class InventoryController {
   search(
     @Body() filterDto: SearchInventoryDto,
     @CurrentUser() currentUser: IUserEntity,
-  ) {
+  ): Promise<IInventoryEntity[]> {
     return this.inventoryService.getInventoryByFilter(currentUser, filterDto);
   }
 
@@ -91,7 +91,10 @@ export class InventoryController {
   @ApiOkResponse({
     description: 'Returns true if inventory item was deleted',
   })
-  remove(@Param('id') id: string, @CurrentUser() currentUser: IUserEntity) {
+  remove(
+    @Param('id') id: string,
+    @CurrentUser() currentUser: IUserEntity,
+  ): Promise<boolean> {
     return this.inventoryService.deleteInventoryById(currentUser, +id);
   }
 }

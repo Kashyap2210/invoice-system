@@ -1,5 +1,10 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import {
+  EntityList,
+  EntityType,
+  IEntityFilterData,
+} from 'invoice-system-common';
+import {
   EntityManager,
   ObjectLiteral,
   Repository,
@@ -89,13 +94,16 @@ export abstract class EntityManagerBaseService<T extends ObjectLiteral> {
   }
 
   async getByFilter(
-    filter: Record<string, any>,
+    filter: IEntityFilterData<EntityType<EntityList>>,
     entityManager?: EntityManager,
   ): Promise<T[]> {
     const repository = this.getRepository(entityManager);
     const tableName = repository.metadata.tableName;
 
-    console.log('this is the filter for getByFilter', filter);
+    console.log(
+      `this is the filter for  getByFilter on entity '${tableName}'`,
+      filter,
+    );
 
     // Initialize the query builder
     let query = repository.createQueryBuilder(tableName);

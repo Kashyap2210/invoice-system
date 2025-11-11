@@ -109,14 +109,14 @@ export class InventoryService {
   async validateUpdateDtoAsCreateDto(
     currentUser: IUserEntity,
     id: number,
-    updateDto: IInventoryUpdateDto,
+    dto: IInventoryUpdateDto,
     entityManager?: EntityManager,
   ): Promise<IInventoryEntity[]> {
     const existingInventory: IInventoryEntity[] =
       await this.inventoryRepository.getByFilter(
         {
-          name: [updateDto.name],
-          categoryId: [updateDto.categoryId],
+          ...(dto.name ? { name: [dto.name] } : {}),
+          ...(dto.categoryId ? { categoryId: [dto.categoryId] } : {}),
           organizationId: [currentUser.organizationId],
         },
         entityManager,
@@ -129,7 +129,7 @@ export class InventoryService {
     ) {
       throw new BadRequestException({
         key: 'id',
-        message: `Existing inventory with name ${updateDto.name} alreadyt exists for category ${updateDto.categoryId}.`,
+        message: `Existing inventory with name ${dto.name} alreadyt exists for category ${dto.categoryId}.`,
       });
     }
 

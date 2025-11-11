@@ -201,7 +201,7 @@ export class RateService {
     const existingRateEntityForCreate: IRateEntity[] =
       await this.rateRepository.getByFilter(
         {
-          inventoryId: [dto.inventoryId],
+          ...(dto.inventoryId ? { inventoryId: [dto.inventoryId] } : {}),
           organizationId: [currentUser.organizationId],
         },
         entityManager,

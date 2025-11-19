@@ -93,6 +93,11 @@ export class BillingCreateTransaction extends BaseTransaction<
         );
     }
 
+    billingInstance.netBillingAmount = billingInstance.totalAmount;
+
+    console.log('billingEntityInstance', billingEntity);
+    console.log('billingLineItems', billingLineItems);
+
     // upload the document in supabase and get the signedUrl
     const uploadedFileUrl: string = await this.billingService.uploadBillPdf(
       currentUser,

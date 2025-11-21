@@ -8,6 +8,8 @@ import {
   BillingActionEnum,
   BillingRateTenureEnum,
   BillingStatusEnum,
+  DateUtils,
+  getDecimalNoUptoNPlaces,
   IBillingEntity,
   IBillingLineItemCreateDto,
   IBillingLineItemEntity,
@@ -78,6 +80,8 @@ export class BillingService {
     } else {
       completeDto.netBillingAmount = completeDto.totalAmount;
     }
+
+    // console.log('completeDto', completeDto);
 
     const data: IBillingCreateTransactionInput = {
       currentUser,
@@ -229,19 +233,43 @@ export class BillingService {
     billingEntity: IBillingEntity,
     entityManager?: EntityManager,
   ): Promise<IBillingLineItemEntity[]> {
+    // console.log('dto.lineItems', dto.lineItems);
+
+    const updatedItems = dto.lineItems.map((item) => {
+      const daysInMonth = new DateUtils().getDaysInMonthFromYYYYMMDD(
+        billingEntity.endDate,
+      );
+
+      // console.log('daysInMonth', daysInMonth);
+      const perDayRate =
+        billingEntity.billingRateTenure === BillingRateTenureEnum.DAILY
+          ? item.rateAmount / daysInMonth
+          : item.rateAmount;
+
+      // console.log('perDayRate', perDayRate);
+
+      const totalAmount = perDayRate * item.tenureValue * item.quantity;
+      // console.log('totalAmount', totalAmount);
+
+      return {
+        ...item,
+        billId: billingEntity.id,
+        tenureValue: item.tenureValue,
+        normalizedTenureInDays:
+          billingEntity.billingRateTenure === BillingRateTenureEnum.DAILY
+            ? item.tenureValue
+            : item.tenureValue * 30,
+        totalAmount: totalAmount,
+        // when tenure value is monthly then rate amount will also be monthly and hence same calculation is used
+      };
+    });
+    // console.log('updatedItems', updatedItems);
+
+    // throw new Error('Error');
     const billingLineItems =
       await this.billingLineItemService.createBillingLineItemBulk(
         currentUser,
-        dto.lineItems.map((item) => ({
-          ...item,
-          billId: billingEntity.id,
-          tenureValue: item.tenureValue,
-          normalizedTenureInDays:
-            billingEntity.billingRateTenure === BillingRateTenureEnum.DAILY
-              ? item.tenureValue
-              : item.tenureValue * 30,
-          totalAmount: item.tenureValue * item.rateAmount * item.quantity, // when tenure value is monthly then rate amount will also be monthly and hence same calculation is used
-        })),
+        updatedItems,
         billingEntity.id,
         dto.clientId,
         entityManager,
@@ -255,14 +283,12 @@ export class BillingService {
     billingLineItems: IBillingLineItemEntity[],
     clientEntity: IClientEntity,
     organization: IOrganizationEntity,
-    // ): Promise<string> {
   ): Promise<IRoyalSteelFurnitureInvoicePDFTemplateData> {
-    // console.log('template data is prepared');
     const templateDataForInvoice: IRoyalSteelFurnitureInvoicePDFTemplateData = {
       billNo: billingEntity.invoiceNo,
       date: format(new Date(), 'dd-MM-yyyy'),
       clientName: clientEntity.name,
-      totalAmount: billingEntity.totalAmount,
+      totalAmount: getDecimalNoUptoNPlaces(billingEntity.totalAmount),
       tenureUnit: billingEntity.billingRateTenure,
       accountNo: organization.accountNumber,
       ifscCode: organization.ifscCode,
@@ -270,19 +296,23 @@ export class BillingService {
       discount: billingEntity.discount > 0 ? billingEntity.discount : 0,
       netBillingAmount:
         billingEntity.discount > 0
-          ? billingEntity.netBillingAmount
-          : billingEntity.totalAmount,
+          ? getDecimalNoUptoNPlaces(billingEntity.netBillingAmount)
+          : getDecimalNoUptoNPlaces(billingEntity.totalAmount),
+      startDate: new DateUtils().formatDateDDMMYYYY(billingEntity.startDate),
+      endDate: new DateUtils().formatDateDDMMYYYY(billingEntity.endDate),
     };
 
     const lineItemsSummary = billingLineItems.map((item) => ({
       quantity: item.quantity,
       description: item.description,
       rate: item.rateAmount,
-      tenure: item.tenureValue,
-      amount: item.totalAmount,
+      tenure: item.normalizedTenureInDays,
+      amount: getDecimalNoUptoNPlaces(item.totalAmount),
     }));
 
     templateDataForInvoice['lineItemsSummary'] = lineItemsSummary;
+
+    // throw new Error('Error');
 
     return templateDataForInvoice;
   }

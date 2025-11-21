@@ -233,24 +233,23 @@ export class BillingService {
     billingEntity: IBillingEntity,
     entityManager?: EntityManager,
   ): Promise<IBillingLineItemEntity[]> {
-    console.log('dto.lineItems', dto.lineItems);
+    // console.log('dto.lineItems', dto.lineItems);
 
     const updatedItems = dto.lineItems.map((item) => {
       const daysInMonth = new DateUtils().getDaysInMonthFromYYYYMMDD(
         billingEntity.endDate,
       );
 
-      console.log('daysInMonth', daysInMonth);
-
+      // console.log('daysInMonth', daysInMonth);
       const perDayRate =
         billingEntity.billingRateTenure === BillingRateTenureEnum.DAILY
           ? item.rateAmount / daysInMonth
           : item.rateAmount;
 
-      console.log('perDayRate', perDayRate);
+      // console.log('perDayRate', perDayRate);
 
       const totalAmount = perDayRate * item.tenureValue * item.quantity;
-      console.log('totalAmount', totalAmount);
+      // console.log('totalAmount', totalAmount);
 
       return {
         ...item,
@@ -264,7 +263,7 @@ export class BillingService {
         // when tenure value is monthly then rate amount will also be monthly and hence same calculation is used
       };
     });
-    console.log('updatedItems', updatedItems);
+    // console.log('updatedItems', updatedItems);
 
     // throw new Error('Error');
     const billingLineItems =
@@ -303,8 +302,6 @@ export class BillingService {
       endDate: new DateUtils().formatDateDDMMYYYY(billingEntity.endDate),
     };
 
-    console.log('templateDataForInvoice', templateDataForInvoice);
-
     const lineItemsSummary = billingLineItems.map((item) => ({
       quantity: item.quantity,
       description: item.description,
@@ -312,11 +309,8 @@ export class BillingService {
       tenure: item.normalizedTenureInDays,
       amount: getDecimalNoUptoNPlaces(item.totalAmount),
     }));
-    console.log('lineItemsSummary', lineItemsSummary);
 
     templateDataForInvoice['lineItemsSummary'] = lineItemsSummary;
-
-    console.log('templateDataForInvoice', templateDataForInvoice);
 
     // throw new Error('Error');
 

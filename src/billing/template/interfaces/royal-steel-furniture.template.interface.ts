@@ -14,6 +14,8 @@ export interface IRoyalSteelFurnitureInvoicePDFTemplateData {
   tenureUnit: string; // e.g., 'monthly', 'yearly', etc.
   accountNo: string;
   ifscCode: string;
+  startDate: string;
+  endDate: string;
   gstNo?: string;
   discount?: number;
   netBillingAmount?: number;

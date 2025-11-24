@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { EntityManagerBaseService } from '@src/helpers/entity.base.manager';
+import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
 import {
   IUserCreateDto,
   IUserEntity,

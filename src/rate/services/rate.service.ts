@@ -5,7 +5,9 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { InventoryService } from '@src/inventory/services/inventory.service';
+import { BaseService } from '@src/shared/base.service';
 import {
+  EntityList,
   IInventoryEntity,
   IRateCreateDto,
   IRateEntity,
@@ -14,16 +16,19 @@ import {
   IUserEntity,
 } from 'invoice-system-common';
 import { EntityManager } from 'typeorm';
+import { RateEntity } from '../entities/rate.entity';
 import { RateRepository } from '../repositories/rate.repository';
 
 @Injectable()
-export class RateService {
+export class RateService extends BaseService<EntityList.RATE> {
   constructor(
     private readonly rateRepository: RateRepository,
 
     @Inject(forwardRef(() => InventoryService))
     private readonly inventoryService: InventoryService,
-  ) {}
+  ) {
+    super(EntityList.RATE, RateEntity);
+  }
 
   async createRateEntity(
     currentUser: IUserEntity,
@@ -40,15 +45,13 @@ export class RateService {
     // inventory should exists in the organization
     await this.validateDtoDetails(currentUser, dto, entityManager);
 
-    const rateInstance = this.rateRepository.getInstance(
+    const rateInstance = await this.getInstanceBase(
       {
         ...dto,
         organizationId: currentUser.organizationId,
-        createdBy: currentUser.id,
       },
       entityManager,
     );
-    rateInstance.organizationId = currentUser.organizationId;
 
     const rateEntity: IRateEntity = await this.rateRepository.create(
       rateInstance,

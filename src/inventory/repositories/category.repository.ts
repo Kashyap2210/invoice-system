@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { EntityManagerBaseService } from '@src/helpers/entity.base.manager';
+import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
+import { ICategoryCreateDto, ICategoryEntity } from 'invoice-system-common';
 import { EntityManager } from 'typeorm';
 import { CategoryEntity } from '../entities/category.entity';
-import { ICategoryCreateDto, ICategoryEntity } from 'invoice-system-common';
 
 @Injectable()
 export class CategoryRepository extends EntityManagerBaseService<ICategoryEntity> {

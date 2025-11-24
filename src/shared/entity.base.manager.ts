@@ -4,15 +4,12 @@ import {
   EntityType,
   IEntityFilterData,
 } from 'invoice-system-common';
-import {
-  EntityManager,
-  ObjectLiteral,
-  Repository,
-  SelectQueryBuilder,
-} from 'typeorm';
+import { EntityManager, Repository, SelectQueryBuilder } from 'typeorm';
 
 @Injectable()
-export abstract class EntityManagerBaseService<T extends ObjectLiteral> {
+export abstract class EntityManagerBaseService<
+  T extends EntityType<EntityList>,
+> {
   protected readonly globalEntityManager: EntityManager;
   constructor(globalEntityManager: EntityManager) {
     this.globalEntityManager = globalEntityManager;

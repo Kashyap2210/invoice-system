@@ -3,6 +3,8 @@ import { SupabaseService } from '@src/document/services/supabase.service';
 import { RateModule } from '@src/rate/rate.module';
 import { RateRepository } from '@src/rate/repositories/rate.repository';
 import { RateService } from '@src/rate/services/rate.service';
+import { RegistryService } from '@src/shared/registry.service';
+import { SharedModule } from '@src/shared/shared.module';
 import { UserRepository } from '@src/user/repository/user.repository';
 import { UserService } from '@src/user/service/user.service';
 import { UserUpdateTransaction } from '@src/user/transactions/user-update.transaction';
@@ -16,7 +18,7 @@ import { InventoryService } from './services/inventory.service';
 import { InventoryDeleteTransaction } from './transactions/interfaces/inventory.delete.transaction';
 
 @Module({
-  imports: [forwardRef(() => RateModule)],
+  imports: [forwardRef(() => RateModule), SharedModule],
   controllers: [InventoryController, CategoryController],
   providers: [
     InventoryDeleteTransaction,
@@ -29,7 +31,9 @@ import { InventoryDeleteTransaction } from './transactions/interfaces/inventory.
     RateService,
     RateRepository,
     SupabaseService,
-    UserCreateTransaction,UserUpdateTransaction
+    UserCreateTransaction,
+    UserUpdateTransaction,
+    RegistryService,
   ],
   exports: [
     InventoryService,

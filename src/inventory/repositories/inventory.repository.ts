@@ -10,14 +10,14 @@ export class InventoryRepository extends EntityManagerBaseService<IInventoryEnti
     return InventoryEntity;
   }
 
-  getInstance(
-    dto: IInventoryCreateDto & { createdBy: number },
-    entityManager?: EntityManager,
-  ): IInventoryEntity {
-    const instance = this.getRepository(entityManager).create(dto);
-    instance.createdBy = instance.updatedBy = dto.createdBy;
-    return instance;
-  }
+  // getInstance(
+  //   dto: IInventoryCreateDto & { createdBy: number },
+  //   entityManager?: EntityManager,
+  // ): IInventoryEntity {
+  //   const instance = this.getRepository(entityManager).create(dto);
+  //   instance.createdBy = instance.updatedBy = dto.createdBy;
+  //   return instance;
+  // }
 
   async create(
     Inventory: IInventoryEntity,

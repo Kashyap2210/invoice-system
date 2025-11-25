@@ -13,13 +13,13 @@ export class OrganizationEntityRepository extends EntityManagerBaseService<Organ
     return OrganizationEntity;
   }
 
-  getInstance(
-    dto: IOrganizationCreateDto,
-    entityManager?: EntityManager,
-  ): IOrganizationEntity {
-    const instance = this.getRepository(entityManager).create(dto);
-    return instance;
-  }
+  // getInstance(
+  //   dto: IOrganizationCreateDto,
+  //   entityManager?: EntityManager,
+  // ): IOrganizationEntity {
+  //   const instance = this.getRepository(entityManager).create(dto);
+  //   return instance;
+  // }
 
   async create(
     dto: IOrganizationEntity,

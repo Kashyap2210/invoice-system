@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { BillingLineItemEntity } from '@src/billing/entities/billing-line-item.entity';
 import { BillingEntity } from '@src/billing/entities/billing.entity';
 import { BillingLineItemService } from '@src/billing/services/billing-line-item.service';
@@ -40,13 +40,14 @@ export type EntityListEntityMapping = {
   [EntityList.USER]: UserEntity;
 };
 
+@Injectable()
 export class RegistryService {
   serviceRegistry = new Map<EntityList, BaseService<EntityList>>();
 
   set<T extends EntityList>(entityName: T, service: BaseService<T>) {
     if (!this.serviceRegistry.get(entityName)) {
       this.serviceRegistry.set(entityName, service);
-      console.log(`${entityName} service added to registry.`);
+      console.log(`Registering service for ${entityName}.`);
     } else {
       throw new BadRequestException({
         key: 'entityName',

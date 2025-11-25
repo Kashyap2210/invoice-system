@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
-import { ICategoryCreateDto, ICategoryEntity } from 'invoice-system-common';
+import { ICategoryEntity } from 'invoice-system-common';
 import { EntityManager } from 'typeorm';
 import { CategoryEntity } from '../entities/category.entity';
 
@@ -10,14 +10,14 @@ export class CategoryRepository extends EntityManagerBaseService<ICategoryEntity
     return CategoryEntity;
   }
 
-  getInstance(
-    dto: ICategoryCreateDto & { createdBy: number },
-    entityManager?: EntityManager,
-  ): ICategoryEntity {
-    const instance = this.getRepository(entityManager).create(dto);
-    instance.createdBy = instance.updatedBy = dto.createdBy;
-    return instance;
-  }
+  // getInstance(
+  //   dto: ICategoryCreateDto & { createdBy: number },
+  //   entityManager?: EntityManager,
+  // ): ICategoryEntity {
+  //   const instance = this.getRepository(entityManager).create(dto);
+  //   instance.createdBy = instance.updatedBy = dto.createdBy;
+  //   return instance;
+  // }
 
   async create(
     Category: ICategoryEntity,

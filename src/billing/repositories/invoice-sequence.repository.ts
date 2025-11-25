@@ -13,15 +13,15 @@ export class InvoiceSequenceRepository extends EntityManagerBaseService<IInvoice
     return InvoiceSequenceEntity;
   }
 
-  getInstance(
-    dto: IInvoiceSqeuenceEntityCreateDto & { createdBy: number },
-    entityManager?: EntityManager,
-  ): IInvoiceSequenceEntity {
-    const instance = this.getRepository(entityManager).create(dto);
-    instance.createdBy = instance.updatedBy = dto.createdBy;
-    // console.log('instance', instance);
-    return instance;
-  }
+  // getInstance(
+  //   dto: IInvoiceSqeuenceEntityCreateDto & { createdBy: number },
+  //   entityManager?: EntityManager,
+  // ): IInvoiceSequenceEntity {
+  //   const instance = this.getRepository(entityManager).create(dto);
+  //   instance.createdBy = instance.updatedBy = dto.createdBy;
+  //   // console.log('instance', instance);
+  //   return instance;
+  // }
 
   async create(
     entity: IInvoiceSequenceEntity,

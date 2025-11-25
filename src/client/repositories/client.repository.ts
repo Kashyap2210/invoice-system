@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
-import { IClientCreateDto, IClientEntity } from 'invoice-system-common';
+import { IClientEntity } from 'invoice-system-common';
 import { EntityManager } from 'typeorm';
 import { ClientEntity } from '../entities/client.entity';
 
@@ -10,14 +10,14 @@ export class ClientRepository extends EntityManagerBaseService<IClientEntity> {
     return ClientEntity;
   }
 
-  getInstance(
-    dto: IClientCreateDto & { createdBy: number },
-    entityManager?: EntityManager,
-  ): IClientEntity {
-    const instance = this.getRepository(entityManager).create(dto);
-    instance.createdBy = instance.updatedBy = dto.createdBy;
-    return instance;
-  }
+  // getInstance(
+  //   dto: IClientCreateDto & { createdBy: number },
+  //   entityManager?: EntityManager,
+  // ): IClientEntity {
+  //   const instance = this.getRepository(entityManager).create(dto);
+  //   instance.createdBy = instance.updatedBy = dto.createdBy;
+  //   return instance;
+  // }
 
   async create(
     client: IClientEntity,

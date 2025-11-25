@@ -1,30 +1,42 @@
-import {
-  BadRequestException,
-  forwardRef,
-  Inject,
-  Injectable,
-} from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InventoryService } from '@src/inventory/services/inventory.service';
-import { EntityManager } from 'typeorm';
-import { CreateBillingLineItemDto } from '../dto/create-billing-line-item.dto';
-import { BillingLineItemRepository } from '../repositories/billing-line-item.repository';
-import { BillingService } from './billing.service';
+import { BaseService } from '@src/shared/base.service';
+import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
 import {
+  BillingLineItemStatusEnum,
+  EntityList,
+  EntityType,
   IBillingLineItemCreateDto,
   IBillingLineItemEntity,
   IBillingLineItemFilterDto,
   IBillingLineItemUpdateDto,
   IUserEntity,
 } from 'invoice-system-common';
+import { EntityManager } from 'typeorm';
+import { BillingLineItemRepository } from '../repositories/billing-line-item.repository';
 
 @Injectable()
-export class BillingLineItemService {
+export class BillingLineItemService extends BaseService<EntityList.BILLING_LINE_ITEM> {
+  private get service() {
+    return this.getServicesFromRegistry([EntityList.INVENTORY]);
+  }
+
   constructor(
     private readonly billingLineItemRepository: BillingLineItemRepository,
-    @Inject(forwardRef(() => BillingService))
-    private readonly billingservice: BillingService,
-    private readonly inventoryService: InventoryService,
-  ) {}
+    // private readonly inventoryService: InventoryService,
+  ) {
+    super(EntityList.BILLING_LINE_ITEM);
+  }
+
+  private get inventoryService() {
+    return this.service.get(EntityList.INVENTORY) as InventoryService;
+  }
+
+  getRepository(
+    entityManager?: EntityManager,
+  ): EntityManagerBaseService<EntityType<EntityList.BILLING_LINE_ITEM>> {
+    return this.billingLineItemRepository;
+  }
 
   async createBillingLineItemBulk(
     currentUser: IUserEntity,
@@ -49,10 +61,16 @@ export class BillingLineItemService {
       entityManager,
     );
 
-    const instances = dto.map((lineItem) =>
-      this.billingLineItemRepository.getInstance(
-        { ...lineItem, billId: billingId, createdBy: currentUser.id },
-        entityManager,
+    const instances = await Promise.all(
+      dto.map((lineItem) =>
+        this.billingLineItemRepository.getInstance(
+          {
+            ...lineItem,
+            billId: billingId,
+            status: BillingLineItemStatusEnum.ACTIVE,
+          },
+          entityManager,
+        ),
       ),
     );
 

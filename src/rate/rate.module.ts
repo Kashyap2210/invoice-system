@@ -6,7 +6,6 @@ import { InventoryRepository } from '@src/inventory/repositories/inventory.repos
 import { CategoryService } from '@src/inventory/services/category.service';
 import { InventoryService } from '@src/inventory/services/inventory.service';
 import { InventoryDeleteTransaction } from '@src/inventory/transactions/interfaces/inventory.delete.transaction';
-import { RegistryService } from '@src/shared/registry.service';
 import { SharedModule } from '@src/shared/shared.module';
 import { UserRepository } from '@src/user/repository/user.repository';
 import { UserService } from '@src/user/service/user.service';
@@ -32,7 +31,6 @@ import { RateService } from './services/rate.service';
     SupabaseService,
     UserCreateTransaction,
     UserUpdateTransaction,
-    RegistryService,
   ],
   exports: [RateService, RateRepository],
 })

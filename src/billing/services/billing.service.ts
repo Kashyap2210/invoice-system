@@ -9,6 +9,8 @@ import {
   BillingRateTenureEnum,
   BillingStatusEnum,
   DateUtils,
+  EntityList,
+  EntityType,
   getDecimalNoUptoNPlaces,
   IBillingEntity,
   IBillingLineItemCreateDto,
@@ -32,9 +34,11 @@ import { BillingUpdateTransaction } from '../transactions/billing.update.transac
 import { IBillingCreateTransactionInput } from '../transactions/interface/billing-create.transaction.interface';
 import { IBillingUpdateTransactionInput } from '../transactions/interface/billing-update.transaction.interface';
 import { BillingLineItemService } from './billing-line-item.service';
+import { BaseService } from '@src/shared/base.service';
+import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
 
 @Injectable()
-export class BillingService {
+export class BillingService extends BaseService<EntityList.BILLING> {
   constructor(
     private readonly billingRepository: BillingRepository,
     private readonly clientService: ClientService,
@@ -44,7 +48,15 @@ export class BillingService {
     private readonly supabaseService: SupabaseService,
     private readonly documentService: DocumentService,
     private readonly organizationService: OrganizationService,
-  ) {}
+  ) {
+    super(EntityList.BILLING);
+  }
+
+  getRepository(
+    entityManager?: EntityManager,
+  ): EntityManagerBaseService<EntityType<EntityList.BILLING>> {
+    return this.billingRepository;
+  }
 
   async createBillingEntity(
     currentUser: IUserEntity,

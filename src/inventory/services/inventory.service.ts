@@ -4,7 +4,11 @@ import {
   Inject,
   Injectable,
 } from '@nestjs/common';
+import { BaseService } from '@src/shared/base.service';
+import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
 import {
+  EntityList,
+  EntityType,
   IInventoryCreateDto,
   IInventoryEntity,
   IInventoryEntityFilterDto,
@@ -19,13 +23,21 @@ import { IInventoryDeleteTransactionInput } from '../transactions/interfaces/inv
 import { CategoryService } from './category.service';
 
 @Injectable()
-export class InventoryService {
+export class InventoryService extends BaseService<EntityList.INVENTORY> {
   constructor(
     private readonly inventoryRepository: InventoryRepository,
     private readonly categoryService: CategoryService,
     @Inject(forwardRef(() => InventoryDeleteTransaction))
     private readonly inventoryDeleteTransaction: InventoryDeleteTransaction,
-  ) {}
+  ) {
+    super(EntityList.INVENTORY);
+  }
+
+  getRepository(
+    entityManager?: EntityManager,
+  ): EntityManagerBaseService<EntityType<EntityList.INVENTORY>> {
+    return this.inventoryRepository;
+  }
 
   async createInventory(
     currentUser: IUserEntity,
@@ -45,11 +57,10 @@ export class InventoryService {
       entityManager,
     );
 
-    const inventoryInstance = this.inventoryRepository.getInstance(
-      { ...dto, createdBy: currentUser.id },
+    const inventoryInstance = await this.getInstanceBase(
+      { ...dto, organizationId: currentUser.organizationId },
       entityManager,
     );
-    inventoryInstance.organizationId = currentUser.organizationId;
 
     return this.inventoryRepository.create(inventoryInstance, entityManager);
   }

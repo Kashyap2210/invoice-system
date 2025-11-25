@@ -23,6 +23,16 @@ export abstract class BaseService<T extends EntityList>
     this.registryService.set(this.entityName, this);
   }
 
+  getServicesFromRegistry<K extends EntityList>(entities: K[]) {
+    const response = {} as Map<K, BaseService<K>>;
+    for (const entity of entities) {
+      const service = this.registryService.get(entity);
+      response.set(entity, service);
+    }
+
+    return response;
+  }
+
   abstract getRepository(
     entityManager?: EntityManager,
   ): EntityManagerBaseService<EntityType<T>>;

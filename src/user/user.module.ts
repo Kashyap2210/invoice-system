@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { DocumentModule } from '@src/document/document.module';
-import { RegistryService } from '@src/shared/registry.service';
 import { SharedModule } from '@src/shared/shared.module';
 import { UserController } from './controller/user.controller';
 import { UserRepository } from './repository/user.repository';
@@ -16,7 +15,6 @@ import { UserCreateTransaction } from './transactions/user.create.transaction';
     UserRepository,
     UserCreateTransaction,
     UserUpdateTransaction,
-    RegistryService,
   ],
   exports: [UserService, UserRepository],
 })

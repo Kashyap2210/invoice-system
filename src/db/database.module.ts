@@ -9,11 +9,13 @@ import { CategoryEntity } from '@src/inventory/entities/category.entity';
 import { InventoryEntity } from '@src/inventory/entities/inventory.entity';
 import { OrganizationEntity } from '@src/organization/entities/organization.entity';
 import { RateEntity } from '@src/rate/entities/rate.entity';
+import { SharedModule } from '@src/shared/shared.module';
 import { UserEntity } from '@src/user/entities/user.entity';
 
 @Global()
 @Module({
   imports: [
+    SharedModule,
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule], // make sure to import ConfigModule here
       // useFactory: async (configService: ConfigService) => ({

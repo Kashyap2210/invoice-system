@@ -2,28 +2,41 @@ import { Injectable } from '@nestjs/common';
 import { EntityManager } from 'typeorm';
 import { InvoiceSequenceRepository } from '../repositories/invoice-sequence.repository';
 import {
+  EntityList,
+  EntityType,
   IInvoiceSequenceEntity,
   IInvoiceSequenceEntityFilterDto,
   IInvoiceSqeuenceEntityCreateDto,
   IUserEntity,
 } from 'invoice-system-common';
+import { BaseService } from '@src/shared/base.service';
+import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
 
 @Injectable()
-export class InvoiceSequenceService {
+export class InvoiceSequenceService extends BaseService<EntityList.INVOICE_SEQUENCE_ENTITY> {
   constructor(
     private readonly invoiceSequenceRepository: InvoiceSequenceRepository,
-  ) {}
+  ) {
+    super(EntityList.INVOICE_SEQUENCE_ENTITY);
+  }
+
+  getRepository(
+    entityManager?: EntityManager,
+  ): EntityManagerBaseService<EntityType<EntityList.INVOICE_SEQUENCE_ENTITY>> {
+    return this.invoiceSequenceRepository;
+  }
 
   async createInvoiceSequenceEntity(
     dto: IInvoiceSqeuenceEntityCreateDto,
     currentUser: IUserEntity,
     entityManager?: EntityManager,
   ): Promise<IInvoiceSequenceEntity> {
-    const invoiceSequenceEntityInstance =
-      this.invoiceSequenceRepository.getInstance(
-        { ...dto, createdBy: currentUser.id },
-        entityManager,
-      );
+    const invoiceSequenceEntityInstance = await this.getInstanceBase(
+      { ...dto },
+      entityManager,
+    );
+    invoiceSequenceEntityInstance.createdBy =
+      invoiceSequenceEntityInstance.updatedBy = currentUser.id;
 
     const invoiceSequenceEntity = await this.invoiceSequenceRepository.create(
       invoiceSequenceEntityInstance,

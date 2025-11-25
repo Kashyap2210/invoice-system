@@ -1,6 +1,8 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { UserService } from '@src/user/service/user.service';
 import {
+  EntityList,
+  EntityType,
   IOrganizationCreateDto,
   IOrganizationEntity,
   IOrganizationEntityFilterDto,
@@ -14,13 +16,23 @@ import { EntityManager } from 'typeorm';
 import { organizationFlow } from '../organization.flow';
 import { OrganizationEntityRepository } from '../repositories/organization.repository';
 import * as bcrypt from 'bcrypt';
+import { BaseService } from '@src/shared/base.service';
+import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
 
 @Injectable()
-export class OrganizationService {
+export class OrganizationService extends BaseService<EntityList.ORGANIZATION> {
   constructor(
     private readonly organizationRepository: OrganizationEntityRepository,
     private readonly userService: UserService,
-  ) {}
+  ) {
+    super(EntityList.ORGANIZATION);
+  }
+
+  getRepository(
+    entityManager?: EntityManager,
+  ): EntityManagerBaseService<EntityType<EntityList.ORGANIZATION>> {
+    return this.organizationRepository;
+  }
 
   async create(
     dto: IOrganizationCreateDto,
@@ -29,8 +41,8 @@ export class OrganizationService {
     dto.address = JSON.stringify(dto.address);
     if (dto.tempPassword)
       dto.tempPassword = await bcrypt.hash(dto.tempPassword, 10);
-    const organizationEntityInstance = this.organizationRepository.getInstance(
-      dto,
+    const organizationEntityInstance = await this.getInstanceBase(
+      { ...dto, status: OrganizationStatusEnum.PENDING },
       entityManager,
     );
 

@@ -11,6 +11,7 @@ import {
   Repository,
   SelectQueryBuilder,
 } from 'typeorm';
+import { BaseService } from './base.service';
 
 @Injectable()
 export abstract class EntityManagerBaseService<
@@ -40,6 +41,8 @@ export abstract class EntityManagerBaseService<
     const repository: Repository<T> = this.getRepository(entityManager);
     return repository.createQueryBuilder(repository.metadata.tableName);
   }
+
+  
 
   async validatePresence<P>(
     propertyName: string,

@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { BaseTransaction } from '@src/helpers/base.transaction';
 import {
+  BillingStatusEnum,
   IBillingEntity,
   IBillingLineItemEntity,
   IInvoiceSequenceEntity,
@@ -57,16 +58,17 @@ export class BillingCreateTransaction extends BaseTransaction<
     }
 
     // create the billing instance
-    const billingInstance = this.billingRepository.getInstance(
+    const billingInstance = await this.billingService.getInstanceBase(
       {
         ...billingDto,
-        createdBy: currentUser.id,
         accountNumber: organizationEntity.accountNumber,
         ifscCode: organizationEntity.ifscCode,
         gstNumber: organizationEntity.gstNumber,
+        status: BillingStatusEnum.PENDING_APPROVAL,
       },
       manager,
     );
+    billingInstance.createdBy = billingInstance.updatedBy = currentUser.id;
 
     // set invoice name, invoice no
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');

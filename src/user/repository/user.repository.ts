@@ -14,14 +14,14 @@ export class UserRepository extends EntityManagerBaseService<UserEntity> {
     return UserEntity;
   }
 
-  getInstance(
-    dto: IUserCreateDto & { createdBy: number },
-    entityManager?: EntityManager,
-  ): IUserEntity {
-    const instance = this.getRepository(entityManager).create(dto);
-    instance.createdBy = instance.updatedBy = dto.createdBy;
-    return instance;
-  }
+  // getInstance(
+  //   dto: IUserCreateDto & { createdBy: number },
+  //   entityManager?: EntityManager,
+  // ): IUserEntity {
+  //   const instance = this.getRepository(entityManager).create(dto);
+  //   instance.createdBy = instance.updatedBy = dto.createdBy;
+  //   return instance;
+  // }
 
   async create(
     dto: IUserEntity,

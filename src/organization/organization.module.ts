@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { SupabaseService } from '@src/document/services/supabase.service';
-import { RegistryService } from '@src/shared/registry.service';
 import { SharedModule } from '@src/shared/shared.module';
 import { UserRepository } from '@src/user/repository/user.repository';
 import { UserService } from '@src/user/service/user.service';
@@ -28,7 +27,6 @@ import { OrganizationService } from './service/organization.service';
     SupabaseService,
     UserCreateTransaction,
     UserUpdateTransaction,
-    RegistryService,
   ],
   exports: [OrganizationEntityRepository],
 })

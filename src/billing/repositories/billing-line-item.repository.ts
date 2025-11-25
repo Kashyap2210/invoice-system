@@ -13,15 +13,15 @@ export class BillingLineItemRepository extends EntityManagerBaseService<IBilling
     return BillingLineItemEntity;
   }
 
-  getInstance(
-    dto: IBillingLineItemCreateDto & { createdBy: number },
-    entityManager?: EntityManager,
-  ): IBillingLineItemEntity {
-    const instance = this.getRepository(entityManager).create(dto);
-    instance.createdBy = instance.updatedBy = dto.createdBy;
-    // console.log('instance', instance);
-    return instance;
-  }
+  // getInstance(
+  //   dto: IBillingLineItemCreateDto & { createdBy: number },
+  //   entityManager?: EntityManager,
+  // ): IBillingLineItemEntity {
+  //   const instance = this.getRepository(entityManager).create(dto);
+  //   instance.createdBy = instance.updatedBy = dto.createdBy;
+  //   // console.log('instance', instance);
+  //   return instance;
+  // }
 
   async create(
     BillingLineItem: IBillingLineItemEntity,

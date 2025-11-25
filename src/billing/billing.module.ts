@@ -11,7 +11,6 @@ import { CategoryService } from '@src/inventory/services/category.service';
 import { OrganizationModule } from '@src/organization/organization.module';
 import { OrganizationEntityRepository } from '@src/organization/repositories/organization.repository';
 import { OrganizationService } from '@src/organization/service/organization.service';
-import { RegistryService } from '@src/shared/registry.service';
 import { SharedModule } from '@src/shared/shared.module';
 import { UserRepository } from '@src/user/repository/user.repository';
 import { UserService } from '@src/user/service/user.service';
@@ -57,7 +56,6 @@ import { BillingUpdateTransaction } from './transactions/billing.update.transact
     SupabaseService,
     UserCreateTransaction,
     UserUpdateTransaction,
-    RegistryService,
   ],
 })
 export class BillingModule {}

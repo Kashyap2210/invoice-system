@@ -42,14 +42,8 @@ export class UserCreateTransaction extends BaseTransaction<
       dtoUrls = [dto.panUrl, dto.aadharUrl];
       dtoUrls = dtoUrls.filter((url) => url !== undefined);
       // throw new Error('Error');
-      const userInstance = this.userRepository.getInstance(
-        {
-          ...dto,
-          // createdBy: currentUser ? currentUser.id : 7,
-          createdBy: 7,
-        },
-        manager,
-      );
+      const userInstance = await this.userService.getInstanceBase(dto, manager);
+      userInstance.createdBy = userInstance.updatedBy = 7;
 
       // console.log('currentUser', currentUser);
       // console.log('userInstance', userInstance);

@@ -2,9 +2,15 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import {
   EntityList,
   EntityType,
+  IEntityCreateDto,
   IEntityFilterData,
 } from 'invoice-system-common';
-import { EntityManager, Repository, SelectQueryBuilder } from 'typeorm';
+import {
+  DeepPartial,
+  EntityManager,
+  Repository,
+  SelectQueryBuilder,
+} from 'typeorm';
 
 @Injectable()
 export abstract class EntityManagerBaseService<
@@ -139,5 +145,12 @@ export abstract class EntityManagerBaseService<
       });
     }
     return entities.affected === 1 ? true : false;
+  }
+
+  async getInstance(
+    data: IEntityCreateDto<T>,
+    entityManager?: EntityManager,
+  ): Promise<T> {
+    return this.getRepository(entityManager).create(data as DeepPartial<T>);
   }
 }

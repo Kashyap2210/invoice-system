@@ -3,7 +3,7 @@ import { BaseService } from './base.service';
 import { RegistryService } from './registry.service';
 
 @Module({
-  providers: [RegistryService, BaseService],
+  providers: [RegistryService],
   exports: [BaseService],
 })
 export class SharedModule {}

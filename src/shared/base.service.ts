@@ -4,14 +4,14 @@ import {
   EntityType,
   IEntityCreateDto,
 } from 'invoice-system-common';
-import { DataSource, DeepPartial, EntityManager } from 'typeorm';
+import { DataSource, EntityManager } from 'typeorm';
+import { EntityManagerBaseService } from './entity.base.manager';
 import { RegistryService } from './registry.service';
 
-export class BaseService<T extends EntityList> implements OnModuleInit {
-  constructor(
-    protected readonly entityName: T,
-    protected readonly entityClass: new () => EntityType<T>, // <-- REQUIRED
-  ) {}
+export abstract class BaseService<T extends EntityList>
+  implements OnModuleInit
+{
+  constructor(protected readonly entityName: T) {}
 
   @Inject()
   registryService: RegistryService;
@@ -23,6 +23,10 @@ export class BaseService<T extends EntityList> implements OnModuleInit {
     this.registryService.set(this.entityName, this);
   }
 
+  abstract getRepository(
+    entityManager?: EntityManager,
+  ): EntityManagerBaseService<EntityType<T>>;
+
   getEntityManager(entityManager?: EntityManager) {
     return entityManager ?? this.dataSource.manager;
   }
@@ -31,10 +35,6 @@ export class BaseService<T extends EntityList> implements OnModuleInit {
     data: IEntityCreateDto<EntityType<T>>,
     entityManager?: EntityManager,
   ): Promise<EntityType<T>> {
-    const Repo = this.getEntityManager(entityManager).getRepository(
-      this.entityClass,
-    );
-
-    return Repo.create(data as DeepPartial<EntityType<T>>);
+    return this.getRepository(entityManager).getInstance(data);
   }
 }

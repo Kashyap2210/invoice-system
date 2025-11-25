@@ -1,26 +1,33 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
-import { IRateCreateDto, IRateEntity } from 'invoice-system-common';
+import {
+  EntityList,
+  EntityType,
+  IRateCreateDto,
+  IRateEntity,
+} from 'invoice-system-common';
 import { EntityManager } from 'typeorm';
 import { RateEntity } from '../entities/rate.entity';
 
 @Injectable()
-export class RateRepository extends EntityManagerBaseService<IRateEntity> {
-  getEntityClass(): new () => IRateEntity {
+export class RateRepository extends EntityManagerBaseService<
+  EntityType<EntityList.RATE>
+> {
+  getEntityClass(): new () => EntityType<EntityList.RATE> {
     return RateEntity;
   }
 
-  getInstance(
-    dto: IRateCreateDto & { createdBy: number },
-    entityManager?: EntityManager,
-  ): IRateEntity {
-    const instance = this.getRepository(entityManager).create(dto);
-    instance.createdBy = instance.updatedBy = dto.createdBy;
-    return instance;
-  }
+  // getInstance(
+  //   dto: IRateCreateDto & { createdBy: number },
+  //   entityManager?: EntityManager,
+  // ): EntityType<EntityList.RATE> {
+  //   const instance = this.getRepository(entityManager).create(dto);
+  //   instance.createdBy = instance.updatedBy = dto.createdBy;
+  //   return instance;
+  // }
 
   async create(
-    Rate: IRateEntity,
+    Rate: EntityType<EntityList.RATE>,
     entityManager?: EntityManager,
   ): Promise<IRateEntity> {
     return this.getRepository(entityManager).save(Rate);
@@ -28,9 +35,9 @@ export class RateRepository extends EntityManagerBaseService<IRateEntity> {
 
   async updateById(
     id: number,
-    updateEntity: IRateEntity,
+    updateEntity: EntityType<EntityList.RATE>,
     entityManager?: EntityManager,
-  ): Promise<IRateEntity> {
+  ): Promise<EntityType<EntityList.RATE>> {
     await this.getRepository(entityManager).update(id, updateEntity);
     const updatedEntity = await this.getByFilter({ id: [id] }, entityManager);
     return updatedEntity[0];

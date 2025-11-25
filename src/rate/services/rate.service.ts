@@ -16,7 +16,6 @@ import {
   IUserEntity,
 } from 'invoice-system-common';
 import { EntityManager } from 'typeorm';
-import { RateEntity } from '../entities/rate.entity';
 import { RateRepository } from '../repositories/rate.repository';
 
 @Injectable()
@@ -27,7 +26,11 @@ export class RateService extends BaseService<EntityList.RATE> {
     @Inject(forwardRef(() => InventoryService))
     private readonly inventoryService: InventoryService,
   ) {
-    super(EntityList.RATE, RateEntity);
+    super(EntityList.RATE);
+  }
+
+  getRepository(entityManager?: EntityManager) {
+    return this.rateRepository;
   }
 
   async createRateEntity(

@@ -17,7 +17,7 @@ import { BillingLineItemRepository } from '../repositories/billing-line-item.rep
 
 @Injectable()
 export class BillingLineItemService extends BaseService<EntityList.BILLING_LINE_ITEM> {
-  private get service() {
+  private get services() {
     return this.getServicesFromRegistry([EntityList.INVENTORY]);
   }
 
@@ -29,7 +29,7 @@ export class BillingLineItemService extends BaseService<EntityList.BILLING_LINE_
   }
 
   private get inventoryService() {
-    return this.service.get(EntityList.INVENTORY) as InventoryService;
+    return this.services.get(EntityList.INVENTORY) as InventoryService;
   }
 
   getRepository(

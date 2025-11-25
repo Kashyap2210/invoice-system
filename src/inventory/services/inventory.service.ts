@@ -24,13 +24,20 @@ import { CategoryService } from './category.service';
 
 @Injectable()
 export class InventoryService extends BaseService<EntityList.INVENTORY> {
+  private get services() {
+    return this.getServicesFromRegistry([EntityList.CATEGORY]);
+  }
+
   constructor(
     private readonly inventoryRepository: InventoryRepository,
-    private readonly categoryService: CategoryService,
     @Inject(forwardRef(() => InventoryDeleteTransaction))
     private readonly inventoryDeleteTransaction: InventoryDeleteTransaction,
   ) {
     super(EntityList.INVENTORY);
+  }
+
+  private get categoryService(): CategoryService {
+    return this.services.get(EntityList.CATEGORY) as CategoryService;
   }
 
   getRepository(

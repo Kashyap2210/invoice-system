@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { EntityManager } from 'typeorm';
-import { InvoiceSequenceRepository } from '../repositories/invoice-sequence.repository';
+import { BaseService } from '@src/shared/base.service';
+import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
 import {
   EntityList,
   EntityType,
@@ -9,8 +9,8 @@ import {
   IInvoiceSqeuenceEntityCreateDto,
   IUserEntity,
 } from 'invoice-system-common';
-import { BaseService } from '@src/shared/base.service';
-import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
+import { EntityManager } from 'typeorm';
+import { InvoiceSequenceRepository } from '../repositories/invoice-sequence.repository';
 
 @Injectable()
 export class InvoiceSequenceService extends BaseService<EntityList.INVOICE_SEQUENCE_ENTITY> {

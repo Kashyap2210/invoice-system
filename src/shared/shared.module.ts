@@ -1,6 +1,7 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { RegistryService } from './registry.service';
 
+@Global()
 @Module({
   providers: [RegistryService],
   exports: [RegistryService],

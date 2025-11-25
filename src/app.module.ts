@@ -18,6 +18,7 @@ import { UserModule } from './user/user.module';
 
 @Module({
   imports: [
+    SharedModule,
     ConfigModule.forRoot({
       envFilePath: `.${process.env.NODE_ENV}.env`,
       isGlobal: true,
@@ -31,7 +32,6 @@ import { UserModule } from './user/user.module';
     RateModule,
     BillingModule,
     DocumentModule,
-    SharedModule,
   ],
   controllers: [AppController],
   providers: [AppService],

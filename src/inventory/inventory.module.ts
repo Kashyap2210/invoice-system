@@ -1,13 +1,6 @@
 import { forwardRef, Module } from '@nestjs/common';
-import { SupabaseService } from '@src/document/services/supabase.service';
 import { RateModule } from '@src/rate/rate.module';
-import { RateRepository } from '@src/rate/repositories/rate.repository';
-import { RateService } from '@src/rate/services/rate.service';
-import { SharedModule } from '@src/shared/shared.module';
-import { UserRepository } from '@src/user/repository/user.repository';
-import { UserService } from '@src/user/service/user.service';
-import { UserUpdateTransaction } from '@src/user/transactions/user-update.transaction';
-import { UserCreateTransaction } from '@src/user/transactions/user.create.transaction';
+import { UserModule } from '@src/user/user.module';
 import { CategoryController } from './controller/category.controller';
 import { InventoryController } from './controller/inventory.controller';
 import { CategoryRepository } from './repositories/category.repository';
@@ -17,7 +10,7 @@ import { InventoryService } from './services/inventory.service';
 import { InventoryDeleteTransaction } from './transactions/interfaces/inventory.delete.transaction';
 
 @Module({
-  imports: [forwardRef(() => RateModule), SharedModule],
+  imports: [forwardRef(() => RateModule), UserModule],
   controllers: [InventoryController, CategoryController],
   providers: [
     InventoryDeleteTransaction,
@@ -25,13 +18,6 @@ import { InventoryDeleteTransaction } from './transactions/interfaces/inventory.
     InventoryRepository,
     CategoryService,
     CategoryRepository,
-    UserService,
-    UserRepository,
-    RateService,
-    RateRepository,
-    SupabaseService,
-    UserCreateTransaction,
-    UserUpdateTransaction,
   ],
   exports: [
     InventoryService,

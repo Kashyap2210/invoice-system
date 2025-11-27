@@ -132,7 +132,7 @@ export abstract class EntityManagerBaseService<
     return entities;
   }
 
-  async deleteMany<P>(
+  async deleteMany(
     ids: number[],
     entityManager?: EntityManager,
   ): Promise<boolean> {

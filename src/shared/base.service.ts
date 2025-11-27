@@ -63,4 +63,14 @@ export abstract class BaseService<T extends EntityList>
   ) {
     return this.getRepository(entityManager).updateById(id, dto);
   }
+
+  async deleteByIdsBase(ids: number[], entityManager?: EntityManager) {
+    await this.getRepository(entityManager).validatePresence(
+      'id',
+      ids,
+      'id',
+      entityManager,
+    );
+    return this.getRepository(entityManager).deleteMany(ids, entityManager);
+  }
 }

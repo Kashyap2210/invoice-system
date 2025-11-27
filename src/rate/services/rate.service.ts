@@ -129,8 +129,7 @@ export class RateService extends BaseService<EntityList.RATE> {
       });
     }
 
-    await this.rateRepository.validatePresence('id', ids, 'id', entityManager);
-    return this.rateRepository.deleteMany(ids, entityManager);
+    return this.deleteByIdsBase(ids, entityManager);
   }
 
   async deleteRateByFilters(
@@ -155,7 +154,7 @@ export class RateService extends BaseService<EntityList.RATE> {
       filters,
       entityManager,
     );
-    return this.rateRepository.deleteMany(
+    return this.deleteByIdsBase(
       existingRateEntities.map((entity) => entity.id),
       entityManager,
     );

@@ -74,7 +74,7 @@ export class BillingUpdateTransaction extends BaseTransaction<
 
       // when billing entity is cancelled then line items are deleted
       if (existingLineItems.length > 0) {
-        await this.billingLineItemService.deleteManyBillingLineItemsById(
+        await this.billingLineItemService.deleteByIdsBase(
           existingLineItems.map((mapping) => mapping.id),
           manager,
         );

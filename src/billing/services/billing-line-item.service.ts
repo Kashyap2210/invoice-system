@@ -122,7 +122,7 @@ export class BillingLineItemService extends BaseService<EntityList.BILLING_LINE_
     };
     delete updateEntityFromDto['action'];
 
-    return this.billingLineItemRepository.updateById(
+    return this.updateByIdBase(
       id,
       { ...updateEntityFromDto, updatedBy: currentUser.id },
       entityManager,

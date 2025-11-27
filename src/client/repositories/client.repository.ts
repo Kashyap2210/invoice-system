@@ -26,15 +26,15 @@ export class ClientRepository extends EntityManagerBaseService<IClientEntity> {
     return this.getRepository(entityManager).save(client);
   }
 
-  async updateById(
-    id: number,
-    updateEntity: IClientEntity,
-    entityManager?: EntityManager,
-  ): Promise<IClientEntity> {
-    await this.getRepository(entityManager).update(id, updateEntity);
-    const updatedEntity = await this.getByFilter({ id: [id] }, entityManager);
-    return updatedEntity[0];
-  }
+  // async updateById(
+  //   id: number,
+  //   updateEntity: IClientEntity,
+  //   entityManager?: EntityManager,
+  // ): Promise<IClientEntity> {
+  //   await this.getRepository(entityManager).update(id, updateEntity);
+  //   const updatedEntity = await this.getByFilter({ id: [id] }, entityManager);
+  //   return updatedEntity[0];
+  // }
 
   async deleteById<P>(
     id: number,

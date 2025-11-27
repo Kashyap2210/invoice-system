@@ -1,8 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
 import {
-  IInvoiceSequenceEntity,
-  IInvoiceSqeuenceEntityCreateDto,
+  IInvoiceSequenceEntity
 } from 'invoice-system-common';
 import { EntityManager } from 'typeorm';
 import { InvoiceSequenceEntity } from '../entities/invoice-sequence.entity';
@@ -30,13 +29,13 @@ export class InvoiceSequenceRepository extends EntityManagerBaseService<IInvoice
     return this.getRepository(entityManager).save(entity);
   }
 
-  async updateById(
-    id: number,
-    updateEntity: IInvoiceSequenceEntity,
-    entityManager?: EntityManager,
-  ): Promise<IInvoiceSequenceEntity> {
-    await this.getRepository(entityManager).update(id, updateEntity);
-    const updatedEntity = await this.getByFilter({ id: [id] }, entityManager);
-    return updatedEntity[0];
-  }
+  // async updateById(
+  //   id: number,
+  //   updateEntity: IInvoiceSequenceEntity,
+  //   entityManager?: EntityManager,
+  // ): Promise<IInvoiceSequenceEntity> {
+  //   await this.getRepository(entityManager).update(id, updateEntity);
+  //   const updatedEntity = await this.getByFilter({ id: [id] }, entityManager);
+  //   return updatedEntity[0];
+  // }
 }

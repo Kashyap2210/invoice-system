@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
-import { IInventoryCreateDto, IInventoryEntity } from 'invoice-system-common';
+import { IInventoryEntity } from 'invoice-system-common';
 import { EntityManager } from 'typeorm';
 import { InventoryEntity } from '../entities/inventory.entity';
 
@@ -26,15 +26,15 @@ export class InventoryRepository extends EntityManagerBaseService<IInventoryEnti
     return this.getRepository(entityManager).save(Inventory);
   }
 
-  async updateById(
-    id: number,
-    updateEntity: IInventoryEntity,
-    entityManager?: EntityManager,
-  ): Promise<IInventoryEntity> {
-    await this.getRepository(entityManager).update(id, updateEntity);
-    const updatedEntity = await this.getByFilter({ id: [id] }, entityManager);
-    return updatedEntity[0];
-  }
+  // async updateById(
+  //   id: number,
+  //   updateEntity: IInventoryEntity,
+  //   entityManager?: EntityManager,
+  // ): Promise<IInventoryEntity> {
+  //   await this.getRepository(entityManager).update(id, updateEntity);
+  //   const updatedEntity = await this.getByFilter({ id: [id] }, entityManager);
+  //   return updatedEntity[0];
+  // }
 
   async deleteById<P>(
     id: number,

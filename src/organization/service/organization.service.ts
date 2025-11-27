@@ -89,6 +89,7 @@ export class OrganizationService extends BaseService<EntityList.ORGANIZATION> {
       ...existingOrganizationEntity,
       ...rest,
       updatedOn: new Date(),
+      updatedBy: currentUser.id,
     };
 
     if (dto.status === OrganizationStatusEnum.APPROVED) {
@@ -96,7 +97,7 @@ export class OrganizationService extends BaseService<EntityList.ORGANIZATION> {
     }
 
     // throw new BadRequestException({ key: 'Error', message: 'Lorem' });
-    const updatedEntity = await this.organizationRepository.updateById(
+    const updatedEntity = await this.updateByIdBase(
       id,
       updateEntity,
       entityManager,

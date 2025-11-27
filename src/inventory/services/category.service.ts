@@ -87,12 +87,11 @@ export class CategoryService extends BaseService<EntityList.CATEGORY> {
       updatedOn: new Date(),
     };
 
-    const updatedCategory: ICategoryEntity =
-      await this.categoryRepository.updateById(
-        id,
-        updateCategory,
-        entityManager,
-      );
+    const updatedCategory: ICategoryEntity = await this.updateByIdBase(
+      id,
+      updateCategory,
+      entityManager,
+    );
 
     return updatedCategory;
   }

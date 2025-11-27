@@ -1,11 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
-import {
-  EntityList,
-  EntityType,
-  IRateCreateDto,
-  IRateEntity,
-} from 'invoice-system-common';
+import { EntityList, EntityType, IRateEntity } from 'invoice-system-common';
 import { EntityManager } from 'typeorm';
 import { RateEntity } from '../entities/rate.entity';
 
@@ -33,15 +28,15 @@ export class RateRepository extends EntityManagerBaseService<
     return this.getRepository(entityManager).save(Rate);
   }
 
-  async updateById(
-    id: number,
-    updateEntity: EntityType<EntityList.RATE>,
-    entityManager?: EntityManager,
-  ): Promise<EntityType<EntityList.RATE>> {
-    await this.getRepository(entityManager).update(id, updateEntity);
-    const updatedEntity = await this.getByFilter({ id: [id] }, entityManager);
-    return updatedEntity[0];
-  }
+  // async updateById(
+  //   id: number,
+  //   updateEntity: EntityType<EntityList.RATE>,
+  //   entityManager?: EntityManager,
+  // ): Promise<EntityType<EntityList.RATE>> {
+  //   await this.getRepository(entityManager).update(id, updateEntity);
+  //   const updatedEntity = await this.getByFilter({ id: [id] }, entityManager);
+  //   return updatedEntity[0];
+  // }
 
   async deleteById<P>(
     id: number,

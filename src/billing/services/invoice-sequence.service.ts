@@ -45,16 +45,15 @@ export class InvoiceSequenceService extends BaseService<EntityList.INVOICE_SEQUE
 
     const invoiceNo = `MT-${String(invoiceSequenceEntity.id).padStart(3, '0')}`;
 
-    const updatedInvoiceSequenceEntity =
-      await this.invoiceSequenceRepository.updateById(
-        invoiceSequenceEntity.id,
-        {
-          ...invoiceSequenceEntity,
-          invoiceNo: invoiceNo,
-          updatedBy: currentUser.id,
-        },
-        entityManager,
-      );
+    const updatedInvoiceSequenceEntity = await this.updateByIdBase(
+      invoiceSequenceEntity.id,
+      {
+        ...invoiceSequenceEntity,
+        invoiceNo: invoiceNo,
+        updatedBy: currentUser.id,
+      },
+      entityManager,
+    );
 
     // whatever the invoiceSequenceEntity.invoiceNo is we save that in the billing
     return updatedInvoiceSequenceEntity;

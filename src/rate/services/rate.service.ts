@@ -90,7 +90,7 @@ export class RateService extends BaseService<EntityList.RATE> {
       });
     }
 
-    const updatedEntity: IRateEntity = await this.rateRepository.updateById(
+    const updatedEntity: IRateEntity = await this.updateByIdBase(
       id,
       { ...updateEntity, updatedBy: currentUser.id },
       entityManager,

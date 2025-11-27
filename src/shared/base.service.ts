@@ -3,6 +3,7 @@ import {
   EntityList,
   EntityType,
   IEntityCreateDto,
+  IEntityUpdateDto,
 } from 'invoice-system-common';
 import { DataSource, EntityManager } from 'typeorm';
 import { EntityManagerBaseService } from './entity.base.manager';
@@ -46,5 +47,13 @@ export abstract class BaseService<T extends EntityList>
     entityManager?: EntityManager,
   ): Promise<EntityType<T>> {
     return this.getRepository(entityManager).getInstance(data);
+  }
+
+  async updateByIdBase(
+    id: number,
+    dto: IEntityUpdateDto<EntityType<T>> & { updatedBy: number },
+    entityManager?: EntityManager,
+  ) {
+    return this.getRepository(entityManager).updateById(id, dto);
   }
 }

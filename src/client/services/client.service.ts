@@ -67,7 +67,7 @@ export class ClientService extends BaseService<EntityList.CLIENT> {
       'id',
       entityManager,
     );
-    const updatedEntity = await this.clientRepository.updateById(
+    const updatedEntity = await this.updateByIdBase(
       id,
       { ...existingClientEntity, ...dto, updatedBy: currentUser.id },
       entityManager,

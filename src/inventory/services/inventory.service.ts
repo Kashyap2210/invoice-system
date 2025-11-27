@@ -117,11 +117,7 @@ export class InventoryService extends BaseService<EntityList.INVENTORY> {
       updatedOn: new Date(),
     };
 
-    return this.inventoryRepository.updateById(
-      id,
-      updatedEntity,
-      entityManager,
-    );
+    return this.updateByIdBase(id, updatedEntity, entityManager);
   }
 
   async validateUpdateDtoAsCreateDto(

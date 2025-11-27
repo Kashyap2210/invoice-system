@@ -11,7 +11,6 @@ import {
   TemplateNameEnum,
 } from 'invoice-system-common';
 import { DataSource, EntityManager } from 'typeorm';
-import { BillingRepository } from '../repositories/billing.repository';
 import { BillingLineItemService } from '../services/billing-line-item.service';
 import { BillingService } from '../services/billing.service';
 import {
@@ -28,7 +27,6 @@ export class BillingUpdateTransaction extends BaseTransaction<
     @Inject(DataSource) dataSource: DataSource,
     @Inject(forwardRef(() => BillingService))
     private readonly billingService: BillingService,
-    private readonly billingRepository: BillingRepository,
     private readonly billingLineItemService: BillingLineItemService,
     private readonly supabaseService: SupabaseService,
     private readonly documentService: DocumentService,
@@ -59,9 +57,9 @@ export class BillingUpdateTransaction extends BaseTransaction<
     if (dto.action === BillingActionEnum.CANCEL) {
       // Before uploading new document we need to delete old document
       const cancelledBilling: IBillingEntity =
-        await this.billingRepository.updateById(
+        await this.billingService.updateByIdBase(
           id,
-          { ...currentEntity, invoiceUrl: null },
+          { ...currentEntity, invoiceUrl: null, updatedBy: currentUser.id },
           manager,
         );
 
@@ -123,7 +121,7 @@ export class BillingUpdateTransaction extends BaseTransaction<
     let updatedBilling = {} as IBillingEntity;
     const dtoKeys = Object.keys(rest).filter((key) => dto[key] !== undefined);
     if (dtoKeys.length === 1 && rest.status) {
-      updatedBilling = await this.billingRepository.updateById(
+      updatedBilling = await this.billingService.updateByIdBase(
         id,
         {
           ...rest,
@@ -137,7 +135,7 @@ export class BillingUpdateTransaction extends BaseTransaction<
       const totalAmount = rest.totalAmount ?? currentEntity.totalAmount;
       const discount = rest.discount ?? currentEntity.discount ?? 0;
 
-      updatedBilling = await this.billingRepository.updateById(
+      updatedBilling = await this.billingService.updateByIdBase(
         id,
         {
           ...currentEntity,

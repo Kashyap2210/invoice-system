@@ -4,6 +4,7 @@ import {
   EntityType,
   IEntityCreateDto,
   IEntityFilterData,
+  IEntityUpdateDto,
 } from 'invoice-system-common';
 import {
   DeepPartial,
@@ -11,7 +12,7 @@ import {
   Repository,
   SelectQueryBuilder,
 } from 'typeorm';
-import { BaseService } from './base.service';
+import { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 
 @Injectable()
 export abstract class EntityManagerBaseService<
@@ -41,8 +42,6 @@ export abstract class EntityManagerBaseService<
     const repository: Repository<T> = this.getRepository(entityManager);
     return repository.createQueryBuilder(repository.metadata.tableName);
   }
-
-  
 
   async validatePresence<P>(
     propertyName: string,
@@ -155,5 +154,18 @@ export abstract class EntityManagerBaseService<
     entityManager?: EntityManager,
   ): Promise<T> {
     return this.getRepository(entityManager).create(data as DeepPartial<T>);
+  }
+
+  async updateById(
+    id: number,
+    entity: IEntityUpdateDto<T> & { updatedBy: number },
+    entityManager?: EntityManager,
+  ): Promise<T> {
+    await this.getRepository(entityManager).update(
+      id,
+      entity as QueryDeepPartialEntity<T>,
+    );
+    const updatedEntity = await this.getByFilter({ id: [id] }, entityManager);
+    return updatedEntity[0];
   }
 }

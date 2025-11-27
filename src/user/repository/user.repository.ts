@@ -1,9 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
 import {
-  IUserCreateDto,
-  IUserEntity,
-  IUserUpdateDto,
+  IUserEntity
 } from 'invoice-system-common';
 import { EntityManager } from 'typeorm';
 import { UserEntity } from '../entities/user.entity';
@@ -30,16 +28,16 @@ export class UserRepository extends EntityManagerBaseService<UserEntity> {
     return this.getRepository(entityManager).save(dto);
   }
 
-  async updateById(
-    id: number,
-    dto: IUserUpdateDto & { updatedBy: number },
-    entityManager?: EntityManager,
-  ): Promise<IUserEntity> {
-    await this.getRepository(entityManager).update(id, dto);
-    const updatedEntity = await this.getByFilter({ id: [id] }, entityManager);
+  // async updateById(
+  //   id: number,
+  //   dto: IUserUpdateDto & { updatedBy: number },
+  //   entityManager?: EntityManager,
+  // ): Promise<IUserEntity> {
+  //   await this.getRepository(entityManager).update(id, dto);
+  //   const updatedEntity = await this.getByFilter({ id: [id] }, entityManager);
 
-    return updatedEntity[0];
-  }
+  //   return updatedEntity[0];
+  // }
 
   async deleteById<P>(
     id: number,

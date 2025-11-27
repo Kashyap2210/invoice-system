@@ -1,10 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
-import {
-  IBillingCreateDto,
-  IBillingEntity,
-  IEntityUpdateDto,
-} from 'invoice-system-common';
+import { IBillingEntity } from 'invoice-system-common';
 import { EntityManager } from 'typeorm';
 import { BillingEntity } from '../entities/billing.entity';
 
@@ -31,15 +27,15 @@ export class BillingRepository extends EntityManagerBaseService<IBillingEntity> 
     return this.getRepository(entityManager).save(Billing);
   }
 
-  async updateById(
-    id: number,
-    updateEntity: IEntityUpdateDto<IBillingEntity> & { updatedBy: number },
-    entityManager?: EntityManager,
-  ): Promise<IBillingEntity> {
-    await this.getRepository(entityManager).update(id, updateEntity);
-    const updatedEntity = await this.getByFilter({ id: [id] }, entityManager);
-    return updatedEntity[0];
-  }
+  // async updateById(
+  //   id: number,
+  //   updateEntity: IEntityUpdateDto<IBillingEntity> & { updatedBy: number },
+  //   entityManager?: EntityManager,
+  // ): Promise<IBillingEntity> {
+  //   await this.getRepository(entityManager).update(id, updateEntity);
+  //   const updatedEntity = await this.getByFilter({ id: [id] }, entityManager);
+  //   return updatedEntity[0];
+  // }
 
   async deleteById<P>(
     id: number,

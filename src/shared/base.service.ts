@@ -4,6 +4,7 @@ import {
   EntityType,
   IEntityCreateDto,
   IEntityUpdateDto,
+  IUserEntity,
 } from 'invoice-system-common';
 import { DataSource, EntityManager } from 'typeorm';
 import { EntityManagerBaseService } from './entity.base.manager';
@@ -25,7 +26,7 @@ export abstract class BaseService<T extends EntityList>
   }
 
   getServicesFromRegistry<K extends EntityList>(entities: K[]) {
-    const response = {} as Map<K, BaseService<K>>;
+    const response: Map<K, BaseService<K>> = new Map();
     for (const entity of entities) {
       const service = this.registryService.get(entity);
       response.set(entity, service);
@@ -43,10 +44,13 @@ export abstract class BaseService<T extends EntityList>
   }
 
   async getInstanceBase(
+    currentUser: IUserEntity,
     data: IEntityCreateDto<EntityType<T>>,
     entityManager?: EntityManager,
   ): Promise<EntityType<T>> {
-    return this.getRepository(entityManager).getInstance(data);
+    const instance = await this.getRepository(entityManager).getInstance(data);
+    instance.createdBy = instance.updatedBy = currentUser.id;
+    return instance;
   }
 
   async createBase(

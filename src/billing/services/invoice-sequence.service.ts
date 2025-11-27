@@ -32,6 +32,7 @@ export class InvoiceSequenceService extends BaseService<EntityList.INVOICE_SEQUE
     entityManager?: EntityManager,
   ): Promise<IInvoiceSequenceEntity> {
     const invoiceSequenceEntityInstance = await this.getInstanceBase(
+      currentUser,
       { ...dto },
       entityManager,
     );

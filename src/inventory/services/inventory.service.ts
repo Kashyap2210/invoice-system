@@ -65,6 +65,7 @@ export class InventoryService extends BaseService<EntityList.INVENTORY> {
     );
 
     const inventoryInstance = await this.getInstanceBase(
+      currentUser,
       { ...dto, organizationId: currentUser.organizationId },
       entityManager,
     );

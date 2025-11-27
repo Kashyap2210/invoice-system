@@ -49,6 +49,7 @@ export class RateService extends BaseService<EntityList.RATE> {
     await this.validateDtoDetails(currentUser, dto, entityManager);
 
     const rateInstance = await this.getInstanceBase(
+      currentUser,
       {
         ...dto,
         organizationId: currentUser.organizationId,

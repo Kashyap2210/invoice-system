@@ -5,7 +5,7 @@ import {
   forwardRef,
 } from '@nestjs/common';
 import { BaseTransaction } from '@src/helpers/base.transaction';
-import { IUserCreateDto } from 'invoice-system-common';
+import { IUserCreateDto, IUserEntity } from 'invoice-system-common';
 import { DataSource, EntityManager } from 'typeorm';
 import { UserRepository } from '../repository/user.repository';
 import { UserService } from '../service/user.service';
@@ -42,8 +42,11 @@ export class UserCreateTransaction extends BaseTransaction<
       dtoUrls = [dto.panUrl, dto.aadharUrl];
       dtoUrls = dtoUrls.filter((url) => url !== undefined);
       // throw new Error('Error');
-      const userInstance = await this.userService.getInstanceBase(dto, manager);
-      userInstance.createdBy = userInstance.updatedBy = 7;
+      const userInstance = await this.userService.getInstanceBase(
+        { id: 7 } as IUserEntity,
+        dto,
+        manager,
+      );
 
       // console.log('currentUser', currentUser);
       // console.log('userInstance', userInstance);

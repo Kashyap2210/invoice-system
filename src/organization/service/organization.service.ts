@@ -50,6 +50,7 @@ export class OrganizationService extends BaseService<EntityList.ORGANIZATION> {
     if (dto.tempPassword)
       dto.tempPassword = await bcrypt.hash(dto.tempPassword, 10);
     const organizationEntityInstance = await this.getInstanceBase(
+      { id: 1 } as IUserEntity,
       { ...dto, status: OrganizationStatusEnum.PENDING },
       entityManager,
     );

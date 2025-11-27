@@ -12,7 +12,6 @@ import {
   IInvoiceSequenceEntity,
 } from 'invoice-system-common';
 import { DataSource, EntityManager } from 'typeorm';
-import { BillingRepository } from '../repositories/billing.repository';
 import { BillingService } from '../services/billing.service';
 import { InvoiceSequenceService } from '../services/invoice-sequence.service';
 import {
@@ -30,7 +29,6 @@ export class BillingCreateTransaction extends BaseTransaction<
 
     @Inject(forwardRef(() => BillingService))
     private readonly billingService: BillingService,
-    private readonly billingRepository: BillingRepository,
     private readonly invoiceSequenceService: InvoiceSequenceService,
   ) {
     super(dataSource);
@@ -59,6 +57,7 @@ export class BillingCreateTransaction extends BaseTransaction<
 
     // create the billing instance
     const billingInstance = await this.billingService.getInstanceBase(
+      currentUser,
       {
         ...billingDto,
         accountNumber: organizationEntity.accountNumber,
@@ -68,7 +67,6 @@ export class BillingCreateTransaction extends BaseTransaction<
       },
       manager,
     );
-    billingInstance.createdBy = billingInstance.updatedBy = currentUser.id;
 
     // set invoice name, invoice no
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');

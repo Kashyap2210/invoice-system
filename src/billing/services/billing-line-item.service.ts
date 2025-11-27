@@ -63,7 +63,8 @@ export class BillingLineItemService extends BaseService<EntityList.BILLING_LINE_
 
     const instances = await Promise.all(
       dto.map((lineItem) =>
-        this.billingLineItemRepository.getInstance(
+        this.getInstanceBase(
+          currentUser,
           {
             ...lineItem,
             billId: billingId,

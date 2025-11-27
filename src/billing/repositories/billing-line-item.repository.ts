@@ -20,12 +20,12 @@ export class BillingLineItemRepository extends EntityManagerBaseService<IBilling
   //   return instance;
   // }
 
-  async create(
-    BillingLineItem: IBillingLineItemEntity,
-    entityManager?: EntityManager,
-  ): Promise<IBillingLineItemEntity> {
-    return this.getRepository(entityManager).save(BillingLineItem);
-  }
+  // async create(
+  //   BillingLineItem: IBillingLineItemEntity,
+  //   entityManager?: EntityManager,
+  // ): Promise<IBillingLineItemEntity> {
+  //   return this.getRepository(entityManager).save(BillingLineItem);
+  // }
 
   async createBulk(
     billingLineItemEntities: IBillingLineItemEntity[],

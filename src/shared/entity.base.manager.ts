@@ -156,6 +156,10 @@ export abstract class EntityManagerBaseService<
     return this.getRepository(entityManager).create(data as DeepPartial<T>);
   }
 
+  async create(entity: T, entityManager?: EntityManager): Promise<T> {
+    return this.getRepository(entityManager).save(entity);
+  }
+
   async updateById(
     id: number,
     entity: IEntityUpdateDto<T> & { updatedBy: number },

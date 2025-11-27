@@ -42,10 +42,7 @@ export class ClientService extends BaseService<EntityList.CLIENT> {
     );
     clientInstance.createdBy = clientInstance.updatedBy = currentUser.id;
 
-    const clientEntity = await this.clientRepository.create(
-      clientInstance,
-      entityManager,
-    );
+    const clientEntity = await this.createBase(clientInstance, entityManager);
     return clientEntity;
   }
 

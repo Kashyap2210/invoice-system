@@ -5,6 +5,7 @@ import {
   forwardRef,
 } from '@nestjs/common';
 import { BaseTransaction } from '@src/helpers/base.transaction';
+import { IUserCreateDto } from 'invoice-system-common';
 import { DataSource, EntityManager } from 'typeorm';
 import { UserRepository } from '../repository/user.repository';
 import { UserService } from '../service/user.service';
@@ -12,7 +13,6 @@ import {
   IUserCreateTransactionInputData,
   IUserCreateTransactionOutputData,
 } from './interfaces/user-create-transaction.interface';
-import { IUserCreateDto } from 'invoice-system-common';
 
 @Injectable()
 export class UserCreateTransaction extends BaseTransaction<
@@ -49,7 +49,7 @@ export class UserCreateTransaction extends BaseTransaction<
       // console.log('userInstance', userInstance);
       // throw new BadRequestException({ key: 'error', message: 'error' });
 
-      return this.userRepository.create(userInstance, manager);
+      return this.userService.createBase(userInstance, manager);
     } catch (error) {
       console.log('error', error);
 

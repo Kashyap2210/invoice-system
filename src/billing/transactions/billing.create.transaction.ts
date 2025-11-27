@@ -78,7 +78,7 @@ export class BillingCreateTransaction extends BaseTransaction<
     billingInstance.invoiceUrl = `invoices/${invoiceName}`;
     billingInstance.invoiceNo = invoiceSequenceEntity.invoiceNo;
 
-    const billingEntity: IBillingEntity = await this.billingRepository.create(
+    const billingEntity: IBillingEntity = await this.billingService.createBase(
       billingInstance,
       manager,
     );

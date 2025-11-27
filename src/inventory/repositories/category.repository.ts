@@ -19,12 +19,12 @@ export class CategoryRepository extends EntityManagerBaseService<ICategoryEntity
   //   return instance;
   // }
 
-  async create(
-    Category: ICategoryEntity,
-    entityManager?: EntityManager,
-  ): Promise<ICategoryEntity> {
-    return this.getRepository(entityManager).save(Category);
-  }
+  // async create(
+  //   Category: ICategoryEntity,
+  //   entityManager?: EntityManager,
+  // ): Promise<ICategoryEntity> {
+  //   return this.getRepository(entityManager).save(Category);
+  // }
 
   // async updateById(
   //   id: number,

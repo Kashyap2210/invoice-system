@@ -42,7 +42,7 @@ export class OrganizationService extends BaseService<EntityList.ORGANIZATION> {
     return this.organizationRepository;
   }
 
-  async create(
+  async createOrganization(
     dto: IOrganizationCreateDto,
     entityManager?: EntityManager,
   ): Promise<IOrganizationEntity> {
@@ -58,10 +58,7 @@ export class OrganizationService extends BaseService<EntityList.ORGANIZATION> {
       organizationEntityInstance.updatedBy = 7;
 
     // return this.organizationRepository.create(organizationEntityInstance,currentUser,entityManager);
-    return this.organizationRepository.create(
-      organizationEntityInstance,
-      entityManager,
-    );
+    return this.createBase(organizationEntityInstance, entityManager);
   }
 
   async updateById(

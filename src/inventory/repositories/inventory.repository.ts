@@ -19,12 +19,12 @@ export class InventoryRepository extends EntityManagerBaseService<IInventoryEnti
   //   return instance;
   // }
 
-  async create(
-    Inventory: IInventoryEntity,
-    entityManager?: EntityManager,
-  ): Promise<IInventoryEntity> {
-    return this.getRepository(entityManager).save(Inventory);
-  }
+  // async create(
+  //   Inventory: IInventoryEntity,
+  //   entityManager?: EntityManager,
+  // ): Promise<IInventoryEntity> {
+  //   return this.getRepository(entityManager).save(Inventory);
+  // }
 
   // async updateById(
   //   id: number,

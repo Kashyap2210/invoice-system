@@ -56,7 +56,7 @@ export class RateService extends BaseService<EntityList.RATE> {
       entityManager,
     );
 
-    const rateEntity: IRateEntity = await this.rateRepository.create(
+    const rateEntity: IRateEntity = await this.createBase(
       rateInstance,
       entityManager,
     );

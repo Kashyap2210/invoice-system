@@ -20,12 +20,12 @@ export class BillingRepository extends EntityManagerBaseService<IBillingEntity> 
   //   return instance;
   // }
 
-  async create(
-    Billing: IBillingEntity,
-    entityManager?: EntityManager,
-  ): Promise<IBillingEntity> {
-    return this.getRepository(entityManager).save(Billing);
-  }
+  // async create(
+  //   Billing: IBillingEntity,
+  //   entityManager?: EntityManager,
+  // ): Promise<IBillingEntity> {
+  //   return this.getRepository(entityManager).save(Billing);
+  // }
 
   // async updateById(
   //   id: number,

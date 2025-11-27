@@ -38,7 +38,7 @@ export class InvoiceSequenceService extends BaseService<EntityList.INVOICE_SEQUE
     invoiceSequenceEntityInstance.createdBy =
       invoiceSequenceEntityInstance.updatedBy = currentUser.id;
 
-    const invoiceSequenceEntity = await this.invoiceSequenceRepository.create(
+    const invoiceSequenceEntity = await this.createBase(
       invoiceSequenceEntityInstance,
       entityManager,
     );

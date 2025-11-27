@@ -69,7 +69,7 @@ export class InventoryService extends BaseService<EntityList.INVENTORY> {
       entityManager,
     );
 
-    return this.inventoryRepository.create(inventoryInstance, entityManager);
+    return this.createBase(inventoryInstance, entityManager);
   }
 
   async updateInventoryById(

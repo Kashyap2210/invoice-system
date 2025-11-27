@@ -49,6 +49,13 @@ export abstract class BaseService<T extends EntityList>
     return this.getRepository(entityManager).getInstance(data);
   }
 
+  async createBase(
+    entity: EntityType<T>,
+    entityManager?: EntityManager,
+  ): Promise<EntityType<T>> {
+    return this.getRepository(entityManager).create(entity);
+  }
+
   async updateByIdBase(
     id: number,
     dto: IEntityUpdateDto<EntityType<T>> & { updatedBy: number },

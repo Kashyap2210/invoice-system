@@ -19,12 +19,12 @@ export class ClientRepository extends EntityManagerBaseService<IClientEntity> {
   //   return instance;
   // }
 
-  async create(
-    client: IClientEntity,
-    entityManager?: EntityManager,
-  ): Promise<IClientEntity> {
-    return this.getRepository(entityManager).save(client);
-  }
+  // async create(
+  //   client: IClientEntity,
+  //   entityManager?: EntityManager,
+  // ): Promise<IClientEntity> {
+  //   return this.getRepository(entityManager).save(client);
+  // }
 
   // async updateById(
   //   id: number,

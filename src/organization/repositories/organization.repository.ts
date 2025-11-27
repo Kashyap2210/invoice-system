@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
-import { IOrganizationEntity } from 'invoice-system-common';
 import { EntityManager } from 'typeorm';
 import { OrganizationEntity } from '../entities/organization.entity';
 
@@ -18,12 +17,12 @@ export class OrganizationEntityRepository extends EntityManagerBaseService<Organ
   //   return instance;
   // }
 
-  async create(
-    dto: IOrganizationEntity,
-    entityManager?: EntityManager,
-  ): Promise<IOrganizationEntity> {
-    return this.getRepository(entityManager).save(dto);
-  }
+  // async create(
+  //   dto: IOrganizationEntity,
+  //   entityManager?: EntityManager,
+  // ): Promise<IOrganizationEntity> {
+  //   return this.getRepository(entityManager).save(dto);
+  // }
 
   // async updateById(
   //   id: number,

@@ -50,7 +50,7 @@ export class CategoryService extends BaseService<EntityList.CATEGORY> {
     );
     categoryInstance.createdBy = categoryInstance.updatedBy = currentUser.id;
 
-    const categoryEntity = await this.categoryRepository.create(
+    const categoryEntity = await this.createBase(
       categoryInstance,
       entityManager,
     );

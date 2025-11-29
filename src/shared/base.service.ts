@@ -65,7 +65,7 @@ export abstract class BaseService<T extends EntityList>
     dto: IEntityUpdateDto<EntityType<T>> & { updatedBy: number },
     entityManager?: EntityManager,
   ) {
-    return this.getRepository(entityManager).updateById(id, dto);
+    return this.getRepository(entityManager).updateById(id, dto, entityManager);
   }
 
   async deleteByIdsBase(ids: number[], entityManager?: EntityManager) {

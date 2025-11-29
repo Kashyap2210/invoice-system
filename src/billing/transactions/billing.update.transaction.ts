@@ -111,6 +111,7 @@ export class BillingUpdateTransaction extends BaseTransaction<
         );
       updatedBillingLineItems.push(updatedEntity);
     }
+    console.log('updatedBillingLineItems', updatedBillingLineItems);
 
     // line items are updated from above
     const { lineItems, action, ...rest } = dto;
@@ -161,6 +162,7 @@ export class BillingUpdateTransaction extends BaseTransaction<
         },
         manager,
       );
+    console.log('allBillingLineItems', allBillingLineItems);
 
     const templateData = await this.billingService.prepareTemplateData(
       updatedBilling,

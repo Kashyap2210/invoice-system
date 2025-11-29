@@ -116,11 +116,11 @@ export class CreateOrganizationDto implements IOrganizationCreateDto {
   @ApiProperty({
     type: String,
     maxLength: 512,
-    required: false,
+    required: true,
     name: 'ifscCode',
     example: 'HDFC001234',
   })
-  ifscCode?: string;
+  ifscCode: string;
 
   @IsOptional()
   @IsString()

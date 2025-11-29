@@ -1,7 +1,11 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { SupabaseService } from '@src/document/services/supabase.service';
+import { BaseService } from '@src/shared/base.service';
+import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
 import * as bcrypt from 'bcrypt';
 import {
+  EntityList,
+  EntityType,
   IUserCreateDto,
   IUserEntity,
   IUserEntityFilterDto,
@@ -15,16 +19,24 @@ import { UserUpdateTransaction } from '../transactions/user-update.transaction';
 import { UserCreateTransaction } from '../transactions/user.create.transaction';
 
 @Injectable()
-export class UserService {
+export class UserService extends BaseService<EntityList.USER> {
   constructor(
     private readonly userRepository: UserRepository,
     private readonly supabaseService: SupabaseService,
 
     private readonly userCreateTransaction: UserCreateTransaction,
     private readonly userUpdateTransaction: UserUpdateTransaction,
-  ) {}
+  ) {
+    super(EntityList.USER);
+  }
 
-  async create(
+  getRepository(
+    entityManager?: EntityManager,
+  ): EntityManagerBaseService<EntityType<EntityList.USER>> {
+    return this.userRepository;
+  }
+
+  async createUser(
     dto: IUserCreateDto,
     currentUser?: IUserEntity,
     entityManager?: EntityManager,

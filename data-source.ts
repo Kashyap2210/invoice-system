@@ -13,6 +13,6 @@ export const AppDataSource = new DataSource({
   password: process.env.DBPASSWORD,
   database: process.env.DBNAME,
   entities: ['dist/**/*.entity.js'],
-  migrations: ['dist/migrations/*.js'],
+  migrations: ['dist/src/migrations/*.js'],
   synchronize: false,
 });

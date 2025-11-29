@@ -44,7 +44,7 @@ export class OrganizationController {
   async create(
     @Body() createOrganizationDto: CreateOrganizationDto,
   ): Promise<IOrganizationEntity> {
-    return this.organizationService.create(createOrganizationDto);
+    return this.organizationService.createOrganization(createOrganizationDto);
   }
 
   @Patch(':id')

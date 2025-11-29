@@ -3,12 +3,16 @@ import { ClientService } from '@src/client/services/client.service';
 import { DocumentService } from '@src/document/services/document.service';
 import { SupabaseService } from '@src/document/services/supabase.service';
 import { OrganizationService } from '@src/organization/service/organization.service';
+import { BaseService } from '@src/shared/base.service';
+import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
 import { format } from 'date-fns';
 import {
   BillingActionEnum,
   BillingRateTenureEnum,
   BillingStatusEnum,
   DateUtils,
+  EntityList,
+  EntityType,
   getDecimalNoUptoNPlaces,
   IBillingEntity,
   IBillingLineItemCreateDto,
@@ -34,17 +38,44 @@ import { IBillingUpdateTransactionInput } from '../transactions/interface/billin
 import { BillingLineItemService } from './billing-line-item.service';
 
 @Injectable()
-export class BillingService {
+export class BillingService extends BaseService<EntityList.BILLING> {
+  private get services() {
+    return this.getServicesFromRegistry([
+      EntityList.CLIENT,
+      EntityList.BILLING_LINE_ITEM,
+      EntityList.ORGANIZATION,
+    ]);
+  }
+
   constructor(
     private readonly billingRepository: BillingRepository,
-    private readonly clientService: ClientService,
-    private readonly billingLineItemService: BillingLineItemService,
     private readonly billingCreateTransaction: BillingCreateTransaction,
     private readonly billingUpdateTransaction: BillingUpdateTransaction,
     private readonly supabaseService: SupabaseService,
     private readonly documentService: DocumentService,
-    private readonly organizationService: OrganizationService,
-  ) {}
+  ) {
+    super(EntityList.BILLING);
+  }
+
+  private get clientService() {
+    return this.services.get(EntityList.CLIENT) as ClientService;
+  }
+
+  private get billingLineItemService() {
+    return this.services.get(
+      EntityList.BILLING_LINE_ITEM,
+    ) as BillingLineItemService;
+  }
+
+  private get organizationService() {
+    return this.services.get(EntityList.ORGANIZATION) as OrganizationService;
+  }
+
+  getRepository(
+    entityManager?: EntityManager,
+  ): EntityManagerBaseService<EntityType<EntityList.BILLING>> {
+    return this.billingRepository;
+  }
 
   async createBillingEntity(
     currentUser: IUserEntity,

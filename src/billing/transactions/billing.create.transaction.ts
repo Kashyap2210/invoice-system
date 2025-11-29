@@ -6,12 +6,12 @@ import {
 } from '@nestjs/common';
 import { BaseTransaction } from '@src/helpers/base.transaction';
 import {
+  BillingStatusEnum,
   IBillingEntity,
   IBillingLineItemEntity,
   IInvoiceSequenceEntity,
 } from 'invoice-system-common';
 import { DataSource, EntityManager } from 'typeorm';
-import { BillingRepository } from '../repositories/billing.repository';
 import { BillingService } from '../services/billing.service';
 import { InvoiceSequenceService } from '../services/invoice-sequence.service';
 import {
@@ -29,7 +29,6 @@ export class BillingCreateTransaction extends BaseTransaction<
 
     @Inject(forwardRef(() => BillingService))
     private readonly billingService: BillingService,
-    private readonly billingRepository: BillingRepository,
     private readonly invoiceSequenceService: InvoiceSequenceService,
   ) {
     super(dataSource);
@@ -57,13 +56,14 @@ export class BillingCreateTransaction extends BaseTransaction<
     }
 
     // create the billing instance
-    const billingInstance = this.billingRepository.getInstance(
+    const billingInstance = await this.billingService.getInstanceBase(
+      currentUser,
       {
         ...billingDto,
-        createdBy: currentUser.id,
         accountNumber: organizationEntity.accountNumber,
         ifscCode: organizationEntity.ifscCode,
         gstNumber: organizationEntity.gstNumber,
+        status: BillingStatusEnum.PENDING_APPROVAL,
       },
       manager,
     );
@@ -76,7 +76,7 @@ export class BillingCreateTransaction extends BaseTransaction<
     billingInstance.invoiceUrl = `invoices/${invoiceName}`;
     billingInstance.invoiceNo = invoiceSequenceEntity.invoiceNo;
 
-    const billingEntity: IBillingEntity = await this.billingRepository.create(
+    const billingEntity: IBillingEntity = await this.billingService.createBase(
       billingInstance,
       manager,
     );

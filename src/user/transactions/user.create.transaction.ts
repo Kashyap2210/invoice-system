@@ -5,6 +5,7 @@ import {
   forwardRef,
 } from '@nestjs/common';
 import { BaseTransaction } from '@src/helpers/base.transaction';
+import { IUserCreateDto, IUserEntity } from 'invoice-system-common';
 import { DataSource, EntityManager } from 'typeorm';
 import { UserRepository } from '../repository/user.repository';
 import { UserService } from '../service/user.service';
@@ -12,7 +13,6 @@ import {
   IUserCreateTransactionInputData,
   IUserCreateTransactionOutputData,
 } from './interfaces/user-create-transaction.interface';
-import { IUserCreateDto } from 'invoice-system-common';
 
 @Injectable()
 export class UserCreateTransaction extends BaseTransaction<
@@ -42,12 +42,9 @@ export class UserCreateTransaction extends BaseTransaction<
       dtoUrls = [dto.panUrl, dto.aadharUrl];
       dtoUrls = dtoUrls.filter((url) => url !== undefined);
       // throw new Error('Error');
-      const userInstance = this.userRepository.getInstance(
-        {
-          ...dto,
-          // createdBy: currentUser ? currentUser.id : 7,
-          createdBy: 7,
-        },
+      const userInstance = await this.userService.getInstanceBase(
+        { id: 7 } as IUserEntity,
+        dto,
         manager,
       );
 
@@ -55,7 +52,7 @@ export class UserCreateTransaction extends BaseTransaction<
       // console.log('userInstance', userInstance);
       // throw new BadRequestException({ key: 'error', message: 'error' });
 
-      return this.userRepository.create(userInstance, manager);
+      return this.userService.createBase(userInstance, manager);
     } catch (error) {
       console.log('error', error);
 

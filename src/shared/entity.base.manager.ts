@@ -2,17 +2,22 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import {
   EntityList,
   EntityType,
+  IEntityCreateDto,
   IEntityFilterData,
+  IEntityUpdateDto,
 } from 'invoice-system-common';
 import {
+  DeepPartial,
   EntityManager,
-  ObjectLiteral,
   Repository,
   SelectQueryBuilder,
 } from 'typeorm';
+import { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 
 @Injectable()
-export abstract class EntityManagerBaseService<T extends ObjectLiteral> {
+export abstract class EntityManagerBaseService<
+  T extends EntityType<EntityList>,
+> {
   protected readonly globalEntityManager: EntityManager;
   constructor(globalEntityManager: EntityManager) {
     this.globalEntityManager = globalEntityManager;
@@ -127,7 +132,7 @@ export abstract class EntityManagerBaseService<T extends ObjectLiteral> {
     return entities;
   }
 
-  async deleteMany<P>(
+  async deleteMany(
     ids: number[],
     entityManager?: EntityManager,
   ): Promise<boolean> {
@@ -142,5 +147,29 @@ export abstract class EntityManagerBaseService<T extends ObjectLiteral> {
       });
     }
     return entities.affected === 1 ? true : false;
+  }
+
+  async getInstance(
+    data: IEntityCreateDto<T>,
+    entityManager?: EntityManager,
+  ): Promise<T> {
+    return this.getRepository(entityManager).create(data as DeepPartial<T>);
+  }
+
+  async create(entity: T, entityManager?: EntityManager): Promise<T> {
+    return this.getRepository(entityManager).save(entity);
+  }
+
+  async updateById(
+    id: number,
+    entity: IEntityUpdateDto<T> & { updatedBy: number },
+    entityManager?: EntityManager,
+  ): Promise<T> {
+    await this.getRepository(entityManager).update(
+      id,
+      entity as QueryDeepPartialEntity<T>,
+    );
+    const updatedEntity = await this.getByFilter({ id: [id] }, entityManager);
+    return updatedEntity[0];
   }
 }

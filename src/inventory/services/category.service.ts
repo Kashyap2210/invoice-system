@@ -1,5 +1,9 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { BaseService } from '@src/shared/base.service';
+import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
 import {
+  EntityList,
+  EntityType,
   ICategoryCreateDto,
   ICategoryEntity,
   ICategoryEntityFilterDto,
@@ -10,8 +14,17 @@ import { EntityManager } from 'typeorm';
 import { CategoryRepository } from '../repositories/category.repository';
 
 @Injectable()
-export class CategoryService {
-  constructor(private readonly categoryRepository: CategoryRepository) {}
+export class CategoryService extends BaseService<EntityList.CATEGORY> {
+  constructor(private readonly categoryRepository: CategoryRepository) {
+    super(EntityList.CATEGORY);
+  }
+
+  getRepository(
+    entityManager?: EntityManager,
+  ): EntityManagerBaseService<EntityType<EntityList.CATEGORY>> {
+    return this.categoryRepository;
+  }
+
   async createCategoryEntity(
     currentUser: IUserEntity,
     dto: ICategoryCreateDto,
@@ -31,14 +44,13 @@ export class CategoryService {
       entityManager,
     );
 
-    const categoryInstance = this.categoryRepository.getInstance(
-      { ...dto, createdBy: currentUser.id },
+    const categoryInstance = await this.categoryRepository.getInstance(
+      { ...dto, organizationId: currentUser.organizationId },
       entityManager,
     );
+    categoryInstance.createdBy = categoryInstance.updatedBy = currentUser.id;
 
-    categoryInstance.organizationId = currentUser.organizationId;
-
-    const categoryEntity = await this.categoryRepository.create(
+    const categoryEntity = await this.createBase(
       categoryInstance,
       entityManager,
     );
@@ -75,12 +87,11 @@ export class CategoryService {
       updatedOn: new Date(),
     };
 
-    const updatedCategory: ICategoryEntity =
-      await this.categoryRepository.updateById(
-        id,
-        updateCategory,
-        entityManager,
-      );
+    const updatedCategory: ICategoryEntity = await this.updateByIdBase(
+      id,
+      updateCategory,
+      entityManager,
+    );
 
     return updatedCategory;
   }

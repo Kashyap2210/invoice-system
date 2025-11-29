@@ -1,6 +1,11 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { BaseService } from '@src/shared/base.service';
+import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
 import { UserService } from '@src/user/service/user.service';
+import * as bcrypt from 'bcrypt';
 import {
+  EntityList,
+  EntityType,
   IOrganizationCreateDto,
   IOrganizationEntity,
   IOrganizationEntityFilterDto,
@@ -13,24 +18,40 @@ import {
 import { EntityManager } from 'typeorm';
 import { organizationFlow } from '../organization.flow';
 import { OrganizationEntityRepository } from '../repositories/organization.repository';
-import * as bcrypt from 'bcrypt';
 
 @Injectable()
-export class OrganizationService {
+export class OrganizationService extends BaseService<EntityList.ORGANIZATION> {
+  private get services() {
+    return this.getServicesFromRegistry([EntityList.USER]);
+  }
+
   constructor(
     private readonly organizationRepository: OrganizationEntityRepository,
-    private readonly userService: UserService,
-  ) {}
+    // private readonly userService: UserService,
+  ) {
+    super(EntityList.ORGANIZATION);
+  }
 
-  async create(
+  private get userService(): UserService {
+    return this.services.get(EntityList.USER) as UserService;
+  }
+
+  getRepository(
+    entityManager?: EntityManager,
+  ): EntityManagerBaseService<EntityType<EntityList.ORGANIZATION>> {
+    return this.organizationRepository;
+  }
+
+  async createOrganization(
     dto: IOrganizationCreateDto,
     entityManager?: EntityManager,
   ): Promise<IOrganizationEntity> {
     dto.address = JSON.stringify(dto.address);
     if (dto.tempPassword)
       dto.tempPassword = await bcrypt.hash(dto.tempPassword, 10);
-    const organizationEntityInstance = this.organizationRepository.getInstance(
-      dto,
+    const organizationEntityInstance = await this.getInstanceBase(
+      { id: 1 } as IUserEntity,
+      { ...dto, status: OrganizationStatusEnum.PENDING },
       entityManager,
     );
 
@@ -38,10 +59,7 @@ export class OrganizationService {
       organizationEntityInstance.updatedBy = 7;
 
     // return this.organizationRepository.create(organizationEntityInstance,currentUser,entityManager);
-    return this.organizationRepository.create(
-      organizationEntityInstance,
-      entityManager,
-    );
+    return this.createBase(organizationEntityInstance, entityManager);
   }
 
   async updateById(
@@ -69,6 +87,7 @@ export class OrganizationService {
       ...existingOrganizationEntity,
       ...rest,
       updatedOn: new Date(),
+      updatedBy: currentUser.id,
     };
 
     if (dto.status === OrganizationStatusEnum.APPROVED) {
@@ -76,7 +95,7 @@ export class OrganizationService {
     }
 
     // throw new BadRequestException({ key: 'Error', message: 'Lorem' });
-    const updatedEntity = await this.organizationRepository.updateById(
+    const updatedEntity = await this.updateByIdBase(
       id,
       updateEntity,
       entityManager,

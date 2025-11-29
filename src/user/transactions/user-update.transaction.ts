@@ -6,7 +6,6 @@ import {
 } from '@nestjs/common';
 import { BaseTransaction } from '@src/helpers/base.transaction';
 import { DataSource, EntityManager } from 'typeorm';
-import { UserRepository } from '../repository/user.repository';
 import { UserService } from '../service/user.service';
 import {
   IUserUpdateTransactionInputData,
@@ -23,8 +22,6 @@ export class UserUpdateTransaction extends BaseTransaction<
 
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
-
-    private readonly userRepository: UserRepository,
   ) {
     super(dataSource);
   }
@@ -48,9 +45,9 @@ export class UserUpdateTransaction extends BaseTransaction<
         (url) => url !== undefined,
       );
 
-      const updatedUser = await this.userRepository.updateById(
+      const updatedUser = await this.userService.updateByIdBase(
         id,
-        { ...dto, updatedBy: 1 },
+        { ...existingUserEntity, ...dto },
         manager,
       );
 

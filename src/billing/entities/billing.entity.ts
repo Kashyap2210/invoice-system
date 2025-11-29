@@ -16,7 +16,8 @@ export class BillingEntity extends AuditColumnEntity implements IBillingEntity {
 
   @Column({
     name: 'start_date',
-    type: 'date',
+    type: 'varchar',
+    length: 12,
   })
   startDate: string;
 
@@ -30,7 +31,8 @@ export class BillingEntity extends AuditColumnEntity implements IBillingEntity {
 
   @Column({
     name: 'end_date',
-    type: 'date',
+    type: 'varchar',
+    length: 12,
   })
   endDate: string;
 

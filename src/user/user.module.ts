@@ -9,7 +9,12 @@ import { UserCreateTransaction } from './transactions/user.create.transaction';
 @Module({
   imports: [DocumentModule],
   controllers: [UserController],
-  providers: [UserService, UserRepository, UserCreateTransaction, UserUpdateTransaction],
+  providers: [
+    UserService,
+    UserRepository,
+    UserCreateTransaction,
+    UserUpdateTransaction,
+  ],
   exports: [UserService, UserRepository],
 })
 export class UserModule {}

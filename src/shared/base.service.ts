@@ -1,4 +1,4 @@
-import { Inject, OnModuleInit } from '@nestjs/common';
+import { BadRequestException, Inject, OnModuleInit } from '@nestjs/common';
 import {
   EntityList,
   EntityType,
@@ -68,7 +68,17 @@ export abstract class BaseService<T extends EntityList>
     return this.getRepository(entityManager).updateById(id, dto, entityManager);
   }
 
-  async deleteByIdsBase(ids: number[], entityManager?: EntityManager) {
+  async deleteByIdsBase(
+    currentUser: IUserEntity,
+    ids: number[],
+    entityManager?: EntityManager,
+  ) {
+    if (!currentUser) {
+      throw new BadRequestException({
+        key: 'currentUser',
+        message: 'User is required',
+      });
+    }
     await this.getRepository(entityManager).validatePresence(
       'id',
       ids,

@@ -130,7 +130,7 @@ export class RateService extends BaseService<EntityList.RATE> {
       });
     }
 
-    return this.deleteByIdsBase(ids, entityManager);
+    return this.deleteByIdsBase(currentUser, ids, entityManager);
   }
 
   async deleteRateByFilters(
@@ -156,6 +156,7 @@ export class RateService extends BaseService<EntityList.RATE> {
       entityManager,
     );
     return this.deleteByIdsBase(
+      currentUser,
       existingRateEntities.map((entity) => entity.id),
       entityManager,
     );

@@ -75,6 +75,7 @@ export class BillingUpdateTransaction extends BaseTransaction<
       // when billing entity is cancelled then line items are deleted
       if (existingLineItems.length > 0) {
         await this.billingLineItemService.deleteByIdsBase(
+          currentUser,
           existingLineItems.map((mapping) => mapping.id),
           manager,
         );
@@ -111,7 +112,6 @@ export class BillingUpdateTransaction extends BaseTransaction<
         );
       updatedBillingLineItems.push(updatedEntity);
     }
-    console.log('updatedBillingLineItems', updatedBillingLineItems);
 
     // line items are updated from above
     const { lineItems, action, ...rest } = dto;
@@ -162,7 +162,6 @@ export class BillingUpdateTransaction extends BaseTransaction<
         },
         manager,
       );
-    console.log('allBillingLineItems', allBillingLineItems);
 
     const templateData = await this.billingService.prepareTemplateData(
       updatedBilling,

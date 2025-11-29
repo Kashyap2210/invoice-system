@@ -94,19 +94,19 @@ export class ClientService extends BaseService<EntityList.CLIENT> {
     id: number,
     entityManager?: EntityManager,
   ): Promise<boolean> {
-    if (!currentUser) {
-      throw new BadRequestException({
-        key: 'userId',
-        message: 'User must be logged in to edit details.',
-      });
-    }
-    await this.clientRepository.validatePresence(
-      'id',
-      [id],
-      'id',
-      entityManager,
-    );
-    return this.clientRepository.deleteById(id, entityManager);
+    // if (!currentUser) {
+    //   throw new BadRequestException({
+    //     key: 'userId',
+    //     message: 'User must be logged in to edit details.',
+    //   });
+    // }
+    // await this.clientRepository.validatePresence(
+    //   'id',
+    //   [id],
+    //   'id',
+    //   entityManager,
+    // );
+    return this.deleteByIdsBase(currentUser, [id], entityManager);
   }
 
   async validatePresence(

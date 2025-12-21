@@ -7,10 +7,10 @@ import {
   BillingLineItemsActionEnum,
   BillingLineItemStatusEnum,
   IBillingEntity,
-  IBillingLineItemEntity,
-  TemplateNameEnum,
+  IBillingLineItemEntity
 } from 'invoice-system-common';
 import { DataSource, EntityManager } from 'typeorm';
+import { BillingDocumentService } from '../services/billing-document.service';
 import { BillingLineItemService } from '../services/billing-line-item.service';
 import { BillingService } from '../services/billing.service';
 import {
@@ -30,6 +30,8 @@ export class BillingUpdateTransaction extends BaseTransaction<
     private readonly billingLineItemService: BillingLineItemService,
     private readonly supabaseService: SupabaseService,
     private readonly documentService: DocumentService,
+
+    private readonly billingDocumentService: BillingDocumentService,
   ) {
     super(dataSource);
   }
@@ -163,25 +165,35 @@ export class BillingUpdateTransaction extends BaseTransaction<
         manager,
       );
 
-    const templateData = await this.billingService.prepareTemplateData(
-      updatedBilling,
-      allBillingLineItems,
-      clientEntity,
-      organizationEntity,
-    );
-    const templateName: string = TemplateNameEnum.ROYAL_STEEL_FURNITURE;
+    // const templateData = await this.billingDocumentService.prepareTemplateData(
+    //   updatedBilling,
+    //   allBillingLineItems,
+    //   clientEntity,
+    //   organizationEntity,
+    // );
+    // const templateName: string = TemplateNameEnum.ROYAL_STEEL_FURNITURE;
 
-    const buffer: Buffer<ArrayBufferLike> =
-      await this.documentService.generatePdfDocument(
-        templateData,
-        templateName,
+    // const buffer: Buffer<ArrayBufferLike> =
+    //   await this.documentService.generatePdfDocument(
+    //     templateData,
+    //     templateName,
+    //   );
+
+    // // upload the document and return a signed copy
+    // const uploadedFileUrl: string = await this.supabaseService.uploadInvoice(
+    //   buffer,
+    //   invoiceName,
+    // );
+
+    const uploadedFileUrl: string =
+      await this.billingDocumentService.uploadBillPdf(
+        currentUser,
+        updatedBilling,
+        allBillingLineItems,
+        invoiceName,
+        clientEntity,
+        manager,
       );
-
-    // upload the document and return a signed copy
-    const uploadedFileUrl: string = await this.supabaseService.uploadInvoice(
-      buffer,
-      invoiceName,
-    );
 
     if (
       currentEntityInvoiceFileName &&

@@ -7,6 +7,7 @@ import { BaseService } from '@src/shared/base.service';
 import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
 import {
   BillingActionEnum,
+  BillingLineItemCreateModel,
   BillingLineItemsActionEnum,
   BillingRateTenureEnum,
   BillingStatusEnum,
@@ -22,7 +23,7 @@ import {
   IBillingSearchResponse,
   IClientEntity,
   IOrganizationEntity,
-  IUserEntity
+  IUserEntity,
 } from 'invoice-system-common';
 import { EntityManager } from 'typeorm';
 import { CreateBillingDto } from '../dto/create-billing.dto';
@@ -266,30 +267,22 @@ export class BillingService extends BaseService<EntityList.BILLING> {
     // console.log('dto.lineItems', dto.lineItems);
 
     const updatedItems = dto.lineItems.map((item) => {
-      const daysInMonth = new DateUtils().getDaysInMonthFromYYYYMMDD(
-        billingEntity.endDate,
-      );
+      const itemModel = new BillingLineItemCreateModel(item);
 
       // console.log('daysInMonth', daysInMonth);
-      const perDayRate =
-        billingEntity.billingRateTenure === BillingRateTenureEnum.DAILY
-          ? item.rateAmount / daysInMonth
-          : item.rateAmount;
 
       // console.log('perDayRate', perDayRate);
 
-      const totalAmount = perDayRate * item.tenureValue * item.quantity;
-      // console.log('totalAmount', totalAmount);
+      const totalAmount = itemModel.calculateTotalAmount();
+      console.log('totalAmount', totalAmount);
 
       return {
         ...item,
         billId: billingEntity.id,
         tenureValue: item.tenureValue,
-        normalizedTenureInDays:
-          billingEntity.billingRateTenure === BillingRateTenureEnum.DAILY
-            ? item.tenureValue
-            : item.tenureValue *
-              new DateUtils().getDaysInMonthFromYYYYMMDD(billingEntity.endDate),
+        normalizedTenureInDays: itemModel.calculateTenureValue(
+          BillingRateTenureEnum.MONTHLY,
+        ),
         totalAmount: totalAmount,
         // when tenure value is monthly then rate amount will also be monthly and hence same calculation is used
       };

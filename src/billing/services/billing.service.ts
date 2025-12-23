@@ -6,12 +6,12 @@ import { OrganizationService } from '@src/organization/service/organization.serv
 import { BaseService } from '@src/shared/base.service';
 import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
 import {
+  areDecimalNumbersWithinTolerance,
   BillingActionEnum,
   BillingLineItemCreateModel,
   BillingLineItemsActionEnum,
   BillingRateTenureEnum,
   BillingStatusEnum,
-  DateUtils,
   EntityList,
   EntityType,
   getDecimalNoUptoNPlaces,
@@ -556,17 +556,16 @@ export class BillingService extends BaseService<EntityList.BILLING> {
         totalAmountFromItemsToDelete += item.totalAmount;
       }
 
-      // console.log('totalAmountFromUpdatedItems', totalAmountFromUpdatedItems);
-      // console.log('totalAmountFromItemsToCreate', totalAmountFromItemsToCreate);
-      // console.log('totalAmountFromItemsToDelete', totalAmountFromItemsToDelete);
       const totalUpdatedBillingAmount =
         totalAmountFromUpdatedItems +
         totalAmountFromItemsToCreate -
         totalAmountFromItemsToDelete;
 
       if (
-        getDecimalNoUptoNPlaces(totalUpdatedBillingAmount) !==
-        getDecimalNoUptoNPlaces(dto.totalAmount)
+        !areDecimalNumbersWithinTolerance(
+          getDecimalNoUptoNPlaces(totalUpdatedBillingAmount),
+          getDecimalNoUptoNPlaces(dto.totalAmount),
+        )
       ) {
         console.log(
           'getDecimalNoUptoNPlaces(total)',

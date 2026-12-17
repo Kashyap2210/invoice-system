@@ -5,24 +5,26 @@ import { SupabaseService } from '@src/document/services/supabase.service';
 import { OrganizationService } from '@src/organization/service/organization.service';
 import { BaseService } from '@src/shared/base.service';
 import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
-import { format } from 'date-fns';
 import {
+  areDecimalNumbersWithinTolerance,
   BillingActionEnum,
+  BillingLineItemCreateModel,
+  BillingLineItemEntityModel,
+  BillingLineItemsActionEnum,
   BillingRateTenureEnum,
   BillingStatusEnum,
-  DateUtils,
   EntityList,
   EntityType,
   getDecimalNoUptoNPlaces,
   IBillingEntity,
   IBillingLineItemCreateDto,
   IBillingLineItemEntity,
+  IBillingLineItemUpdateDto,
   IBillingResponse,
   IBillingSearchResponse,
   IClientEntity,
   IOrganizationEntity,
   IUserEntity,
-  TemplateNameEnum,
 } from 'invoice-system-common';
 import { EntityManager } from 'typeorm';
 import { CreateBillingDto } from '../dto/create-billing.dto';
@@ -30,7 +32,6 @@ import { SearchBillingDto } from '../dto/search-billing.dto';
 import { UpdateBillingDto } from '../dto/update-billing.dto';
 import billingFlow from '../flow/billing.flow';
 import { BillingRepository } from '../repositories/billing.repository';
-import { IRoyalSteelFurnitureInvoicePDFTemplateData } from '../template/interfaces/royal-steel-furniture.template.interface';
 import { BillingCreateTransaction } from '../transactions/billing.create.transaction';
 import { BillingUpdateTransaction } from '../transactions/billing.update.transaction';
 import { IBillingCreateTransactionInput } from '../transactions/interface/billing-create.transaction.interface';
@@ -112,8 +113,6 @@ export class BillingService extends BaseService<EntityList.BILLING> {
       completeDto.netBillingAmount = completeDto.totalAmount;
     }
 
-    // console.log('completeDto', completeDto);
-
     const data: IBillingCreateTransactionInput = {
       currentUser,
       dto: completeDto,
@@ -145,12 +144,7 @@ export class BillingService extends BaseService<EntityList.BILLING> {
         entityManager,
       );
 
-    // console.log(
-    //   "billingFlow['action']",
-    //   billingFlow[dto.action as BillingActionEnum].return(),
-    // );
     dto['status'] = billingFlow[dto.action as BillingActionEnum].return();
-    // console.log('dto', dto);
 
     //validate update dto details
     const { lineItemsToCreate, lineItemsToUpdate, clientEntity } =
@@ -185,8 +179,6 @@ export class BillingService extends BaseService<EntityList.BILLING> {
           billingUpdateTransactionResponse.billingEntity.invoiceUrl?.split(',');
         if (allUrls && allUrls.length > 1) {
           const urlToDelete = allUrls[0];
-          // console.log('urlToDelete', urlToDelete);
-          // console.log("urlToDelete.split('/')[1]", urlToDelete.split('/')[1]);
           await this.supabaseService.deleteExistingInvoice(
             urlToDelete.split('/')[1],
           );
@@ -267,34 +259,22 @@ export class BillingService extends BaseService<EntityList.BILLING> {
     // console.log('dto.lineItems', dto.lineItems);
 
     const updatedItems = dto.lineItems.map((item) => {
-      const daysInMonth = new DateUtils().getDaysInMonthFromYYYYMMDD(
-        billingEntity.endDate,
-      );
+      const itemModel = new BillingLineItemCreateModel(item);
 
-      // console.log('daysInMonth', daysInMonth);
-      const perDayRate =
-        billingEntity.billingRateTenure === BillingRateTenureEnum.DAILY
-          ? item.rateAmount / daysInMonth
-          : item.rateAmount;
-
-      // console.log('perDayRate', perDayRate);
-
-      const totalAmount = perDayRate * item.tenureValue * item.quantity;
-      // console.log('totalAmount', totalAmount);
+      const totalAmount = itemModel.calculateTotalAmount();
+      console.log('totalAmount', totalAmount);
 
       return {
         ...item,
         billId: billingEntity.id,
         tenureValue: item.tenureValue,
-        normalizedTenureInDays:
-          billingEntity.billingRateTenure === BillingRateTenureEnum.DAILY
-            ? item.tenureValue
-            : item.tenureValue * 30,
+        normalizedTenureInDays: itemModel.calculateTenureValue(
+          BillingRateTenureEnum.MONTHLY,
+        ),
         totalAmount: totalAmount,
         // when tenure value is monthly then rate amount will also be monthly and hence same calculation is used
       };
     });
-    // console.log('updatedItems', updatedItems);
 
     // throw new Error('Error');
     const billingLineItems =
@@ -307,45 +287,6 @@ export class BillingService extends BaseService<EntityList.BILLING> {
       );
 
     return billingLineItems;
-  }
-
-  async prepareTemplateData(
-    billingEntity: IBillingEntity,
-    billingLineItems: IBillingLineItemEntity[],
-    clientEntity: IClientEntity,
-    organization: IOrganizationEntity,
-  ): Promise<IRoyalSteelFurnitureInvoicePDFTemplateData> {
-    const templateDataForInvoice: IRoyalSteelFurnitureInvoicePDFTemplateData = {
-      billNo: billingEntity.invoiceNo,
-      date: format(new Date(), 'dd-MM-yyyy'),
-      clientName: clientEntity.name,
-      totalAmount: getDecimalNoUptoNPlaces(billingEntity.totalAmount),
-      tenureUnit: billingEntity.billingRateTenure,
-      accountNo: organization.accountNumber,
-      ifscCode: organization.ifscCode,
-      gstNo: organization.gstNumber,
-      discount: billingEntity.discount > 0 ? billingEntity.discount : 0,
-      netBillingAmount:
-        billingEntity.discount > 0
-          ? getDecimalNoUptoNPlaces(billingEntity.netBillingAmount)
-          : getDecimalNoUptoNPlaces(billingEntity.totalAmount),
-      startDate: new DateUtils().formatDateDDMMYYYY(billingEntity.startDate),
-      endDate: new DateUtils().formatDateDDMMYYYY(billingEntity.endDate),
-    };
-
-    const lineItemsSummary = billingLineItems.map((item) => ({
-      quantity: item.quantity,
-      description: item.description,
-      rate: item.rateAmount,
-      tenure: item.normalizedTenureInDays,
-      amount: getDecimalNoUptoNPlaces(item.totalAmount),
-    }));
-
-    templateDataForInvoice['lineItemsSummary'] = lineItemsSummary;
-
-    // throw new Error('Error');
-
-    return templateDataForInvoice;
   }
 
   async validatePresence(
@@ -413,10 +354,15 @@ export class BillingService extends BaseService<EntityList.BILLING> {
     // validate net total billing amount as sum of the totalAmount of individual line-tems
     const billingNetTotalAmountWithOutDiscount = dto.totalAmount;
     const billingLineItemsTotalAmount = dto.lineItems.reduce(
-      (acc, item) => acc + item.totalAmount,
+      (acc, item) => acc + (item.totalAmount ?? 0),
       0,
     );
-    if (billingNetTotalAmountWithOutDiscount !== billingLineItemsTotalAmount) {
+    if (
+      !areDecimalNumbersWithinTolerance(
+        getDecimalNoUptoNPlaces(billingNetTotalAmountWithOutDiscount),
+        getDecimalNoUptoNPlaces(billingLineItemsTotalAmount),
+      )
+    ) {
       throw new BadRequestException({
         key: 'totalAmount',
         message: `Sum of individaul billing line - items not equal to the total billing amount before discount.`,
@@ -472,10 +418,21 @@ export class BillingService extends BaseService<EntityList.BILLING> {
       existingBillingLineItemsIdEntityMap.set(item.id, item);
     }
 
+    const lineItemToDalete: IBillingLineItemUpdateDto[] = [];
     const updatedLineItems: IBillingLineItemEntity[] = [];
     const lineItemsToCreate: IBillingLineItemCreateDto[] = [];
     if (dto.lineItems && dto.lineItems.length > 0) {
       for (const item of dto.lineItems) {
+        if (item.action === BillingLineItemsActionEnum.DELETE) {
+          if (!item.id || !existingBillingLineItemsIdEntityMap.has(item.id)) {
+            throw new BadRequestException({
+              key: 'lineItem',
+              message: `Line item with id: ${item.id} not found.`,
+            });
+          }
+          lineItemToDalete.push(item);
+          continue;
+        }
         // if (item.action !== BillingLineItemsActionEnum.UNCHANGE) {
         if (item.id) {
           if (existingBillingLineItemsIdEntityMap.has(item.id)) {
@@ -488,10 +445,12 @@ export class BillingService extends BaseService<EntityList.BILLING> {
                 message: `Line item with id: ${item.id} not found.`,
               });
             }
+
             const updatedLineItem: IBillingLineItemEntity = {
               ...existingLineItem,
               ...item,
             };
+            this.validateLineItemFromUpdateDto(updatedLineItem);
             updatedLineItems.push(updatedLineItem);
           }
         } else {
@@ -515,27 +474,12 @@ export class BillingService extends BaseService<EntityList.BILLING> {
 
     if (dto.totalAmount) {
       // ✅ Total amount validation
-      const totalAmountFromUpdatedItems = updatedLineItems.reduce(
-        (sum, item) => {
-          return sum + (item.rateAmount ?? 0) * (item.quantity ?? 0);
-        },
-        0,
+      this.validateBillingUpdatedTotalAmount(
+        updatedLineItems,
+        lineItemsToCreate,
+        lineItemToDalete,
+        dto,
       );
-      const totalAmountFromItemsToCreate = lineItemsToCreate.reduce(
-        (sum, item) => {
-          return sum + (item.rateAmount ?? 0) * (item.quantity ?? 0);
-        },
-        0,
-      );
-
-      const total = totalAmountFromUpdatedItems + totalAmountFromItemsToCreate;
-
-      if (Math.round(total * 100) !== Math.round(dto.totalAmount * 100)) {
-        throw new BadRequestException({
-          key: 'totalAmount',
-          message: `Total amount (${total}) does not match billing total (${dto.totalAmount}).`,
-        });
-      }
     }
 
     return {
@@ -545,107 +489,73 @@ export class BillingService extends BaseService<EntityList.BILLING> {
     };
   }
 
-  // async validateUpdateLineItems(
-  //   currentUser: IUserEntity,
-  //   dto: UpdateBillingDto,
-  //   entityManager?: EntityManager,
-  // ): Promise<Map<number, IBillingLineItemEntity>> {
-  //   let dtoLineItemsToValidate: UpdateBillingLineItemDto[] = [];
-  //   if (dto.lineItems) {
-  //     dtoLineItemsToValidate = dto.lineItems.filter(
-  //       (item) =>
-  //         item.action === BillingLineItemsActionEnum.UPDATE ||
-  //         item.action === BillingLineItemsActionEnum.DELETE,
-  //     );
-  //   }
-
-  //   const existingLineItemEntity =
-  //     await this.billingLineItemService.searchBillingLineItems(
-  //       currentUser,
-  //       {
-  //         id: dtoLineItemsToValidate.map((item) => item.id),
-  //       },
-  //       entityManager,
-  //     );
-
-  //   const lineItemIdsFromDto = dtoLineItemsToValidate.map((item) => item.id);
-  //   const existingLineItemEntityIds = existingLineItemEntity.map(
-  //     (item) => item.id,
-  //   );
-
-  //   for (const id of lineItemIdsFromDto) {
-  //     if (!existingLineItemEntityIds.includes(id)) {
-  //       throw new BadRequestException({
-  //         key: 'lineItem',
-  //         message: `Line item with id :${id} does not exists.`,
-  //       });
-  //     }
-  //   }
-
-  //   const existingLineItemIdEntityMap: Map<number, IBillingLineItemEntity> =
-  //     new Map();
-  //   for (const item of existingLineItemEntity) {
-  //     existingLineItemIdEntityMap.set(item.id, item);
-  //   }
-
-  //   return existingLineItemIdEntityMap;
-  // }
-
-  async uploadBillPdf(
-    currentUser: IUserEntity,
-    billingEntity: IBillingEntity,
-    billingLineItems: IBillingLineItemEntity[],
-    invoiceName: string,
-    clientEntity: IClientEntity,
-    entityManager?: EntityManager,
-  ): Promise<string> {
-    // prepare the templateData
-
-    // give the template name from organization entity
-    const [currentUsersOrganization]: IOrganizationEntity[] =
-      await this.organizationService.search(
-        {
-          id: [currentUser.organizationId],
-        },
-        entityManager,
+  private validateBillingUpdatedTotalAmount(
+    updatedLineItems: IBillingLineItemEntity[],
+    lineItemsToCreate: IBillingLineItemCreateDto[],
+    lineItemToDalete: IBillingLineItemUpdateDto[],
+    dto: UpdateBillingDto,
+  ) {
+    if (dto.totalAmount) {
+      const totalAmountFromUpdatedItems = getDecimalNoUptoNPlaces(
+        updatedLineItems.reduce((sum, item) => {
+          return sum + item.totalAmount;
+        }, 0),
       );
-    if (!currentUsersOrganization) {
-      throw new BadRequestException({
-        key: 'organization',
-        message: `Organization with id: ${currentUser.organizationId} does not exists please verify the details.`,
-      });
+      const totalAmountFromItemsToCreate = getDecimalNoUptoNPlaces(
+        lineItemsToCreate.reduce((sum, item) => {
+          return sum + item.totalAmount;
+        }, 0),
+      );
+      let totalAmountFromItemsToDelete = 0;
+      for (const item of lineItemToDalete) {
+        if (!item.totalAmount) {
+          throw new BadRequestException({
+            key: 'totalAmount',
+            message: `Total amount is required for line item id: ${item.id} to delete the item.`,
+          });
+        }
+        totalAmountFromItemsToDelete += item.totalAmount;
+      }
+
+      const totalUpdatedBillingAmount =
+        totalAmountFromUpdatedItems +
+        totalAmountFromItemsToCreate -
+        totalAmountFromItemsToDelete;
+
+      if (
+        !areDecimalNumbersWithinTolerance(
+          getDecimalNoUptoNPlaces(totalUpdatedBillingAmount),
+          getDecimalNoUptoNPlaces(dto.totalAmount),
+        )
+      ) {
+        console.log(
+          'getDecimalNoUptoNPlaces(total)',
+          getDecimalNoUptoNPlaces(totalUpdatedBillingAmount),
+        );
+        console.log(
+          'getDecimalNoUptoNPlaces(dto.totalAmount)',
+          getDecimalNoUptoNPlaces(dto.totalAmount),
+        );
+        throw new BadRequestException({
+          key: 'totalAmount',
+          message: `Total amount (${getDecimalNoUptoNPlaces(totalUpdatedBillingAmount)}) does not match billing total (${getDecimalNoUptoNPlaces(dto.totalAmount)}).`,
+        });
+      }
     }
+  }
 
-    const templateData = await this.prepareTemplateData(
-      billingEntity,
-      billingLineItems,
-      clientEntity,
-      currentUsersOrganization,
-    );
-
-    // console.log('currentUsersOrganization', currentUsersOrganization);
-    const templateName: TemplateNameEnum | undefined =
-      currentUsersOrganization.templateName;
-    if (!templateName) {
-      throw new BadRequestException({
-        key: 'templateName',
-        message: `No invoice template exists for organization with name: ${currentUsersOrganization.name}.`,
-      });
-    }
-
-    // get the generated pdf document as buffer
-    const buffer: Buffer<ArrayBufferLike> =
-      await this.documentService.generatePdfDocument(
-        templateData,
-        templateName,
+  private validateLineItemFromUpdateDto(item: IBillingLineItemEntity) {
+    const { isValid, expectedTotal, actualTotal, difference } =
+      new BillingLineItemEntityModel(item).validateTotalAmount(
+        BillingRateTenureEnum.MONTHLY,
       );
 
-    // upload the document in supabase and get the signedUrl
-    const uploadedFileUrl: string = await this.supabaseService.uploadInvoice(
-      buffer,
-      invoiceName,
-    );
-    return uploadedFileUrl;
+    if (!isValid) {
+      throw new BadRequestException({
+        key: 'lineItem.totalAmount',
+        message: `Total amount for line item id:${item.id} is invalid. Expected: ${expectedTotal}, Actual: ${actualTotal}, Difference: ${difference}`,
+      });
+    }
   }
 
   async getCurrentUserOrgDetails(

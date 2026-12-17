@@ -8,6 +8,7 @@ import { BillingController } from './controllers/billing.controller';
 import { BillingLineItemRepository } from './repositories/billing-line-item.repository';
 import { BillingRepository } from './repositories/billing.repository';
 import { InvoiceSequenceRepository } from './repositories/invoice-sequence.repository';
+import { BillingDocumentService } from './services/billing-document.service';
 import { BillingLineItemService } from './services/billing-line-item.service';
 import { BillingService } from './services/billing.service';
 import { InvoiceSequenceService } from './services/invoice-sequence.service';
@@ -32,6 +33,7 @@ import { BillingUpdateTransaction } from './transactions/billing.update.transact
     BillingLineItemRepository,
     InvoiceSequenceService,
     InvoiceSequenceRepository,
+    BillingDocumentService,
   ],
 })
 export class BillingModule {}

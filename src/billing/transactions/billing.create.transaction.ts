@@ -12,6 +12,7 @@ import {
   IInvoiceSequenceEntity,
 } from 'invoice-system-common';
 import { DataSource, EntityManager } from 'typeorm';
+import { BillingDocumentService } from '../services/billing-document.service';
 import { BillingService } from '../services/billing.service';
 import { InvoiceSequenceService } from '../services/invoice-sequence.service';
 import {
@@ -30,6 +31,8 @@ export class BillingCreateTransaction extends BaseTransaction<
     @Inject(forwardRef(() => BillingService))
     private readonly billingService: BillingService,
     private readonly invoiceSequenceService: InvoiceSequenceService,
+
+    private readonly billingDocumentService: BillingDocumentService,
   ) {
     super(dataSource);
   }
@@ -99,13 +102,14 @@ export class BillingCreateTransaction extends BaseTransaction<
     // console.log('billingLineItems', billingLineItems);
 
     // upload the document in supabase and get the signedUrl
-    const uploadedFileUrl: string = await this.billingService.uploadBillPdf(
-      currentUser,
-      billingEntity,
-      billingLineItems,
-      invoiceName,
-      clientEntity,
-    );
+    const uploadedFileUrl: string =
+      await this.billingDocumentService.uploadBillPdf(
+        currentUser,
+        billingEntity,
+        billingLineItems,
+        invoiceName,
+        clientEntity,
+      );
 
     billingEntity.invoiceUrl = uploadedFileUrl;
     return {

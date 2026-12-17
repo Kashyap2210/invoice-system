@@ -55,6 +55,10 @@ export class BillingUpdateTransaction extends BaseTransaction<
     const currentEntityInvoiceFileName = currentEntity.invoiceUrl?.split('/');
 
     const updatedBillingLineItems: IBillingLineItemEntity[] = [];
+    const lineItemsToDelete =
+      dto.lineItems?.filter(
+        (item) => item.action === BillingLineItemsActionEnum.DELETE && item.id,
+      ) ?? [];
 
     if (dto.action === BillingActionEnum.CANCEL) {
       // Before uploading new document we need to delete old document
@@ -113,6 +117,14 @@ export class BillingUpdateTransaction extends BaseTransaction<
           manager,
         );
       updatedBillingLineItems.push(updatedEntity);
+    }
+
+    if (lineItemsToDelete.length > 0) {
+      await this.billingLineItemService.deleteByIdsBase(
+        currentUser,
+        lineItemsToDelete.map((item) => item.id as number),
+        manager,
+      );
     }
 
     // line items are updated from above

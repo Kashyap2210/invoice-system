@@ -15,69 +15,30 @@ import { UserEntity } from '@src/user/entities/user.entity';
 @Module({
   imports: [
     TypeOrmModule.forRootAsync({
-      imports: [ConfigModule], // make sure to import ConfigModule here
-      // useFactory: async (configService: ConfigService) => ({
-      //   type: 'mysql',
-      //   host: configService.get<string>('DBHOST'),
-      //   port: 3306,
-      //   // username: configService.get<string>('DBUSERNAME'),
-      //   username: configService.get<string>('DBUSERNAME'),
-      //   password: configService.get<string>('DBPASSWORD'),
-      //   database: configService.get<string>('DBNAME'),
-      //   ssl:
-      //     process.env.NODE_ENV === 'production'
-      //       ? { rejectUnauthorized: false }
-      //       : false,
-
-      //   entities: [
-      //     OrganizationEntity,
-      //     ClientEntity,
-      //     UserEntity,
-      //     InventoryEntity,
-      //     CategoryEntity,
-      //     RateEntity,
-      //     BillingEntity,
-      //     BillingLineItemEntity,
-      //     InvoiceSequenceEntity,
-      //   ],
-      //   synchronize: process.env.NODE_ENV !== 'production',
-      //   migrationsRun: process.env.NODE_ENV === 'production',
-      //   // logging: true,
-      // }),
-      useFactory: async (configService: ConfigService) => {
-        const host = configService.get<string>('DBHOST');
-        const username = configService.get<string>('DBUSERNAME');
-        const password = configService.get<string>('DBPASSWORD');
-        const database = configService.get<string>('DBNAME');
-        const port = configService.get<string>('DBPORT');
-
-        return {
-          type: 'mysql',
-          host,
-          port: Number(port),
-          username,
-          password,
-          database,
-          ssl:
-            process.env.NODE_ENV === 'production'
-              ? { rejectUnauthorized: false }
-              : false,
-          entities: [
-            OrganizationEntity,
-            ClientEntity,
-            UserEntity,
-            InventoryEntity,
-            CategoryEntity,
-            RateEntity,
-            BillingEntity,
-            BillingLineItemEntity,
-            InvoiceSequenceEntity,
-          ],
-          synchronize: false,
-          migrationsRun: process.env.NODE_ENV === 'production',
-          // logging: true,
-        };
-      },
+      imports: [ConfigModule],
+      useFactory: (configService: ConfigService) => ({
+        type: 'postgres',
+        url: configService.get<string>('DATABASE_URL'),
+        ssl:
+          process.env.DATABASE_SSL === 'false'
+            ? false
+            : { rejectUnauthorized: false },
+        schema: 'invoice_system',
+        entities: [
+          OrganizationEntity,
+          ClientEntity,
+          UserEntity,
+          InventoryEntity,
+          CategoryEntity,
+          RateEntity,
+          BillingEntity,
+          BillingLineItemEntity,
+          InvoiceSequenceEntity,
+        ],
+        synchronize: false,
+        migrationsRun: process.env.NODE_ENV === 'production',
+        extra: { max: 5 },
+      }),
       inject: [ConfigService],
     }),
   ],

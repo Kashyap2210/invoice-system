@@ -23,7 +23,8 @@
     "migration:run": "npm run build && npx typeorm migration:run -d dist/data-source.js",
     "migration:revert": "npm run build && npx typeorm migration:revert -d dist/data-source.js",
     "link:start": "npm link invoice-system-common && npm run start:dev",
-    "copy:templates": "node copy-templates.js"
+    "copy:templates": "node copy-templates.js",
+    "migration:run:prod": "cross-env NODE_ENV=production npm run migration:run"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

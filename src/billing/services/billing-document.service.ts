@@ -126,21 +126,11 @@ export class BillingDocumentService {
       currentUsersOrganization,
     );
 
-    // console.log('currentUsersOrganization', currentUsersOrganization);
-    const templateName: TemplateNameEnum | undefined =
-      currentUsersOrganization.templateName;
-    if (!templateName) {
-      throw new BadRequestException({
-        key: 'templateName',
-        message: `No invoice template exists for organization with name: ${currentUsersOrganization.name}.`,
-      });
-    }
-
     // get the generated pdf document as buffer
     const buffer: Buffer<ArrayBufferLike> =
       await this.documentService.generatePdfDocument(
         templateData,
-        templateName,
+        TemplateNameEnum.ROYAL_STEEL_FURNITURE,
       );
 
     // upload the document in supabase and get the signedUrl

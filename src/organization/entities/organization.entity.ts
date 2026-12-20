@@ -2,7 +2,6 @@ import { AuditColumnEntity } from '../../helpers/audit-column.entity';
 import {
   IOrganizationEntity,
   OrganizationStatusEnum,
-  TemplateNameEnum,
 } from 'invoice-system-common';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
@@ -94,14 +93,6 @@ export class OrganizationEntity
     length: 128,
   })
   country: string;
-
-  @Column({
-    enum: TemplateNameEnum,
-    name: 'template_name',
-    type: 'enum',
-    nullable: true,
-  })
-  templateName?: TemplateNameEnum;
 
   @Column({
     type: 'enum',

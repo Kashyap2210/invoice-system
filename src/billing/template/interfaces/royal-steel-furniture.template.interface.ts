@@ -12,6 +12,8 @@ export interface IRoyalSteelFurnitureInvoicePDFTemplateData {
   clientName: string;
   totalAmount: number;
   tenureUnit: string; // e.g., 'monthly', 'yearly', etc.
+  rateLabel: string;
+  tenureLabel: string;
   accountNo: string;
   ifscCode: string;
   startDate: string;

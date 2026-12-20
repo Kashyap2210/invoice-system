@@ -1,5 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsOptional, IsPositive, IsString } from 'class-validator';
+import {
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsPositive,
+  IsString,
+} from 'class-validator';
 import {
   BillingLineItemsActionEnum,
   IBillingLineItemUpdateDto,
@@ -135,13 +141,22 @@ export class UpdateBillingLineItemDto implements IBillingLineItemUpdateDto {
 
   @IsOptional()
   @ApiProperty({
-    example: 2,
-    description: 'Tenure Value',
+    example: 4,
+    description: 'Tenure value (hours for hourly billing)',
     type: Number,
     name: 'tenureValue',
   })
+  @IsNumber()
   @IsPositive()
   tenureValue?: number;
 
-  normalizedTenureInDays: number;
+  @IsOptional()
+  @ApiProperty({
+    example: 4,
+    description: 'Normalized tenure used for invoice display',
+    type: Number,
+    name: 'normalizedTenureInDays',
+  })
+  @IsNumber()
+  normalizedTenureInDays?: number;
 }

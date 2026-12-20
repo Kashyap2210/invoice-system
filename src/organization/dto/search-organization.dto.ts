@@ -5,7 +5,7 @@ import { IOrganizationEntityFilterDto } from 'invoice-system-common';
 export class OrganizationSearchDto implements IOrganizationEntityFilterDto {
   @ApiProperty({
     name: 'id',
-    type: Array<Number>,
+    type: Array<number>,
     required: false,
     example: [1],
   })

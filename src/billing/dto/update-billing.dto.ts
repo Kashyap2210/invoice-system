@@ -12,6 +12,7 @@ import {
 } from 'class-validator';
 import {
   BillingActionEnum,
+  BillingRateTenureEnum,
   BillingStatusEnum,
   IBillingUpdateDto,
 } from 'invoice-system-common';
@@ -27,6 +28,16 @@ export class UpdateBillingDto implements IBillingUpdateDto {
   @IsOptional()
   @IsString()
   endDate?: string;
+
+  @ApiProperty({
+    example: BillingRateTenureEnum.MONTHLY,
+    enum: BillingRateTenureEnum,
+    description: 'Billing rate tenure',
+    required: false,
+  })
+  @IsOptional()
+  @IsEnum(BillingRateTenureEnum)
+  billingRateTenure?: BillingRateTenureEnum;
 
   @ApiProperty({ example: 1, description: 'Client ID' })
   @IsOptional()

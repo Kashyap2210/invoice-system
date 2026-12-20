@@ -1,6 +1,6 @@
-import { ApiProperty } from "@nestjs/swagger";
-import { IsArray, IsOptional, IsPositive } from "class-validator";
-import { ICategoryEntityFilterDto } from "invoice-system-common";
+import { ApiProperty } from '@nestjs/swagger';
+import { IsArray, IsOptional, IsPositive } from 'class-validator';
+import { ICategoryEntityFilterDto } from 'invoice-system-common';
 
 export class SearchCategoryDto implements ICategoryEntityFilterDto {
   @ApiProperty({

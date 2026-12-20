@@ -7,7 +7,7 @@ import {
   BillingLineItemsActionEnum,
   BillingLineItemStatusEnum,
   IBillingEntity,
-  IBillingLineItemEntity
+  IBillingLineItemEntity,
 } from 'invoice-system-common';
 import { DataSource, EntityManager } from 'typeorm';
 import { BillingDocumentService } from '../services/billing-document.service';

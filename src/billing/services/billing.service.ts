@@ -7,7 +7,6 @@ import { BaseService } from '@src/shared/base.service';
 import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
 import {
   areDecimalNumbersWithinTolerance,
-  BillingActionEnum,
   BillingLineItemCreateModel,
   BillingLineItemEntityModel,
   BillingLineItemsActionEnum,
@@ -144,7 +143,7 @@ export class BillingService extends BaseService<EntityList.BILLING> {
         entityManager,
       );
 
-    dto['status'] = billingFlow[dto.action as BillingActionEnum].return();
+    dto['status'] = billingFlow[dto.action].return();
 
     //validate update dto details
     const { lineItemsToCreate, lineItemsToUpdate, clientEntity } =
@@ -261,18 +260,15 @@ export class BillingService extends BaseService<EntityList.BILLING> {
     const updatedItems = dto.lineItems.map((item) => {
       const itemModel = new BillingLineItemCreateModel(item);
 
-      const totalAmount = itemModel.calculateTotalAmount();
-      console.log('totalAmount', totalAmount);
+      itemModel.calculateTenureValue(dto.billingRateTenure);
+      const totalAmount = itemModel.calculateTotalAmount(dto.billingRateTenure);
 
       return {
         ...item,
         billId: billingEntity.id,
-        tenureValue: item.tenureValue,
-        normalizedTenureInDays: itemModel.calculateTenureValue(
-          BillingRateTenureEnum.MONTHLY,
-        ),
-        totalAmount: totalAmount,
-        // when tenure value is monthly then rate amount will also be monthly and hence same calculation is used
+        tenureValue: itemModel.tenureValue,
+        normalizedTenureInDays: itemModel.normalizedTenureInDays,
+        totalAmount,
       };
     });
 
@@ -386,8 +382,11 @@ export class BillingService extends BaseService<EntityList.BILLING> {
       });
     }
 
+    const billingRateTenure =
+      dto.billingRateTenure ?? existingBilling.billingRateTenure;
+
     // validate clientIds
-    let clientId: number = dto.clientId ?? existingBilling.clientId;
+    const clientId: number = dto.clientId ?? existingBilling.clientId;
     const clientEntity = await this.clientService.validatePresence(
       currentUser,
       'id',
@@ -450,7 +449,10 @@ export class BillingService extends BaseService<EntityList.BILLING> {
               ...existingLineItem,
               ...item,
             };
-            this.validateLineItemFromUpdateDto(updatedLineItem);
+            this.validateLineItemFromUpdateDto(
+              updatedLineItem,
+              billingRateTenure,
+            );
             updatedLineItems.push(updatedLineItem);
           }
         } else {
@@ -461,12 +463,17 @@ export class BillingService extends BaseService<EntityList.BILLING> {
               message: `All billing line-items should have tenure values.`,
             });
           }
+          const itemModel = new BillingLineItemCreateModel(
+            item as IBillingLineItemCreateDto,
+          );
+          itemModel.calculateTenureValue(billingRateTenure);
+          itemModel.calculateTotalAmount(billingRateTenure);
+
           lineItemsToCreate.push({
             ...item,
-            normalizedTenureInDays:
-              existingBilling.billingRateTenure === BillingRateTenureEnum.DAILY
-                ? item.tenureValue
-                : item.tenureValue * 30,
+            tenureValue: itemModel.tenureValue,
+            normalizedTenureInDays: itemModel.normalizedTenureInDays,
+            totalAmount: itemModel.totalAmount,
           } as IBillingLineItemCreateDto);
         }
       }
@@ -544,10 +551,13 @@ export class BillingService extends BaseService<EntityList.BILLING> {
     }
   }
 
-  private validateLineItemFromUpdateDto(item: IBillingLineItemEntity) {
+  private validateLineItemFromUpdateDto(
+    item: IBillingLineItemEntity,
+    billingRateTenure: BillingRateTenureEnum,
+  ) {
     const { isValid, expectedTotal, actualTotal, difference } =
       new BillingLineItemEntityModel(item).validateTotalAmount(
-        BillingRateTenureEnum.MONTHLY,
+        billingRateTenure,
       );
 
     if (!isValid) {

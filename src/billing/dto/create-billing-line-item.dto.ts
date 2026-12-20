@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsOptional, IsPositive, IsString } from 'class-validator';
+import { IsNumber, IsOptional, IsPositive, IsString } from 'class-validator';
 import { IBillingLineItemCreateDto } from 'invoice-system-common';
 
 export class CreateBillingLineItemDto implements IBillingLineItemCreateDto {
@@ -99,13 +99,22 @@ export class CreateBillingLineItemDto implements IBillingLineItemCreateDto {
   billId: number;
 
   @ApiProperty({
-    example: 2,
-    description: 'Tenure Value',
+    example: 4,
+    description: 'Tenure value (hours for hourly billing)',
     type: Number,
     name: 'tenureValue',
   })
+  @IsNumber()
   @IsPositive()
   tenureValue: number;
 
+  @ApiProperty({
+    example: 4,
+    description: 'Normalized tenure used for invoice display',
+    type: Number,
+    name: 'normalizedTenureInDays',
+  })
+  @IsOptional()
+  @IsNumber()
   normalizedTenureInDays: number;
 }

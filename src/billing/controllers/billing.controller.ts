@@ -14,7 +14,11 @@ import {
 } from '@nestjs/swagger';
 import { CurrentUser } from '@src/decorators/currentUser.decorator';
 import { AuthGuard } from '@src/guards/auth.guard';
-import { IBillingResponse, IBillingSearchResponse, IUserEntity } from 'invoice-system-common';
+import {
+  IBillingResponse,
+  IBillingSearchResponse,
+  IUserEntity,
+} from 'invoice-system-common';
 import { CreateBillingDto } from '../dto/create-billing.dto';
 import { SearchBillingDto } from '../dto/search-billing.dto';
 import { UpdateBillingDto } from '../dto/update-billing.dto';

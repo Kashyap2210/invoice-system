@@ -23,13 +23,17 @@ export class BillingLineItemEntity
   billId: number;
 
   @Column({
-    type: 'int',
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
     name: 'tenure_value',
   })
   tenureValue: number;
 
   @Column({
-    type: 'int',
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
     name: 'normalized_tenure_in_days',
   })
   normalizedTenureInDays: number;

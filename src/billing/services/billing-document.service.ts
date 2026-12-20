@@ -4,6 +4,7 @@ import { SupabaseService } from '@src/document/services/supabase.service';
 import { OrganizationService } from '@src/organization/service/organization.service';
 import { format } from 'date-fns';
 import {
+  BillingRateTenureEnum,
   DateUtils,
   getDecimalNoUptoNPlaces,
   IBillingEntity,
@@ -30,12 +31,23 @@ export class BillingDocumentService {
     clientEntity: IClientEntity,
     organization: IOrganizationEntity,
   ): Promise<IRoyalSteelFurnitureInvoicePDFTemplateData> {
+    const isHourly =
+      billingEntity.billingRateTenure === BillingRateTenureEnum.HOURLY;
+    const isDaily =
+      billingEntity.billingRateTenure === BillingRateTenureEnum.DAILY;
+
     const templateDataForInvoice: IRoyalSteelFurnitureInvoicePDFTemplateData = {
       billNo: billingEntity.invoiceNo,
       date: format(new Date(), 'dd-MM-yyyy'),
       clientName: clientEntity.name,
       totalAmount: getDecimalNoUptoNPlaces(billingEntity.totalAmount),
-      tenureUnit: billingEntity.billingRateTenure,
+      tenureUnit: isHourly ? 'hourly' : isDaily ? 'daily' : 'monthly',
+      rateLabel: isHourly
+        ? 'Rate (Per Hour)'
+        : isDaily
+          ? 'Rate (Per Day)'
+          : 'Rate (Per Month)',
+      tenureLabel: isHourly ? 'Tenure (Hours)' : 'Tenure (Days)',
       accountNo: organization.accountNumber,
       ifscCode: organization.ifscCode,
       gstNo: organization.gstNumber,
@@ -52,7 +64,7 @@ export class BillingDocumentService {
       quantity: item.quantity,
       description: item.description,
       rate: item.rateAmount,
-      tenure: item.normalizedTenureInDays,
+      tenure: isHourly ? item.tenureValue : item.normalizedTenureInDays,
       amount: getDecimalNoUptoNPlaces(item.totalAmount),
     }));
 

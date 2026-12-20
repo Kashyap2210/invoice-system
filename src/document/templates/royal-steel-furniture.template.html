@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Royal Steel Furniture Invoice</title>
+    <title>{{organizationName}} Invoice</title>
     <style>
       body {
         font-family: Arial, sans-serif;
@@ -63,12 +63,17 @@
   </head>
   <body>
     <div class="header">
-      <h1>ROYAL STEEL FURNITURE</h1>
+      <h1>{{organizationName}}</h1>
       <h3>
-        2/11, Vinod Premji Patel House, Orlem, Malad West, Mumbai - 400064
+        {{address}}{{#if city}}, {{city}}{{/if}}{{#if zipcode}} - {{zipcode}}{{/if}}{{#if state}}, {{state}}{{/if}}{{#if country}}, {{country}}{{/if}}
       </h3>
-      <h5>Contact: 8767828184 | Alt: 9321983105</h5>
-      <h5>Email: vsshah9999@gmail.com</h5>
+      <h5>
+        Contact: {{primaryContactNo}}{{#if secondaryContactNo}} | Alt:
+        {{secondaryContactNo}}{{/if}}
+      </h5>
+      {{#if email}}
+      <h5>Email: {{email}}</h5>
+      {{/if}}
       <div
         style="
           display: flex;
@@ -77,7 +82,12 @@
           gap: 16px;
         "
       >
+        {{#if accountNo}}
         <h5>Account No.: {{accountNo}}</h5>
+        {{/if}}
+        {{#if ifscCode}}
+        <h5>IFSC Code: {{ifscCode}}</h5>
+        {{/if}}
         {{#if gstNo}}
         <h5>GST No.: {{gstNo}}</h5>
         {{/if}}
@@ -137,7 +147,7 @@
 
     <div class="signatures">
       <p>Customer Sign</p>
-      <p>ROYAL STEEL FURNITURE</p>
+      <p>{{organizationName}}</p>
     </div>
 
     <div class="footer">

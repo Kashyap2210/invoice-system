@@ -25,16 +25,24 @@ export class BillingDocumentService {
     private readonly organizationService: OrganizationService,
   ) {}
 
-  async prepareTemplateData(
+  prepareTemplateData(
     billingEntity: IBillingEntity,
     billingLineItems: IBillingLineItemEntity[],
     clientEntity: IClientEntity,
     organization: IOrganizationEntity,
-  ): Promise<IRoyalSteelFurnitureInvoicePDFTemplateData> {
+  ): IRoyalSteelFurnitureInvoicePDFTemplateData {
     const isHourly =
       billingEntity.billingRateTenure === BillingRateTenureEnum.HOURLY;
     const isDaily =
       billingEntity.billingRateTenure === BillingRateTenureEnum.DAILY;
+
+    const lineItemsSummary = billingLineItems.map((item) => ({
+      quantity: item.quantity,
+      description: item.description,
+      rate: item.rateAmount,
+      tenure: isHourly ? item.tenureValue : item.normalizedTenureInDays,
+      amount: getDecimalNoUptoNPlaces(item.totalAmount),
+    }));
 
     const templateDataForInvoice: IRoyalSteelFurnitureInvoicePDFTemplateData = {
       billNo: billingEntity.invoiceNo,
@@ -48,6 +56,15 @@ export class BillingDocumentService {
           ? 'Rate (Per Day)'
           : 'Rate (Per Month)',
       tenureLabel: isHourly ? 'Tenure (Hours)' : 'Tenure (Days)',
+      organizationName: organization.name,
+      address: this.normalizeAddress(organization.address),
+      city: organization.city,
+      zipcode: organization.zipcode,
+      state: organization.state,
+      country: organization.country,
+      primaryContactNo: organization.primaryContactNo,
+      secondaryContactNo: organization.secondaryContactNo,
+      email: organization.email,
       accountNo: organization.accountNumber,
       ifscCode: organization.ifscCode,
       gstNo: organization.gstNumber,
@@ -58,21 +75,23 @@ export class BillingDocumentService {
           : getDecimalNoUptoNPlaces(billingEntity.totalAmount),
       startDate: new DateUtils().formatDateDDMMYYYY(billingEntity.startDate),
       endDate: new DateUtils().formatDateDDMMYYYY(billingEntity.endDate),
+      lineItemsSummary,
     };
 
-    const lineItemsSummary = billingLineItems.map((item) => ({
-      quantity: item.quantity,
-      description: item.description,
-      rate: item.rateAmount,
-      tenure: isHourly ? item.tenureValue : item.normalizedTenureInDays,
-      amount: getDecimalNoUptoNPlaces(item.totalAmount),
-    }));
-
-    templateDataForInvoice['lineItemsSummary'] = lineItemsSummary;
-
-    // throw new Error('Error');
-
     return templateDataForInvoice;
+  }
+
+  private normalizeAddress(address?: string): string {
+    if (!address) {
+      return '';
+    }
+
+    try {
+      const parsedAddress: unknown = JSON.parse(address);
+      return typeof parsedAddress === 'string' ? parsedAddress : address;
+    } catch {
+      return address;
+    }
   }
 
   async uploadBillPdf(
@@ -100,7 +119,7 @@ export class BillingDocumentService {
       });
     }
 
-    const templateData = await this.prepareTemplateData(
+    const templateData = this.prepareTemplateData(
       billingEntity,
       billingLineItems,
       clientEntity,

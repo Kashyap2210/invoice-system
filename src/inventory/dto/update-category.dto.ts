@@ -13,14 +13,14 @@ export class UpdateCategoryDto implements ICategoryUpdateDto {
   @MaxLength(256)
   name?: string;
 
-//   @ApiProperty({
-//     example: 1,
-//     description: 'Organization ID (optional if category is global)',
-//     required: false,
-//   })
-//   @IsOptional()
-//   @IsPositive()
-//   organizationId?: number;
+  //   @ApiProperty({
+  //     example: 1,
+  //     description: 'Organization ID (optional if category is global)',
+  //     required: false,
+  //   })
+  //   @IsOptional()
+  //   @IsPositive()
+  //   organizationId?: number;
 
   @ApiProperty({
     example: 'All types of desks, chairs, cabinets, etc.',

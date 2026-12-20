@@ -41,7 +41,6 @@ export class AuthController {
   })
   @UseGuards(AuthGuard)
   @ApiBearerAuth('access-token')
-  
   @Get('profile')
   getProfile(@Request() req) {
     return req.user;

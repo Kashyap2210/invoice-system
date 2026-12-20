@@ -1,4 +1,4 @@
-import { IUserEntity } from "invoice-system-common";
+import { IUserEntity } from 'invoice-system-common';
 
 export interface IInventoryDeleteTransactionInput {
   currentUser: IUserEntity;

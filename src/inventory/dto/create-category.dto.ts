@@ -1,6 +1,6 @@
-import { ApiProperty } from "@nestjs/swagger";
-import { IsOptional, IsString, MaxLength } from "class-validator";
-import { ICategoryCreateDto } from "invoice-system-common";
+import { ApiProperty } from '@nestjs/swagger';
+import { IsOptional, IsString, MaxLength } from 'class-validator';
+import { ICategoryCreateDto } from 'invoice-system-common';
 
 export class CreateCategoryDto implements ICategoryCreateDto {
   @ApiProperty({
@@ -12,14 +12,14 @@ export class CreateCategoryDto implements ICategoryCreateDto {
   @MaxLength(256)
   name: string;
 
-//   @ApiProperty({
-//     example: 1,
-//     description: 'Organization ID (optional if category is global)',
-//     required: true,
-//   })
-//   @IsNumber()
-//   @IsPositive()
-//   organizationId: number;
+  //   @ApiProperty({
+  //     example: 1,
+  //     description: 'Organization ID (optional if category is global)',
+  //     required: true,
+  //   })
+  //   @IsNumber()
+  //   @IsPositive()
+  //   organizationId: number;
 
   @ApiProperty({
     example: 'All types of desks, chairs, cabinets, etc.',

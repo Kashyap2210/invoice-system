@@ -162,9 +162,7 @@ export class OrganizationService extends BaseService<EntityList.ORGANIZATION> {
     }
 
     const validActionConfig =
-      organizationFlow[
-        existingOrganizationEntity.status as OrganizationStatusEnum
-      ].validActions;
+      organizationFlow[existingOrganizationEntity.status].validActions;
     if (!validActionConfig) {
       throw new BadRequestException({
         key: 'action',

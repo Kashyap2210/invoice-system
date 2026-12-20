@@ -4,7 +4,7 @@ import {
   IsOptional,
   IsPositive,
   IsString,
-  MaxLength
+  MaxLength,
 } from 'class-validator';
 import { IClientCreateDto } from 'invoice-system-common';
 

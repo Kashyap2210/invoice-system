@@ -56,7 +56,7 @@ export class UserCreateTransaction extends BaseTransaction<
     } catch (error) {
       console.log('error', error);
 
-      let fileNamesFromUrl: string[] = dtoUrls
+      const fileNamesFromUrl: string[] = dtoUrls
         .map((url) =>
           url && url.length > 0
             ? this.userService.extractEpochFromKYCUrl(url)

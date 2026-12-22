@@ -5,7 +5,14 @@ import {
   OrganizationActionEnum,
 } from 'invoice-system-common';
 
-export class UpdateOrganizationDto implements IOrganizationUpdateDto {
+export type IOrganizationProfileUpdateDto = Omit<
+  IOrganizationUpdateDto,
+  'action'
+> & {
+  action?: OrganizationActionEnum;
+};
+
+export class UpdateOrganizationDto implements IOrganizationProfileUpdateDto {
   @ApiProperty({
     example: 'Tech Corp',
     description: 'Name of the organization',
@@ -106,13 +113,15 @@ export class UpdateOrganizationDto implements IOrganizationUpdateDto {
   @MaxLength(128)
   country?: string;
 
+  @IsOptional()
   @IsEnum(OrganizationActionEnum)
   @ApiProperty({
     example: OrganizationActionEnum.APPROVE,
     enum: OrganizationActionEnum,
     description: 'Action to be performed',
+    required: false,
   })
-  action: OrganizationActionEnum;
+  action?: OrganizationActionEnum;
 
   @IsOptional()
   @IsString()

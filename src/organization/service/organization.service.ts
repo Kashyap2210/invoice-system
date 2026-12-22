@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+} from '@nestjs/common';
 import { BaseService } from '@src/shared/base.service';
 import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
 import { UserService } from '@src/user/service/user.service';
@@ -10,14 +14,30 @@ import {
   IOrganizationEntity,
   IOrganizationEntityFilterDto,
   IOrganizationSearchResponse,
-  IOrganizationUpdateDto,
   IUserEntity,
   OrganizationStatusEnum,
   UserRolesEnum,
 } from 'invoice-system-common';
 import { EntityManager } from 'typeorm';
+import { IOrganizationProfileUpdateDto } from '../dto/update-organization.dto';
 import { organizationFlow } from '../organization.flow';
 import { OrganizationEntityRepository } from '../repositories/organization.repository';
+
+const ORGANIZATION_PROFILE_FIELDS = [
+  'name',
+  'responsiblePersonName',
+  'primaryContactNo',
+  'secondaryContactNo',
+  'email',
+  'address',
+  'city',
+  'zipcode',
+  'state',
+  'country',
+  'accountNumber',
+  'ifscCode',
+  'gstNumber',
+] as const;
 
 @Injectable()
 export class OrganizationService extends BaseService<EntityList.ORGANIZATION> {
@@ -65,7 +85,7 @@ export class OrganizationService extends BaseService<EntityList.ORGANIZATION> {
   async updateById(
     id: number,
     currentUser: IUserEntity,
-    dto: IOrganizationUpdateDto,
+    dto: IOrganizationProfileUpdateDto,
     entityManager?: EntityManager,
   ): Promise<IOrganizationEntity> {
     const [existingOrganizationEntity] =
@@ -76,21 +96,45 @@ export class OrganizationService extends BaseService<EntityList.ORGANIZATION> {
         entityManager,
       );
 
-    dto = this.getNextStatusForOrganization(
-      dto,
-      existingOrganizationEntity,
-      currentUser,
-    );
+    if (
+      currentUser.role !== UserRolesEnum.TOAA &&
+      currentUser.organizationId !== id
+    ) {
+      throw new ForbiddenException({
+        key: 'organization',
+        message: 'You can only update your own organization.',
+      });
+    }
 
-    const { action, ...rest } = dto;
+    if (dto.action) {
+      dto = this.getNextStatusForOrganization(
+        dto,
+        existingOrganizationEntity,
+        currentUser,
+      );
+    }
+
+    const rest: IOrganizationProfileUpdateDto = { ...dto };
+    delete rest.action;
+    const updateFields: Record<string, unknown> = {};
+    if (dto.action) {
+      Object.assign(updateFields, rest);
+    } else {
+      for (const field of ORGANIZATION_PROFILE_FIELDS) {
+        if (rest[field] !== undefined) {
+          updateFields[field] = rest[field];
+        }
+      }
+    }
+
     const updateEntity: IOrganizationEntity = {
       ...existingOrganizationEntity,
-      ...rest,
+      ...updateFields,
       updatedOn: new Date(),
       updatedBy: currentUser.id,
     };
 
-    if (dto.status === OrganizationStatusEnum.APPROVED) {
+    if (dto.action && updateEntity.status === OrganizationStatusEnum.APPROVED) {
       updateEntity.tempPassword = null;
     }
 
@@ -143,10 +187,15 @@ export class OrganizationService extends BaseService<EntityList.ORGANIZATION> {
   }
 
   getNextStatusForOrganization(
-    dto: IOrganizationUpdateDto,
+    dto: IOrganizationProfileUpdateDto,
     existingOrganizationEntity: IOrganizationEntity,
     currentUser: IUserEntity,
-  ): IOrganizationUpdateDto {
+  ): IOrganizationProfileUpdateDto {
+    const action = dto.action;
+    if (!action) {
+      return dto;
+    }
+
     const propertiesOfDto: string[] = Object.keys(dto);
     if (
       propertiesOfDto &&
@@ -166,15 +215,15 @@ export class OrganizationService extends BaseService<EntityList.ORGANIZATION> {
     if (!validActionConfig) {
       throw new BadRequestException({
         key: 'action',
-        message: `No configuration found for action: ${dto.action}`,
+        message: `No configuration found for action: ${action}`,
       });
     }
 
-    const nextStatusFromAction = validActionConfig[dto.action];
+    const nextStatusFromAction = validActionConfig[action];
     if (!nextStatusFromAction) {
       throw new BadRequestException({
         key: 'status',
-        message: `Action ${dto.action} is not allowed for current state.`,
+        message: `Action ${action} is not allowed for current state.`,
       });
     }
 

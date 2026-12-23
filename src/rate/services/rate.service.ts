@@ -4,9 +4,15 @@ import {
   Inject,
   Injectable,
 } from '@nestjs/common';
-import { InventoryService } from '@src/inventory/services/inventory.service';
-import { BaseService, IEntityConfig } from '@src/shared/base.service';
 import {
+  InventoryService,
+} from '@src/inventory/services/inventory.service';
+import {
+  BaseService,
+  IEntityConfig,
+} from '@src/shared/base.service';
+import {
+  type Nullable,
   EntityList,
   IInventoryEntity,
   IRateCreateDto,
@@ -15,8 +21,12 @@ import {
   IRateUpdateDto,
   IUserEntity,
 } from 'invoice-system-common';
-import { EntityManager } from 'typeorm';
-import { RateRepository } from '../repositories/rate.repository';
+import {
+  EntityManager,
+} from 'typeorm';
+import {
+  RateRepository,
+} from '../repositories/rate.repository';
 
 @Injectable()
 export class RateService extends BaseService<EntityList.RATE> {
@@ -91,7 +101,7 @@ export class RateService extends BaseService<EntityList.RATE> {
       });
     }
 
-    const updateEntity: IRateEntity | null = await this.validateDtoDetails(
+    const updateEntity: Nullable<IRateEntity> = await this.validateDtoDetails(
       currentUser,
       dto,
       entityManager,
@@ -180,7 +190,7 @@ export class RateService extends BaseService<EntityList.RATE> {
     dto: IRateCreateDto | IRateUpdateDto,
     entityManager?: EntityManager,
     id?: number,
-  ): Promise<IRateEntity | null> {
+  ): Promise<Nullable<IRateEntity>> {
     if (
       dto.organizationId &&
       dto.organizationId !== currentUser.organizationId
@@ -193,7 +203,7 @@ export class RateService extends BaseService<EntityList.RATE> {
     }
 
     let existingRateEntity: IRateEntity[] = [];
-    let updateEntity: IRateEntity | null = null;
+    let updateEntity: Nullable<IRateEntity> = null;
 
     let inventoryEntity: IInventoryEntity[] = [];
     if (dto.inventoryId) {

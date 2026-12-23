@@ -1,9 +1,20 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { SupabaseService } from '@src/document/services/supabase.service';
-import { BaseService, IEntityConfig } from '@src/shared/base.service';
-import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
+import {
+  BadRequestException,
+  Injectable,
+} from '@nestjs/common';
+import {
+  SupabaseService,
+} from '@src/document/services/supabase.service';
+import {
+  BaseService,
+  IEntityConfig,
+} from '@src/shared/base.service';
+import {
+  EntityManagerBaseService,
+} from '@src/shared/entity.base.manager';
 import * as bcrypt from 'bcrypt';
 import {
+  type Nullable,
   EntityList,
   EntityType,
   IUserCreateDto,
@@ -11,12 +22,24 @@ import {
   IUserEntityFilterDto,
   IUserUpdateDto,
 } from 'invoice-system-common';
-import { EntityManager } from 'typeorm';
-import { UserRepository } from '../repository/user.repository';
-import { IUserCreateTransactionInputData } from '../transactions/interfaces/user-create-transaction.interface';
-import { IUserUpdateTransactionInputData } from '../transactions/interfaces/user-update-transaction.interface';
-import { UserUpdateTransaction } from '../transactions/user-update.transaction';
-import { UserCreateTransaction } from '../transactions/user.create.transaction';
+import {
+  EntityManager,
+} from 'typeorm';
+import {
+  UserRepository,
+} from '../repository/user.repository';
+import {
+  IUserCreateTransactionInputData,
+} from '../transactions/interfaces/user-create-transaction.interface';
+import {
+  IUserUpdateTransactionInputData,
+} from '../transactions/interfaces/user-update-transaction.interface';
+import {
+  UserUpdateTransaction,
+} from '../transactions/user-update.transaction';
+import {
+  UserCreateTransaction,
+} from '../transactions/user.create.transaction';
 
 @Injectable()
 export class UserService extends BaseService<EntityList.USER> {
@@ -492,7 +515,7 @@ export class UserService extends BaseService<EntityList.USER> {
     return `${timestamp}-${safeName}-${docType}.pdf`;
   }
 
-  extractEpochFromKYCUrl(url: string): string | null {
+  extractEpochFromKYCUrl(url: string): Nullable<string> {
     try {
       const match = url.match(/kyc-docs\/([^?]+)/i);
       return match ? match[1] : null;

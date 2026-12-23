@@ -63,7 +63,9 @@ export abstract class EntityManagerBaseService<
     const entities: T[] = await query.getMany();
 
     // Find missing values that don't exist in the entities
-    const existingValues = entities.map((entity) => entity[propertyName]);
+    const existingValues = entities.map(
+      (entity) => (entity as unknown as Record<string, unknown>)[propertyName],
+    );
     const missingValues = propertyValues.filter(
       (value) => !existingValues.includes(value),
     );
@@ -139,7 +141,7 @@ export abstract class EntityManagerBaseService<
 
     if (columnKeys && columnKeys.length > 0) {
       query = query.select(
-        columnKeys.map((col: string) => `${tableName}.${col}`),
+        columnKeys.map((col) => `${tableName}.${String(col)}`),
       );
     }
 
@@ -220,7 +222,10 @@ export abstract class EntityManagerBaseService<
       id,
       entity as QueryDeepPartialEntity<T>,
     );
-    const updatedEntity = await this.getByFilter({ id: [id] }, entityManager);
+    const updatedEntity = await this.getByFilter(
+      { id: [id] } as IEntityFilterData<T>,
+      entityManager,
+    );
     return updatedEntity[0];
   }
 }

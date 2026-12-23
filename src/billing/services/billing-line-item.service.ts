@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InventoryService } from '@src/inventory/services/inventory.service';
-import { BaseService } from '@src/shared/base.service';
+import { BaseService, IEntityConfig } from '@src/shared/base.service';
 import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
 import {
   BillingLineItemStatusEnum,
@@ -36,6 +36,23 @@ export class BillingLineItemService extends BaseService<EntityList.BILLING_LINE_
     entityManager?: EntityManager,
   ): EntityManagerBaseService<EntityType<EntityList.BILLING_LINE_ITEM>> {
     return this.billingLineItemRepository;
+  }
+
+  getEntityConfig(): IEntityConfig<EntityType<EntityList.BILLING_LINE_ITEM>> {
+    return {
+      [EntityList.BILLING]: {
+        mappingProperties: ['billId'],
+        searchProperty: 'id',
+      },
+      [EntityList.INVENTORY]: {
+        mappingProperties: ['inventoryId'],
+        searchProperty: 'id',
+      },
+      [EntityList.RATE]: {
+        mappingProperties: ['rateId'],
+        searchProperty: 'id',
+      },
+    };
   }
 
   async createBillingLineItemBulk(

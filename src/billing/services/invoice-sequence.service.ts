@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { BaseService } from '@src/shared/base.service';
+import { BaseService, IEntityConfig } from '@src/shared/base.service';
 import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
 import {
   EntityList,
@@ -24,6 +24,15 @@ export class InvoiceSequenceService extends BaseService<EntityList.INVOICE_SEQUE
     entityManager?: EntityManager,
   ): EntityManagerBaseService<EntityType<EntityList.INVOICE_SEQUENCE_ENTITY>> {
     return this.invoiceSequenceRepository;
+  }
+
+  getEntityConfig(): IEntityConfig<EntityType<EntityList.INVOICE_SEQUENCE_ENTITY>> {
+    return {
+      [EntityList.BILLING]: {
+        mappingProperties: ['billingId'],
+        searchProperty: 'id',
+      },
+    };
   }
 
   async createInvoiceSequenceEntity(

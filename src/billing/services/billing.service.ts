@@ -3,7 +3,7 @@ import { ClientService } from '@src/client/services/client.service';
 import { DocumentService } from '@src/document/services/document.service';
 import { SupabaseService } from '@src/document/services/supabase.service';
 import { OrganizationService } from '@src/organization/service/organization.service';
-import { BaseService } from '@src/shared/base.service';
+import { BaseService, IEntityConfig } from '@src/shared/base.service';
 import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
 import {
   areDecimalNumbersWithinTolerance,
@@ -75,6 +75,27 @@ export class BillingService extends BaseService<EntityList.BILLING> {
     entityManager?: EntityManager,
   ): EntityManagerBaseService<EntityType<EntityList.BILLING>> {
     return this.billingRepository;
+  }
+
+  getEntityConfig(): IEntityConfig<EntityType<EntityList.BILLING>> {
+    return {
+      [EntityList.CLIENT]: {
+        mappingProperties: ['clientId', 'referenceClientId'],
+        searchProperty: 'id',
+      },
+      [EntityList.BILLING_LINE_ITEM]: {
+        mappingProperties: ['id'],
+        searchProperty: 'billId',
+      },
+      [EntityList.ORGANIZATION]: {
+        mappingProperties: ['organizationId'],
+        searchProperty: 'id',
+      },
+      [EntityList.INVOICE_SEQUENCE_ENTITY]: {
+        mappingProperties: ['id'],
+        searchProperty: 'billingId',
+      },
+    };
   }
 
   async createBillingEntity(

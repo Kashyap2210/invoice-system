@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { SupabaseService } from '@src/document/services/supabase.service';
-import { BaseService } from '@src/shared/base.service';
+import { BaseService, IEntityConfig } from '@src/shared/base.service';
 import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
 import * as bcrypt from 'bcrypt';
 import {
@@ -34,6 +34,15 @@ export class UserService extends BaseService<EntityList.USER> {
     entityManager?: EntityManager,
   ): EntityManagerBaseService<EntityType<EntityList.USER>> {
     return this.userRepository;
+  }
+
+  getEntityConfig(): IEntityConfig<EntityType<EntityList.USER>> {
+    return {
+      [EntityList.ORGANIZATION]: {
+        mappingProperties: ['organizationId'],
+        searchProperty: 'id',
+      },
+    };
   }
 
   async createUser(

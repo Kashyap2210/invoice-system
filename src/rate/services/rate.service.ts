@@ -5,7 +5,7 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { InventoryService } from '@src/inventory/services/inventory.service';
-import { BaseService } from '@src/shared/base.service';
+import { BaseService, IEntityConfig } from '@src/shared/base.service';
 import {
   EntityList,
   IInventoryEntity,
@@ -31,6 +31,19 @@ export class RateService extends BaseService<EntityList.RATE> {
 
   getRepository(entityManager?: EntityManager) {
     return this.rateRepository;
+  }
+
+  getEntityConfig(): IEntityConfig<IRateEntity> {
+    return {
+      [EntityList.INVENTORY]: {
+        mappingProperties: ['inventoryId'],
+        searchProperty: 'id',
+      },
+      [EntityList.ORGANIZATION]: {
+        mappingProperties: ['organizationId'],
+        searchProperty: 'id',
+      },
+    };
   }
 
   async createRateEntity(

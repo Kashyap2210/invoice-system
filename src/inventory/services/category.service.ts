@@ -31,6 +31,10 @@ export class CategoryService extends BaseService<EntityList.CATEGORY> {
         mappingProperties: ['organizationId'],
         searchProperty: 'id',
       },
+      [EntityList.USER]: {
+        mappingProperties: ['createdBy', 'updatedBy'],
+        searchProperty: 'id',
+      },
     };
   }
 

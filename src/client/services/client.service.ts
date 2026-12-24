@@ -35,6 +35,10 @@ export class ClientService extends BaseService<EntityList.CLIENT> {
         mappingProperties: ['id'],
         searchProperty: 'clientId',
       },
+      [EntityList.USER]: {
+        mappingProperties: ['createdBy', 'updatedBy'],
+        searchProperty: 'id',
+      },
     };
   }
 

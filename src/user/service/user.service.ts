@@ -65,6 +65,10 @@ export class UserService extends BaseService<EntityList.USER> {
         mappingProperties: ['organizationId'],
         searchProperty: 'id',
       },
+      [EntityList.USER]: {
+        mappingProperties: ['createdBy', 'updatedBy'],
+        searchProperty: 'id',
+      },
     };
   }
 

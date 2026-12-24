@@ -95,6 +95,10 @@ export class BillingService extends BaseService<EntityList.BILLING> {
         mappingProperties: ['id'],
         searchProperty: 'billingId',
       },
+      [EntityList.USER]: {
+        mappingProperties: ['createdBy', 'updatedBy'],
+        searchProperty: 'id',
+      },
     };
   }
 

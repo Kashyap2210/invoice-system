@@ -32,6 +32,10 @@ export class InvoiceSequenceService extends BaseService<EntityList.INVOICE_SEQUE
         mappingProperties: ['billingId'],
         searchProperty: 'id',
       },
+      [EntityList.USER]: {
+        mappingProperties: ['createdBy', 'updatedBy'],
+        searchProperty: 'id',
+      },
     };
   }
 

@@ -52,6 +52,10 @@ export class BillingLineItemService extends BaseService<EntityList.BILLING_LINE_
         mappingProperties: ['rateId'],
         searchProperty: 'id',
       },
+      [EntityList.USER]: {
+        mappingProperties: ['createdBy', 'updatedBy'],
+        searchProperty: 'id',
+      },
     };
   }
 

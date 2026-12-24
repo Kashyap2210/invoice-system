@@ -53,6 +53,10 @@ export class RateService extends BaseService<EntityList.RATE> {
         mappingProperties: ['organizationId'],
         searchProperty: 'id',
       },
+      [EntityList.USER]: {
+        mappingProperties: ['createdBy', 'updatedBy'],
+        searchProperty: 'id',
+      },
     };
   }
 

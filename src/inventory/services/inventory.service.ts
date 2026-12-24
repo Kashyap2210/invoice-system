@@ -56,6 +56,10 @@ export class InventoryService extends BaseService<EntityList.INVENTORY> {
         mappingProperties: ['organizationId'],
         searchProperty: 'id',
       },
+      [EntityList.USER]: {
+        mappingProperties: ['createdBy', 'updatedBy'],
+        searchProperty: 'id',
+      },
     };
   }
 

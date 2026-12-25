@@ -1,9 +1,16 @@
-import { AuditColumnEntity } from '../../helpers/audit-column.entity';
 import {
+  AuditColumnEntity,
+} from '../../helpers/audit-column.entity';
+import {
+  type Nullable,
   BillingLineItemStatusEnum,
   IBillingLineItemEntity,
 } from 'invoice-system-common';
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  Entity,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 
 @Entity('billing-line-item')
 export class BillingLineItemEntity
@@ -55,7 +62,7 @@ export class BillingLineItemEntity
     name: 'rate_id',
     nullable: true,
   })
-  rateId?: number | null;
+  rateId?: Nullable<number>;
 
   @Column({
     name: 'description',

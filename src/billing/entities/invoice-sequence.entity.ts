@@ -1,6 +1,15 @@
-import { AuditColumnEntity } from '../../helpers/audit-column.entity';
-import { IInvoiceSequenceEntity } from 'invoice-system-common';
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  AuditColumnEntity,
+} from '../../helpers/audit-column.entity';
+import {
+  type Nullable,
+  IInvoiceSequenceEntity,
+} from 'invoice-system-common';
+import {
+  Column,
+  Entity,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 
 @Entity('invoice-sequence')
 export class InvoiceSequenceEntity
@@ -18,7 +27,7 @@ export class InvoiceSequenceEntity
     type: 'int',
     nullable: true,
   })
-  billingId: number | null;
+  billingId: Nullable<number>;
 
   @Column({
     name: 'invoice_no',
@@ -26,5 +35,5 @@ export class InvoiceSequenceEntity
     length: 512,
     nullable: true,
   })
-  invoiceNo: string | null;
+  invoiceNo: Nullable<string>;
 }

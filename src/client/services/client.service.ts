@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { BaseService } from '@src/shared/base.service';
+import { BaseService, IEntityConfig } from '@src/shared/base.service';
 import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
 import {
   EntityList,
@@ -23,6 +23,23 @@ export class ClientService extends BaseService<EntityList.CLIENT> {
     entityManager?: EntityManager,
   ): EntityManagerBaseService<EntityType<EntityList.CLIENT>> {
     return this.clientRepository;
+  }
+
+  getEntityConfig(): IEntityConfig<EntityType<EntityList.CLIENT>> {
+    return {
+      [EntityList.ORGANIZATION]: {
+        mappingProperties: ['organizationId'],
+        searchProperty: 'id',
+      },
+      [EntityList.BILLING]: {
+        mappingProperties: ['id'],
+        searchProperty: 'clientId',
+      },
+      [EntityList.USER]: {
+        mappingProperties: ['createdBy', 'updatedBy'],
+        searchProperty: 'id',
+      },
+    };
   }
 
   async createClientEntity(

@@ -63,7 +63,9 @@ export abstract class EntityManagerBaseService<
     const entities: T[] = await query.getMany();
 
     // Find missing values that don't exist in the entities
-    const existingValues = entities.map((entity) => entity[propertyName]);
+    const existingValues = entities.map(
+      (entity) => (entity as unknown as Record<string, unknown>)[propertyName],
+    );
     const missingValues = propertyValues.filter(
       (value) => !existingValues.includes(value),
     );
@@ -81,7 +83,7 @@ export abstract class EntityManagerBaseService<
     return entities;
   }
 
-  async deleteById<P>(
+  async deleteById(
     id: number,
     entityManager?: EntityManager,
   ): Promise<boolean> {
@@ -99,22 +101,34 @@ export abstract class EntityManagerBaseService<
   }
 
   async getByFilter(
-    filter: IEntityFilterData<EntityType<EntityList>>,
+    filter: IEntityFilterData<T>,
     entityManager?: EntityManager,
   ): Promise<T[]> {
+    const {
+      columnKeys,
+      orderBy,
+      limit,
+      // entities,
+      // relations,
+      include,
+      greaterThan,
+      lessThan,
+      ge,
+      le,
+      ...rest
+    } = filter;
+
     const repository = this.getRepository(entityManager);
     const tableName = repository.metadata.tableName;
-
-    console.log(
-      `this is the filter for  getByFilter on entity '${tableName}'`,
-      filter,
-    );
 
     // Initialize the query builder
     let query = repository.createQueryBuilder(tableName);
 
+    const filterFields =
+      include && Object.keys(include).length > 0 ? include : rest;
+
     // Loop through the filter object to dynamically build the query
-    for (const [property, value] of Object.entries(filter)) {
+    for (const [property, value] of Object.entries(filterFields)) {
       if (value === undefined || value === null) continue;
       const normalizedValue = Array.isArray(value) ? value : [value];
 
@@ -125,11 +139,53 @@ export abstract class EntityManagerBaseService<
       });
     }
 
-    // console.log('query', query.getQueryAndParameters());
+    if (columnKeys && columnKeys.length > 0) {
+      query = query.select(
+        columnKeys.map((col) => `${tableName}.${String(col)}`),
+      );
+    }
+
+    if (orderBy && Object.keys(orderBy).length > 0) {
+      let isFirst = true;
+      for (const [column, direction] of Object.entries(orderBy)) {
+        if (isFirst) {
+          query = query.orderBy(`${tableName}.${column}`, direction);
+          isFirst = false;
+        } else {
+          query = query.addOrderBy(`${tableName}.${column}`, direction);
+        }
+      }
+
+      const cursorCol = Object.keys(orderBy)[0];
+      if (greaterThan !== undefined) {
+        query = query.andWhere(`${tableName}.${cursorCol} > :cursorVal`, {
+          cursorVal: greaterThan,
+        });
+      }
+      if (lessThan !== undefined) {
+        query = query.andWhere(`${tableName}.${cursorCol} < :cursorVal`, {
+          cursorVal: lessThan,
+        });
+      }
+      if (ge !== undefined) {
+        query = query.andWhere(`${tableName}.${cursorCol} >= :cursorVal`, {
+          cursorVal: ge,
+        });
+      }
+      if (le !== undefined) {
+        query = query.andWhere(`${tableName}.${cursorCol} <= :cursorVal`, {
+          cursorVal: le,
+        });
+      }
+    }
+
+    if (limit && limit > 0) {
+      query = query.limit(limit);
+    }
 
     // Execute the query and fetch the results
-    const entities = await query.getMany();
-    return entities;
+    const dbEntities = await query.getMany();
+    return dbEntities;
   }
 
   async deleteMany(
@@ -149,10 +205,7 @@ export abstract class EntityManagerBaseService<
     return entities.affected === 1 ? true : false;
   }
 
-  async getInstance(
-    data: IEntityCreateDto<T>,
-    entityManager?: EntityManager,
-  ): Promise<T> {
+  getInstance(data: IEntityCreateDto<T>, entityManager?: EntityManager): T {
     return this.getRepository(entityManager).create(data as DeepPartial<T>);
   }
 
@@ -169,7 +222,10 @@ export abstract class EntityManagerBaseService<
       id,
       entity as QueryDeepPartialEntity<T>,
     );
-    const updatedEntity = await this.getByFilter({ id: [id] }, entityManager);
+    const updatedEntity = await this.getByFilter(
+      { id: [id] } as IEntityFilterData<T>,
+      entityManager,
+    );
     return updatedEntity[0];
   }
 }

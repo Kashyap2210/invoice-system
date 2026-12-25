@@ -51,8 +51,13 @@ export class BillingUpdateTransaction extends BaseTransaction<
       organizationEntity,
     } = data;
 
-    // this is the file i have to delete
-    const currentEntityInvoiceFileName = currentEntity.invoiceUrl?.split('/');
+    // the previously stored invoice object key, e.g. "invoices/<file>.pdf"
+    const oldInvoiceUrl = currentEntity.invoiceUrl;
+    const invoicesPrefix = this.supabaseService.invoicesFolderPath;
+    const oldInvoiceFileName =
+      oldInvoiceUrl && oldInvoiceUrl.startsWith(invoicesPrefix)
+        ? oldInvoiceUrl.slice(invoicesPrefix.length)
+        : '';
 
     const updatedBillingLineItems: IBillingLineItemEntity[] = [];
     const lineItemsToDelete =
@@ -130,8 +135,11 @@ export class BillingUpdateTransaction extends BaseTransaction<
     // line items are updated from above
     const { lineItems, action, ...rest } = dto;
 
-    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-    const invoiceName = `invoice-${currentEntity.invoiceNo}-${timestamp}.pdf`;
+    const invoiceName = this.billingDocumentService.buildInvoiceFileName(
+      clientEntity.name,
+      currentEntity.invoiceNo,
+      new Date(),
+    );
 
     let updatedBilling = {} as IBillingEntity;
     const dtoKeys = Object.keys(rest).filter((key) => dto[key] !== undefined);
@@ -207,13 +215,19 @@ export class BillingUpdateTransaction extends BaseTransaction<
         manager,
       );
 
-    if (
-      currentEntityInvoiceFileName &&
-      currentEntityInvoiceFileName.length > 0
-    ) {
-      await this.supabaseService.deleteExistingInvoice(
-        currentEntityInvoiceFileName[1],
-      );
+    // Only delete the previous PDF if it is a different object from the one
+    // just uploaded and no other bill still references that object key.
+    if (oldInvoiceFileName && oldInvoiceFileName !== invoiceName) {
+      try {
+        const billsUsingOldInvoice = await this.billingService
+          .getRepository(manager)
+          .getByFilter({ invoiceUrl: [oldInvoiceUrl!] }, manager);
+        if (billsUsingOldInvoice.every((bill) => bill.id === id)) {
+          await this.supabaseService.deleteExistingInvoice(oldInvoiceFileName);
+        }
+      } catch (error) {
+        console.error('Failed to delete previous invoice PDF', error);
+      }
     }
 
     return {

@@ -72,8 +72,11 @@ export class BillingCreateTransaction extends BaseTransaction<
     );
 
     // set invoice name, invoice no
-    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-    const invoiceName = `invoice-${invoiceSequenceEntity.invoiceNo}-${timestamp}.pdf`;
+    const invoiceName = this.billingDocumentService.buildInvoiceFileName(
+      clientEntity.name,
+      invoiceSequenceEntity.invoiceNo,
+      new Date(),
+    );
 
     // set the url and update the billing entity
     billingInstance.invoiceUrl = `invoices/${invoiceName}`;

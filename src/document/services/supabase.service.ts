@@ -1,6 +1,17 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import {
+  BadRequestException,
+  Injectable,
+} from '@nestjs/common';
+import {
+  type Nullable,
+} from 'invoice-system-common';
+import {
+  ConfigService,
+} from '@nestjs/config';
+import {
+  createClient,
+  SupabaseClient,
+} from '@supabase/supabase-js';
 
 @Injectable()
 export class SupabaseService {
@@ -50,6 +61,10 @@ export class SupabaseService {
 
   getClient() {
     return this.supabase;
+  }
+
+  get invoicesFolderPath(): string {
+    return `${this.invoicesFolderName}/`;
   }
 
   async uploadInvoice(buffer: Buffer, fileName: string): Promise<string> {
@@ -119,7 +134,7 @@ export class SupabaseService {
       .from(this.bucketName)
       .createSignedUrl(fileName, duration);
 
-    let signedUrl: string | null = null;
+    let signedUrl: Nullable<string> = null;
     if (signedUrlData && signedUrlData.signedUrl) {
       signedUrl = signedUrlData.signedUrl;
     }

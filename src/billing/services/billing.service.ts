@@ -3,7 +3,7 @@ import { ClientService } from '@src/client/services/client.service';
 import { DocumentService } from '@src/document/services/document.service';
 import { SupabaseService } from '@src/document/services/supabase.service';
 import { OrganizationService } from '@src/organization/service/organization.service';
-import { BaseService } from '@src/shared/base.service';
+import { BaseService, IEntityConfig } from '@src/shared/base.service';
 import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
 import {
   areDecimalNumbersWithinTolerance,
@@ -22,7 +22,9 @@ import {
   IBillingResponse,
   IBillingSearchResponse,
   IClientEntity,
+  IEntityFilterData,
   IOrganizationEntity,
+  ISearchV2Response,
   IUserEntity,
 } from 'invoice-system-common';
 import { EntityManager } from 'typeorm';
@@ -75,6 +77,61 @@ export class BillingService extends BaseService<EntityList.BILLING> {
     entityManager?: EntityManager,
   ): EntityManagerBaseService<EntityType<EntityList.BILLING>> {
     return this.billingRepository;
+  }
+
+  getEntityConfig(): IEntityConfig<EntityType<EntityList.BILLING>> {
+    return {
+      [EntityList.CLIENT]: {
+        mappingProperties: ['clientId', 'referenceClientId'],
+        searchProperty: 'id',
+      },
+      [EntityList.BILLING_LINE_ITEM]: {
+        mappingProperties: ['id'],
+        searchProperty: 'billId',
+      },
+      [EntityList.ORGANIZATION]: {
+        mappingProperties: ['organizationId'],
+        searchProperty: 'id',
+      },
+      [EntityList.INVOICE_SEQUENCE_ENTITY]: {
+        mappingProperties: ['id'],
+        searchProperty: 'billingId',
+      },
+      [EntityList.USER]: {
+        mappingProperties: ['createdBy', 'updatedBy'],
+        searchProperty: 'id',
+      },
+    };
+  }
+
+  async searchV2(
+    filter: IEntityFilterData<EntityType<EntityList.BILLING>>,
+    currentUser: IUserEntity,
+    entityManager?: EntityManager,
+    skipCache: boolean = false,
+  ): Promise<ISearchV2Response> {
+    const response = await super.searchV2(
+      filter,
+      currentUser,
+      entityManager,
+      skipCache,
+    );
+
+    const billings = response[EntityList.BILLING] as
+      | IBillingEntity[]
+      | undefined;
+    if (billings?.length) {
+      response[EntityList.BILLING] = (await Promise.all(
+        billings.map(async (bill) => ({
+          ...bill,
+          invoiceUrl: bill.invoiceUrl
+            ? await this.supabaseService.getSignedUrl(bill.invoiceUrl, 60 * 600)
+            : '',
+        })),
+      )) as ISearchV2Response[EntityList.BILLING];
+    }
+
+    return response;
   }
 
   async createBillingEntity(
@@ -171,19 +228,7 @@ export class BillingService extends BaseService<EntityList.BILLING> {
       organizationEntity,
     };
     try {
-      const billingUpdateTransactionResponse =
-        await this.billingUpdateTransaction.run(data);
-      if (billingUpdateTransactionResponse) {
-        const allUrls =
-          billingUpdateTransactionResponse.billingEntity.invoiceUrl?.split(',');
-        if (allUrls && allUrls.length > 1) {
-          const urlToDelete = allUrls[0];
-          await this.supabaseService.deleteExistingInvoice(
-            urlToDelete.split('/')[1],
-          );
-        }
-      }
-      return billingUpdateTransactionResponse;
+      return await this.billingUpdateTransaction.run(data);
     } catch (error) {
       console.log('Error during billing update', error);
       throw new BadRequestException({
@@ -322,6 +367,10 @@ export class BillingService extends BaseService<EntityList.BILLING> {
     const existingBillingsForClient = await this.billingRepository.getByFilter(
       {
         clientId: [dto.clientId],
+        status: [
+          BillingStatusEnum.APPROVED,
+          BillingStatusEnum.PENDING_APPROVAL,
+        ],
       },
       entityManager,
     );

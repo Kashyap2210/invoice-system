@@ -1,9 +1,16 @@
-import { AuditColumnEntity } from '../../helpers/audit-column.entity';
 import {
+  AuditColumnEntity,
+} from '../../helpers/audit-column.entity';
+import {
+  type Nullable,
   IOrganizationEntity,
   OrganizationStatusEnum,
 } from 'invoice-system-common';
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  Entity,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 
 @Entity('organization')
 export class OrganizationEntity
@@ -57,7 +64,7 @@ export class OrganizationEntity
     length: 256,
     nullable: true,
   })
-  tempPassword?: string | null;
+  tempPassword?: Nullable<string>;
 
   @Column({
     name: 'address',

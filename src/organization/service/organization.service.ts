@@ -3,7 +3,7 @@ import {
   ForbiddenException,
   Injectable,
 } from '@nestjs/common';
-import { BaseService } from '@src/shared/base.service';
+import { BaseService, type IEntityConfig } from '@src/shared/base.service';
 import { EntityManagerBaseService } from '@src/shared/entity.base.manager';
 import { UserService } from '@src/user/service/user.service';
 import * as bcrypt from 'bcrypt';
@@ -54,6 +54,15 @@ export class OrganizationService extends BaseService<EntityList.ORGANIZATION> {
 
   private get userService(): UserService {
     return this.services.get(EntityList.USER) as UserService;
+  }
+
+  getEntityConfig(): IEntityConfig<EntityType<EntityList.ORGANIZATION>> {
+    return {
+      [EntityList.USER]: {
+        mappingProperties: ['createdBy', 'updatedBy'],
+        searchProperty: 'id',
+      },
+    };
   }
 
   getRepository(

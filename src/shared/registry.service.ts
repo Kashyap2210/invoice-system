@@ -3,6 +3,7 @@ import { BillingLineItemEntity } from '@src/billing/entities/billing-line-item.e
 import { BillingEntity } from '@src/billing/entities/billing.entity';
 import { BillingLineItemService } from '@src/billing/services/billing-line-item.service';
 import { BillingService } from '@src/billing/services/billing.service';
+import { InvoiceSequenceService } from '@src/billing/services/invoice-sequence.service';
 import { ClientEntity } from '@src/client/entities/client.entity';
 import { ClientService } from '@src/client/services/client.service';
 import { CategoryEntity } from '@src/inventory/entities/category.entity';
@@ -21,6 +22,7 @@ import { BaseService } from './base.service';
 export type EntityListServiceMapping = {
   [EntityList.BILLING]: BillingService;
   [EntityList.BILLING_LINE_ITEM]: BillingLineItemService;
+  [EntityList.INVOICE_SEQUENCE_ENTITY]: InvoiceSequenceService;
   [EntityList.CATEGORY]: CategoryService;
   [EntityList.CLIENT]: ClientService;
   [EntityList.INVENTORY]: InventoryService;

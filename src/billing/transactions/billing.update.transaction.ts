@@ -130,8 +130,10 @@ export class BillingUpdateTransaction extends BaseTransaction<
     // line items are updated from above
     const { lineItems, action, ...rest } = dto;
 
-    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-    const invoiceName = `invoice-${currentEntity.invoiceNo}-${timestamp}.pdf`;
+    const invoiceName = this.billingDocumentService.buildInvoiceFileName(
+      clientEntity.name,
+      new Date(),
+    );
 
     let updatedBilling = {} as IBillingEntity;
     const dtoKeys = Object.keys(rest).filter((key) => dto[key] !== undefined);

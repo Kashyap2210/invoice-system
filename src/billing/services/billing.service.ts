@@ -22,7 +22,9 @@ import {
   IBillingResponse,
   IBillingSearchResponse,
   IClientEntity,
+  IEntityFilterData,
   IOrganizationEntity,
+  ISearchV2Response,
   IUserEntity,
 } from 'invoice-system-common';
 import { EntityManager } from 'typeorm';
@@ -100,6 +102,36 @@ export class BillingService extends BaseService<EntityList.BILLING> {
         searchProperty: 'id',
       },
     };
+  }
+
+  async searchV2(
+    filter: IEntityFilterData<EntityType<EntityList.BILLING>>,
+    currentUser: IUserEntity,
+    entityManager?: EntityManager,
+    skipCache: boolean = false,
+  ): Promise<ISearchV2Response> {
+    const response = await super.searchV2(
+      filter,
+      currentUser,
+      entityManager,
+      skipCache,
+    );
+
+    const billings = response[EntityList.BILLING] as
+      | IBillingEntity[]
+      | undefined;
+    if (billings?.length) {
+      response[EntityList.BILLING] = (await Promise.all(
+        billings.map(async (bill) => ({
+          ...bill,
+          invoiceUrl: bill.invoiceUrl
+            ? await this.supabaseService.getSignedUrl(bill.invoiceUrl, 60 * 600)
+            : '',
+        })),
+      )) as ISearchV2Response[EntityList.BILLING];
+    }
+
+    return response;
   }
 
   async createBillingEntity(

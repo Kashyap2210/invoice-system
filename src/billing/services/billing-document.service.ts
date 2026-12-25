@@ -25,6 +25,19 @@ export class BillingDocumentService {
     private readonly organizationService: OrganizationService,
   ) {}
 
+  buildInvoiceFileName(clientName: string, billDate: Date = new Date()): string {
+    const safeClientName =
+      (clientName || 'Client')
+        .trim()
+        .replace(/\s+/g, '_')
+        .replace(/[^a-zA-Z0-9_\-]/g, '')
+        .replace(/_+/g, '_')
+        .replace(/^_+|_+$/g, '') || 'Client';
+
+    const ddmmyy = format(billDate, 'ddMMyy');
+    return `${safeClientName}_${ddmmyy}.pdf`;
+  }
+
   prepareTemplateData(
     billingEntity: IBillingEntity,
     billingLineItems: IBillingLineItemEntity[],

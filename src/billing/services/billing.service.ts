@@ -228,19 +228,7 @@ export class BillingService extends BaseService<EntityList.BILLING> {
       organizationEntity,
     };
     try {
-      const billingUpdateTransactionResponse =
-        await this.billingUpdateTransaction.run(data);
-      if (billingUpdateTransactionResponse) {
-        const allUrls =
-          billingUpdateTransactionResponse.billingEntity.invoiceUrl?.split(',');
-        if (allUrls && allUrls.length > 1) {
-          const urlToDelete = allUrls[0];
-          await this.supabaseService.deleteExistingInvoice(
-            urlToDelete.split('/')[1],
-          );
-        }
-      }
-      return billingUpdateTransactionResponse;
+      return await this.billingUpdateTransaction.run(data);
     } catch (error) {
       console.log('Error during billing update', error);
       throw new BadRequestException({
@@ -379,6 +367,10 @@ export class BillingService extends BaseService<EntityList.BILLING> {
     const existingBillingsForClient = await this.billingRepository.getByFilter(
       {
         clientId: [dto.clientId],
+        status: [
+          BillingStatusEnum.APPROVED,
+          BillingStatusEnum.PENDING_APPROVAL,
+        ],
       },
       entityManager,
     );

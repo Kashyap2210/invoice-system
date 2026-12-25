@@ -25,7 +25,11 @@ export class BillingDocumentService {
     private readonly organizationService: OrganizationService,
   ) {}
 
-  buildInvoiceFileName(clientName: string, billDate: Date = new Date()): string {
+  buildInvoiceFileName(
+    clientName: string,
+    invoiceNo: string,
+    billDate: Date = new Date(),
+  ): string {
     const safeClientName =
       (clientName || 'Client')
         .trim()
@@ -34,8 +38,17 @@ export class BillingDocumentService {
         .replace(/_+/g, '_')
         .replace(/^_+|_+$/g, '') || 'Client';
 
+    const safeInvoiceNo = (invoiceNo || '')
+      .trim()
+      .replace(/[^a-zA-Z0-9_\-]/g, '')
+      .replace(/-+/g, '-')
+      .replace(/^-+|-+$/g, '');
+
     const ddmmyy = format(billDate, 'ddMMyy');
-    return `${safeClientName}_${ddmmyy}.pdf`;
+    return [safeClientName, safeInvoiceNo || 'Draft', ddmmyy]
+      .filter(Boolean)
+      .join('_')
+      .concat('.pdf');
   }
 
   prepareTemplateData(

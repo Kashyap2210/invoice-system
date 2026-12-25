@@ -74,6 +74,7 @@ export class BillingCreateTransaction extends BaseTransaction<
     // set invoice name, invoice no
     const invoiceName = this.billingDocumentService.buildInvoiceFileName(
       clientEntity.name,
+      invoiceSequenceEntity.invoiceNo,
       new Date(),
     );
 

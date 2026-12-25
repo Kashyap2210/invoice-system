@@ -63,6 +63,10 @@ export class SupabaseService {
     return this.supabase;
   }
 
+  get invoicesFolderPath(): string {
+    return `${this.invoicesFolderName}/`;
+  }
+
   async uploadInvoice(buffer: Buffer, fileName: string): Promise<string> {
     // console.log('Uploading file:', fileName);
 

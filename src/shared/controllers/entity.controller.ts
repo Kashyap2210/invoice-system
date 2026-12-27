@@ -74,6 +74,8 @@ export class EntityController {
 
     const filter = dto.filter as IEntityFilterData<EntityType<typeof dto.name>>;
 
-    return service.searchV2(filter, currentUser);
+    const result = await service.searchV2(filter, currentUser);
+    console.log("result", result)
+    return result
   }
 }

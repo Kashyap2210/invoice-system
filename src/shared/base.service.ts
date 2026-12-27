@@ -157,6 +157,8 @@ export abstract class BaseService<T extends EntityList>
     );
     mainResponse[this.entityName] = mainResults as ISearchV2Response[T];
 
+    console.log('mainResponse', mainResponse);
+
     if (entities?.length) {
       await Promise.all(
         entities.map(async (entry) => {
@@ -168,10 +170,10 @@ export abstract class BaseService<T extends EntityList>
               entityManager,
             );
 
-          for (const [key, value] of Object.entries(results)) {
-            // @ts-ignore — runtime key is a valid EntityList member
-            mainResponse[key as EntityList] = value;
-          }
+          this.mergeSearchResults(
+            mainResponse,
+            results as ISearchV2Response,
+          );
         }),
       );
     }
@@ -208,14 +210,71 @@ export abstract class BaseService<T extends EntityList>
             entityManager,
           );
 
-        for (const [key, value] of Object.entries(nestedResponse)) {
-          // @ts-ignore — runtime key is a valid EntityList member
-          mainResponse[key as EntityList] = value;
-        }
+        this.mergeSearchResults(
+          mainResponse,
+          nestedResponse as ISearchV2Response,
+        );
       }
     }
 
     return mainResponse;
+  }
+
+  /**
+   * Merge side-loaded or relation results into the primary response without
+   * clobbering the primary entity bucket (e.g. a USER self-relation must not
+   * replace the users that were originally searched). Existing rows win on id
+   * collisions; only previously unseen rows are appended.
+   */
+  private mergeSearchResults(
+    target: ISearchV2Response,
+    incoming: ISearchV2Response,
+  ): void {
+    const targetBuckets = target as unknown as Record<
+      string,
+      unknown[] | undefined
+    >;
+    const incomingBuckets = incoming as unknown as Record<
+      string,
+      unknown[] | undefined
+    >;
+
+    for (const [key, incomingRows] of Object.entries(incomingBuckets)) {
+      const existingRows = targetBuckets[key];
+
+      if (!Array.isArray(existingRows) || !Array.isArray(incomingRows)) {
+        targetBuckets[key] = incomingRows;
+        continue;
+      }
+
+      const byId = new Map<unknown, unknown>();
+      const withoutId: unknown[] = [];
+
+      for (const row of existingRows) {
+        const id = this.getRowId(row);
+        if (id !== undefined) byId.set(id, row);
+        else withoutId.push(row);
+      }
+
+      for (const row of incomingRows) {
+        const id = this.getRowId(row);
+        if (id !== undefined) {
+          if (!byId.has(id)) byId.set(id, row);
+        } else {
+          withoutId.push(row);
+        }
+      }
+
+      targetBuckets[key] = [...byId.values(), ...withoutId];
+    }
+  }
+
+  private getRowId(row: unknown): unknown {
+    if (row && typeof row === 'object' && 'id' in row) {
+      const id = (row as { id: unknown }).id;
+      if (id !== undefined && id !== null) return id;
+    }
+    return undefined;
   }
 
   private buildSubSearchFilter(

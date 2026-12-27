@@ -1,6 +1,8 @@
 import {
   Body,
   Controller,
+  Get,
+  NotFoundException,
   Param,
   Patch,
   Post,
@@ -88,5 +90,17 @@ export class OrganizationController {
     @Body() searchOrganizationDto: SearchOrganizationDto,
   ): Promise<IOrganizationSearchResponse[]> {
     return this.organizationService.search(searchOrganizationDto);
+  }
+
+  /** Public, minimal status probe used by the approval-pending screen. */
+  @Get(':id/status')
+  async getStatus(
+    @Param('id') id: string,
+  ): Promise<{ id: number; status: IOrganizationEntity['status'] }> {
+    const [organization] = await this.organizationService.getByFilter({
+      id: [+id],
+    });
+    if (!organization) throw new NotFoundException('Organization not found');
+    return { id: organization.id, status: organization.status };
   }
 }

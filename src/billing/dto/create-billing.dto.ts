@@ -56,7 +56,7 @@ export class CreateBillingDto implements IBillingCreateDtoV2 {
     required: false,
   })
   @IsPositive()
-  referenceClientId: number;
+  referenceClientId?: number;
 
   @ApiProperty({ example: '10000.00', description: 'Total amount' })
   @IsPositive()
